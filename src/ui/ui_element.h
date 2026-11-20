@@ -208,16 +208,22 @@ struct fsl_ui_element_custom
 /**
  *  @brief set element type of `element` so to process accordingly, first step
  *  in initializing a UI element.
+ *
+ *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type type);
 
 /**
  *  @brief set texture for `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture);
 
 /**
  *  @brief set UV coordinates of `element` in its texture.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param pos_x horizontal position in texture, in pixels.
  *  @param pos_y vertical position in texture, in pixels.
@@ -229,6 +235,8 @@ FSLAPI void fsl_ui_element_uv_set_func(fsl_ui_element *element,
 
 /**
  *  @brief set position of `element` on screen.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param pos_x horizontal position on screen, in pixels.
  *  @param pos_y vertical position on screen, in pixels.
@@ -248,6 +256,8 @@ FSLAPI void fsl_ui_element_position_set_func(fsl_ui_element *element,
 /**
  *  @brief set size of `element` on screen.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param size_x width on screen, in pixels.
  *  @param size_y height on screen, in pixels.
  *
@@ -263,6 +273,8 @@ FSLAPI void fsl_ui_element_size_set_func(fsl_ui_element *element,
 /**
  *  @brief set scaling of `element` for its 'scaled' parameters.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param scale_x horizontal gui scaling, for 'scaled' parameters.
  *  @param scale_y vertical gui scaling, for 'scaled' parameters.
  */
@@ -271,6 +283,8 @@ FSLAPI void fsl_ui_element_scale_set_func(fsl_ui_element *element,
 
 /**
  *  @brief set alignment of `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param align_x horizontal alignment in respect to element's position and
  *  size.
@@ -288,6 +302,8 @@ FSLAPI void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
 /**
  *  @brief set 9-slice corner slice diameter for `element`.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param slice_size corner slice diameter, middle slices will consume the rest
  *  of the area.
  */
@@ -295,11 +311,15 @@ FSLAPI void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 sli
 
 /**
  *  @brief set tint/color for `element`, in HEX format.
+ *
+ *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_tint_hex_set_func(fsl_ui_element *element, u32 tint);
 
 /**
  *  @brief set tint/color for `element`, in RGBA format.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @remark color range [0.0f, 1.0f].
  */
@@ -309,6 +329,8 @@ FSLAPI void fsl_ui_element_tint_rgba_set_func(fsl_ui_element *element,
 /**
  *  @brief set an event action callback for `element`. (e.g., button press,
  *  button hover)
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param element element to enable action callback for.
  *  @param event_type type of event that will trigger `func`.
@@ -321,6 +343,8 @@ FSLAPI void fsl_ui_element_callback_set_func(fsl_ui_element *element,
 /**
  *  @brief set a draw callback for `element`.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param element element to enable draw callback for.
  *  @param func function to call inside @ref fsl_ui_element_draw().
  *  @param data data to pass in to `func` when drawing.
@@ -330,6 +354,8 @@ FSLAPI void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
 
 /**
  *  @brief attach a UI element to another (e.g., button in a menu).
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  `child` will draw using `parent` baked transform + its own baked transform.
  *
@@ -341,6 +367,8 @@ FSLAPI void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *c
 /**
  *  @brief detach a UI element from its parent (e.g., button in a menu).
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param child element to detach from their parent.
  */
 FSLAPI void fsl_ui_element_detach_func(fsl_ui_element *child);
@@ -348,12 +376,16 @@ FSLAPI void fsl_ui_element_detach_func(fsl_ui_element *child);
 /**
  *  @brief bake/refresh a UI element's parameters to prepare for rendering.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @remark called automatically from @ref ui_element_draw() if transform dirty.
  */
 FSLAPI void fsl_ui_element_bake_func(fsl_ui_element *element);
 
 /**
  *  @brief draw a UI element on screen.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @remark function @ref fsl_ui_element_bake() must be called to
  *  prepare/refresh parameters for rendering.
