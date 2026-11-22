@@ -28,8 +28,10 @@
 
 #include "../assets/asset_types.h"
 
-#include "ui_types.h"
+#include "ui_config.h"
 #include "ui_element.h"
+#include "ui_event.h"
+#include "ui_types.h"
 
 /* ---- section: signatures ------------------------------------------------- */
 
