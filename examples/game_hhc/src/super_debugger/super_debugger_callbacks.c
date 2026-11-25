@@ -4,8 +4,12 @@
 #include "deps/fossil/ui/ui_element.h"
 #include "deps/fossil/ui/ui_types.h"
 
+#include "../settings/settings.h"
+
+#include "../h/common.h"
 #include "../h/main.h"
 
+#include "super_debugger.h"
 #include "super_debugger_callbacks.h"
 
 void super_debugger_panel_enter_func(fsl_ui_event event, void *data)
@@ -46,6 +50,27 @@ void super_debugger_button_click_func(fsl_ui_event event, void *data)
 void super_debugger_button_release_func(fsl_ui_event event, void *data)
 {
     super_debugger_button_enter_func(event, data);
+}
+
+void super_debugger_button_click_func_toggle_logger(fsl_ui_event event, void *data)
+{
+    super_debugger_button_click_func(event, data);
+
+    core.debug.logger ^= 1;
+
+    super_debugger_panel_config_height_set(core.debug.logger);
+
+    if (core.debug.logger)
+    {
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Logger Panel On\n");
+    }
+    else
+    {
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Logger Panel Off\n");
+
+    }
 }
 
 void super_debugger_button_click_func_toggle_trans_blocks(fsl_ui_event event, void *data)
@@ -116,4 +141,32 @@ void super_debugger_button_click_func_toggle_chunk_scheduler_visualizer(fsl_ui_e
     else
         LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
                 "View Chunk Scheduler Visualizer Off\n");
+}
+
+void super_debugger_button_click_func_toggle_anti_aliasing(fsl_ui_event event, void *data)
+{
+    super_debugger_button_click_func(event, data);
+
+    settings.anti_aliasing ^= 1;
+
+    if (settings.anti_aliasing)
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Multi-Sample Anti-Aliasing On\n");
+    else
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Multi-Sample Anti-Aliasing Off\n");
+}
+
+void super_debugger_button_click_func_toggle_screen_space_ambient_occlusion(fsl_ui_event event, void *data)
+{
+    super_debugger_button_click_func(event, data);
+
+    settings.screen_space_ambient_occlusion ^= 1;
+
+    if (settings.screen_space_ambient_occlusion)
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Screen-Space Ambient Occlusion On\n");
+    else
+        LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
+                "Screen-Space Ambient Occlusion Off\n");
 }

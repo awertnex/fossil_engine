@@ -1,4 +1,3 @@
-#include "deps/fossil/common/limits.h"
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_noise.h"
 #include "deps/fossil/plugins/fsl_native/torus_noise/torus_sample.h"
@@ -51,19 +50,19 @@ void terrain_init(void)
             coef, BIOME_NOISE_LIFE_FREQUENCY, coef);
 
     terrain_spec.biome[BIOME_STONE] = biome_init("Stone",
-            32.033, 12.030, 0.334, 17.047, -10.068, 1.009);
+            32.033, 12.030, 0.334, 0.847, 0.000, 8.009, BLOCK_STONE);
 
     terrain_spec.biome[BIOME_HILLS] = biome_init("Hills",
-            0.390, 0.100, 0.600, 0.500, 70.000, 50.000);
+            27.390, 39.100, 0.611, 0.520, 0.000, 50.000, BLOCK_GRASS);
 
     terrain_spec.biome[BIOME_SANDSTORM] = biome_init("Sandstorm",
-            0.557, 0.000, 0.100, 0.200, 0.000, 0.300);
+            44.557, 0.203, 0.428, 0.200, 0.000, 5.300, BLOCK_SAND);
 
     terrain_spec.biome[BIOME_DECAYING_LANDS] = biome_init("Decaying Lands",
-            0.163, 0.040, 0.900, 0.953, 0.000, 7.000);
+            -7.163, 17.040, 0.900, 0.953, 0.000, 2.008, BLOCK_BLOOD);
 
     terrain_spec.biome[BIOME_JUNGLE] = biome_init("Jungle",
-            0.270, 0.290, 0.430, 0.780, 3.000, 260.000);
+            32.270, 46.290, 0.430, 0.780, 0.000, 136.445, BLOCK_DIRT);
 }
 
 void terrain_spec_set(hhc_terrain_noise_index noise_index, f64 amp, f64 freq, f64 post_offset)
@@ -98,18 +97,18 @@ chunk_work_cost sampler_noise_bake(fsl_torus_sampler_context *ctx)
 {
     u64 i = 0;
     u64 j = 0;
-    fsl_torus_buffer *torus_buf = &ctx->sampler->torus_buf;
-    u64 noise_count = torus_buf->noise_len;
+    fsl_torus_buffer *noise_buf = &ctx->sampler->torus_buf;
+    u64 noise_count = noise_buf->noise_len;
     u64 sample_count = ctx->sample_count;
     fsl_torus_sample *sample_src_buf = NULL;
     f64 *sample_dst_buf = NULL;
-    f64 *noise_dst_buf = torus_buf->noise_dst_buf;
+    f64 *noise_dst_buf = noise_buf->noise_dst_buf;
     f64 *t = ctx->t;
 
     for (i = 0; i < noise_count; ++i)
     {
-        sample_src_buf = &torus_buf->sample_src_buf[i * sample_count];
-        sample_dst_buf = &torus_buf->sample_dst_buf[i * sample_count];
+        sample_src_buf = &noise_buf->sample_src_buf[i * sample_count];
+        sample_dst_buf = &noise_buf->sample_dst_buf[i * sample_count];
         for (j = 0; j < sample_count; ++j)
         {
             sample_dst_buf[j] = fsl_torus_sample_make_2d(&sample_src_buf[j], terrain_spec.amp[i],
@@ -178,7 +177,7 @@ chunk_work_cost terrain_shape(hhc_terrain_sample *terrain, fsl_torus_sampler_con
 
     if (ctx->pos_tab[0][2] < terrain->value)
     {
-        terrain->block_id = biome_best_index + 1;
+        terrain->block_id = terrain_spec.biome[biome_best_index].favorite_block;
     }
 
     return cost;

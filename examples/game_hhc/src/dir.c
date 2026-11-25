@@ -1,10 +1,8 @@
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/common/session.h"
 #include "deps/fossil/engine/engine.h"
-#include "deps/fossil/logger/logger.h"
-#include "deps/fossil/memory/memory.h"
-
 #include "deps/fossil/file_io/file_io.h"
+#include "deps/fossil/logger/logger.h"
 
 #include "h/main.h"
 #include "h/common.h"
@@ -43,15 +41,17 @@ u32 game_init(void)
     snprintf(DIR_WORLD[DIR_WORLD_PLAYER], FSL_ID_CAP, "%s", GAME_DIR_WORLD_NAME_PLAYER);
 
     LOGTRACE(FSL_FLAG_LOG_CMD,
-            fsl_logger_stringf("Creating Main Directories '%s'..\n", FSL_SESSION.bin_root));
+            fsl_logger_stringf("Checking/Building Main Directories '%s'..\n", FSL_SESSION.bin_root));
 
     for (i = 0; i < DIR_ROOT_COUNT; ++i)
+    {
         if (fsl_dir_is_exists(DIR_ROOT[i], FALSE) != FSL_ERR_SUCCESS)
         {
             fsl_dir_make(DIR_ROOT[i]);
             if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != FSL_ERR_DIR_EXISTS)
                 return *GAME_ERR;
         }
+    }
 
     LOGTRACE(FSL_FLAG_LOG_CMD,
             fsl_logger_stringf("Main Directory Created '%s'\n", FSL_SESSION.bin_root));

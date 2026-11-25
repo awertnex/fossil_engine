@@ -125,7 +125,7 @@ u32 build_game(int argc, char **argv)
 
     cmd_push(&cmd, DIR_SRC_GAME"main.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_draw.c");
-    cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_work_receipt.c");
+    cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_work.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking_debug_tools.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui.c");

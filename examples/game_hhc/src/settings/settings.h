@@ -35,6 +35,8 @@ typedef struct hhc_settings
     f32 fov;
     u32 render_distance;
     b8 anti_aliasing;
+    b8 screen_space_ambient_occlusion;
+    f32 line_width; /* width of line geometry. (e.g., bounding boxes) */
 
     struct /* flag */
     {
@@ -53,5 +55,6 @@ u32 settings_init(void);
 
 void settings_gui_scale_set(f32 scale);
 void settings_render_distance_set(u32 distance);
+void settings_mouse_sensitivity_set(u32 sensitivity);
 
 #endif /* HHC_SETTINGS_H */
