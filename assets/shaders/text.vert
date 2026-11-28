@@ -6,11 +6,6 @@ layout (location = 2) in vec2 a_pos;
 layout (location = 3) in uint a_char_index;
 layout (location = 4) in uint a_color;
 
-layout (std140, binding = 0) uniform ubo_ndc_scale
-{
-    vec2 ndc_scale;
-};
-
 uniform vec2 font_size;
 uniform int draw_shadow;
 uniform vec4 shadow_color;
@@ -39,7 +34,7 @@ void main()
         gl_Position = vec4(
                 vec2(-1.0, 1.0) +
                 a_quad_pos * font_size +
-                vec2(shadow_offset.x, -shadow_offset.y) * ndc_scale +
+                vec2(shadow_offset.x, -shadow_offset.y) +
                 a_pos, 0.0, 1.0);
         vs_color = shadow_color;
     }

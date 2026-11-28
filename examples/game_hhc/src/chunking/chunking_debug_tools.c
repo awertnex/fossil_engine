@@ -244,7 +244,7 @@ void chunk_debug_chunk_gizmo_bake(void)
     fsl_ui_element_bake(&chunk_gizmo_ui_layout.gizmo_drawable);
     fsl_ui_element_bake(&chunk_gizmo_ui_layout.legend_panel);
 
-    for (i = 0; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+    for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
         fsl_ui_element_bake(&chunk_gizmo_ui_layout.legend_colors[i]);
 }
 
@@ -261,7 +261,7 @@ void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera)
     fsl_ui_element_draw(&chunk_gizmo_ui_layout.gizmo_container);
     fsl_ui_element_draw(&chunk_gizmo_ui_layout.legend_panel);
 
-    for (i = 0; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
+    for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
         fsl_ui_element_draw(&chunk_gizmo_ui_layout.legend_colors[i]);
 
     fsl_ui_element_draw(&chunk_gizmo_ui_layout.gizmo_drawable);

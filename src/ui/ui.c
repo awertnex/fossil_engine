@@ -467,7 +467,9 @@ void fsl_text_render(b8 shadow, u32 shadow_color)
                 (f32)((shadow_color >> 0x10) & 0xff) / 0xff,
                 (f32)((shadow_color >> 0x08) & 0xff) / 0xff,
                 (f32)((shadow_color >> 0x00) & 0xff) / 0xff);
-        glUniform2f(ui_core.uniform.text.shadow_offset, FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW);
+        glUniform2f(ui_core.uniform.text.shadow_offset,
+                FSL_TEXT_OFFSET_SHADOW * render_internal.ndc_scale.x,
+                FSL_TEXT_OFFSET_SHADOW * render_internal.ndc_scale.y);
         glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, text_core.cursor);
     }
 

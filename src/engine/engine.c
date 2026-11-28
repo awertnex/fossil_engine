@@ -74,11 +74,6 @@ struct /* fsl_core */
         b8 glfw_initialized;
     } flag;
 
-    struct /* UBO */
-    {
-        GLuint ndc_scale;
-    } ubo;
-
     /**
      *  @brief global FBO for rendering mostly UI elements.
      *
@@ -227,16 +222,6 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
         fsl_core.fbo_blit = &fbo_blit_func;
     }
 
-    /* ---- engine uniform buffers ------------------------------------------ */
-
-    glGenBuffers(1, &fsl_core.ubo.ndc_scale);
-    glBindBuffer(GL_UNIFORM_BUFFER, fsl_core.ubo.ndc_scale);
-    glBufferData(GL_UNIFORM_BUFFER, sizeof(v2f32), &render_internal.ndc_scale, GL_STATIC_DRAW);
-    glBindBuffer(GL_UNIFORM_BUFFER, 0);
-
-    glBindBufferBase(GL_UNIFORM_BUFFER, FSL_SHADER_BUFFER_BINDING_UBO_NDC_SCALE,
-            fsl_core.ubo.ndc_scale);
-
     if (noise_init_internal() != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -306,10 +291,6 @@ u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32
 
         render_internal.ndc_scale.x = 2.0f / size.x;
         render_internal.ndc_scale.y = 2.0f / size.y;
-
-        glBindBuffer(GL_UNIFORM_BUFFER, fsl_core.ubo.ndc_scale);
-        glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(v2f32), &render_internal.ndc_scale);
-        glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
         if (fsl_mem_realloc((void*)&render_internal.screen_buf, size.x * size.y * FSL_COLOR_CHANNELS_RGB,
                     "fsl_render_settings_update().render_internal.screen_buf") != FSL_ERR_SUCCESS)

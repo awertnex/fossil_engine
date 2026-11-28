@@ -16,7 +16,7 @@ layout(location = 0) out vec4 g_pos;
 layout(location = 1) out vec4 g_normal;
 layout(location = 2) out vec4 g_albedo;
 
-layout(std430, binding = 2) readonly buffer ssbo_textures
+layout(std430, binding = 1) readonly buffer ssbo_textures
 {
     sampler2D textures[];
 };

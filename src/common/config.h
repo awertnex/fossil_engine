@@ -70,7 +70,6 @@
 
 /* ---- shader bindings ----------------------------------------------------- */
 
-#define FSL_SHADER_BUFFER_BINDING_UBO_NDC_SCALE 0
-#define FSL_SHADER_BUFFER_BINDING_COUNT 1
+#define FSL_SHADER_BUFFER_BINDING_COUNT 0
 
 #endif /* FSL_ENGINE_INFO_H */

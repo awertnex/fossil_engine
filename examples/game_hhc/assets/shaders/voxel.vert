@@ -45,7 +45,7 @@
 layout (location = 0) in uint a_data;
 layout (location = 1) in uint a_light;
 
-layout(std430, binding = 1) readonly buffer ssbo_texture_indices
+layout(std430, binding = 0) readonly buffer ssbo_texture_indices
 {
     uint texture_buf[];
 };
