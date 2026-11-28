@@ -107,7 +107,8 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
 
 b8 ui_element_is_valid_internal(fsl_ui_element *element)
 {
-    if (element->type <= 0 || element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
+    if (!element ||
+            element->type <= 0 || element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -283,6 +284,9 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
 void fsl_ui_element_scale_set_func(fsl_ui_element *element,
         f32 scale_x, f32 scale_y)
 {
+    if (!ui_element_is_valid_internal(element))
+        return;
+
     element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.scale.x = scale_x;
@@ -292,6 +296,9 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
 void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
         i32 align_x, i32 align_y)
 {
+    if (!ui_element_is_valid_internal(element))
+        return;
+
     element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.align.x = align_x;
@@ -344,6 +351,9 @@ void fsl_ui_element_callback_set_func(fsl_ui_element *element,
 void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         fsl_ui_draw_func func, void *data)
 {
+    if (!ui_element_is_valid_internal(element))
+        return;
+
     if (!(element->capabilities & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
@@ -367,6 +377,9 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
 void fsl_ui_element_tint_hex_set_func(fsl_ui_element *element, u32 tint)
 {
     v4f32 tint_v = {0};
+
+    if (!ui_element_is_valid_internal(element))
+        return;
 
     if (!(element->capabilities & FSL_FLAG_UI_CAN_TINT))
     {
@@ -397,6 +410,9 @@ void fsl_ui_element_tint_rgba_set_func(fsl_ui_element *element,
 {
     v4f32 tint_v = {0};
 
+    if (!ui_element_is_valid_internal(element))
+        return;
+
     if (!(element->capabilities & FSL_FLAG_UI_CAN_TINT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
@@ -423,7 +439,8 @@ void fsl_ui_element_tint_rgba_set_func(fsl_ui_element *element,
 
 void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
 {
-    if (!parent)
+    if (!parent || !ui_element_is_valid_internal(parent) ||
+            !child || !ui_element_is_valid_internal(child))
         return;
 
     parent->flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
@@ -434,6 +451,9 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
 
 void fsl_ui_element_detach_func(fsl_ui_element *child)
 {
+    if (!ui_element_is_valid_internal(child))
+        return;
+
     if (child->parent)
         child->parent->flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
 
