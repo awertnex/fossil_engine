@@ -89,6 +89,15 @@ void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos, v2f64 
 void ui_element_none_bake_func(fsl_ui_element *element);
 
 /**
+ *  @brief bake a container.
+ *
+ *  @internal
+ *
+ *  @note called indirectly via a function pointer array.
+ */
+void ui_element_container_bake_func(fsl_ui_element *element);
+
+/**
  *  @brief bake a rectangle.
  *
  *  @internal
@@ -119,6 +128,13 @@ void ui_element_panel_bake_func(fsl_ui_element *element);
  *  @internal
  */
 void ui_element_button_bake_func(fsl_ui_element *element);
+
+/**
+ *  @brief bake a custom drawable.
+ *
+ *  @internal
+ */
+void ui_element_custom_bake_func(fsl_ui_element *element);
 
 /**
  *  @brief make a 1-slice quad.

@@ -70,12 +70,12 @@
     fsl_ui_element_tint_rgba_set_func((fsl_ui_element*)(element), \
             (tint_r), (tint_g), (tint_b), (tint_a))
 
-#define fsl_ui_element_callback_set(element, \
-        event_type, func, data) \
-        fsl_ui_element_callback_set_func((fsl_ui_element*)(element), (event_type), (func), (data))
+#define fsl_ui_element_callback_set(element, event_type, func, data) \
+    fsl_ui_element_callback_set_func((fsl_ui_element*)(element), (event_type), \
+            (func), (void*)(data))
 
-#define fsl_ui_element_draw_callback_set(element, func, data, fbo) \
-    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), (data), (fbo))
+#define fsl_ui_element_draw_callback_set(element, func, data) \
+    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
     fsl_ui_element_attach_func((fsl_ui_element*)(parent), (fsl_ui_element*)(child))
@@ -128,7 +128,6 @@ struct fsl_ui_draw_callback
 {
     fsl_ui_draw_func func;
     void *data;             /* data to pass into `func` */
-    fsl_fbo *fbo;           /* framebuffer for the raw render result */
 }; /* fsl_ui_draw_callback */
 
 /**
@@ -193,6 +192,9 @@ struct fsl_ui_element_label
     fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     str text[FSL_UI_LABEL_TEXT_CAP];
+    fsl_font *font;
+    f32 font_size;
+    f32 scale; /* `font_size`, in normalized coordinates */
     fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
 }; /* fsl_ui_element_label */
 
@@ -350,7 +352,7 @@ FSLAPI void fsl_ui_element_callback_set_func(fsl_ui_element *element,
  *  @param data data to pass in to `func` when drawing.
  */
 FSLAPI void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data, fsl_fbo *fbo);
+        fsl_ui_draw_func func, void *data);
 
 /**
  *  @brief attach a UI element to another (e.g., button in a menu).

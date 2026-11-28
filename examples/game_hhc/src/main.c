@@ -93,6 +93,7 @@ static void callback_framebuffer_size(i32 size_x, i32 size_y)
 
     gui_update(render->size);
     super_debugger_update(render->size);
+    chunk_debug_chunk_gizmo_bake();
 }
 
 static void callback_key(GLFWwindow *window, int key, int scancode, int action, int mods)
@@ -739,9 +740,6 @@ static void world_draw(void)
     if (core.flag.hud && core.flag.debug)
         draw_debug_gizmo_axis();
 
-    if (core.debug.chunk_gizmo)
-        chunk_debug_chunk_gizmo_draw(&player.camera_hud);
-
     if (settings.anti_aliasing)
     {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo_p[FBO_HUD_MSAA].fbo);
@@ -753,8 +751,8 @@ static void world_draw(void)
     /* ---- draw ui --------------------------------------------------------- */
 
     fsl_ui_start(TRUE);
-
     ui_hud_draw();
+    chunk_debug_chunk_gizmo_draw(&player.camera_hud);
 
     /* ---- draw debug info ------------------------------------------------- */
 

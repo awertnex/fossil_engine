@@ -28,7 +28,7 @@
 #define CHUNK_DEBUG_COLOR_DONE_AIR          color_v4_to_hex(1.000f, 1.000f, 1.000f, 0.392f)
 
 #define CHUNK_DEBUG_COLOR_BIAS_INFLUENCE 0.10f
-#define CHUNK_GIZMO_PIXEL_HEIGHT 150.0f
+#define CHUNK_GIZMO_PIXEL_HEIGHT 80
 #define CHUNK_GIZMO_Z_LAYER_HEIGHT 0.03f
 
 enum chunk_debug_color_index
@@ -49,6 +49,7 @@ enum chunk_debug_color_index
 extern v4u8 chunk_debug_color[CHUNK_DEBUG_COLOR_COUNT];
 extern f32 chunk_gizmo_layer_position[CHUNK_DEBUG_COLOR_COUNT];
 
+void chunk_debug_chunk_gizmo_bake(void);
 void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera);
 void chunk_debug_scheduler_visualizer_draw(const fsl_camera *camera);
 

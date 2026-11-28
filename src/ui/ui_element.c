@@ -22,9 +22,11 @@
  */
 
 
+#include "../engine/engine_assets.h"
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../math/math.h"
+#include "../memory/memory.h"
 
 #include "ui_config.h"
 #include "ui_element.h"
@@ -99,7 +101,7 @@ static u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
  *
  *  @internal
  */
-static void ui_element_transform_defaults_set_internal(fsl_ui_element *element);
+static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transform);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -116,31 +118,30 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element)
     return TRUE;
 }
 
-static void ui_element_transform_defaults_set_internal(fsl_ui_element *element)
+static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transform)
 {
-    fsl_ui_transform *t = &element->transform;
+    transform->pos.x = 0;
+    transform->pos.y = 0;
+    transform->offset.x = 0;
+    transform->offset.y = 0;
+    transform->offset_scaled.x = 0;
+    transform->offset_scaled.y = 0;
 
-    t->pos.x = 0;
-    t->pos.y = 0;
-    t->offset.x = 0;
-    t->offset.y = 0;
-    t->offset_scaled.x = 0;
-    t->offset_scaled.y = 0;
+    transform->size.x = FSL_UI_WIDTH_DEFAULT;
+    transform->size.y = FSL_UI_HEIGHT_DEFAULT;
+    transform->size_scaled.x = 0;
+    transform->size_scaled.y = 0;
 
-    t->size.x = FSL_UI_WIDTH_DEFAULT;
-    t->size.y = FSL_UI_HEIGHT_DEFAULT;
-    t->size_scaled.x = 0;
-    t->size_scaled.y = 0;
-
-    t->scale.x = 1.0f;
-    t->scale.y = 1.0f;
-    t->align.x = -1;
-    t->align.y = -1;
+    transform->scale.x = 1.0f;
+    transform->scale.y = 1.0f;
+    transform->align.x = -1;
+    transform->align.y = -1;
 }
 
 void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type type)
 {
     fsl_ui_element_type type_cache = element->type;
+    fsl_texture *texture_p = fsl_mem_handle_get(fsl_texture_buf);
     v4f32 tint = {1.0f, 1.0f, 1.0f, 1.0f};
 
     element->type = type;
@@ -156,11 +157,11 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
     switch (element->type)
     {
         case FSL_UI_ELEMENT_TYPE_CONTAINER:
-            ui_element_transform_defaults_set_internal(element);
+            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         case FSL_UI_ELEMENT_TYPE_RECTANGLE:
-            ui_element_transform_defaults_set_internal(element);
+            ui_element_transform_defaults_set_internal(&element->transform);
             ((fsl_ui_element_rectangle*)element)->texture = &ui_texture_rectangle_internal;
             ((fsl_ui_element_rectangle*)element)->tint = tint;
             element->transform.uv_pos.x = 0;
@@ -170,19 +171,29 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
             break;
 
         case FSL_UI_ELEMENT_TYPE_SPRITE:
-            ui_element_transform_defaults_set_internal(element);
+            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         case FSL_UI_ELEMENT_TYPE_PANEL:
-            ui_element_transform_defaults_set_internal(element);
+            fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
+            fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
+            fsl_ui_element_uv_set(element, 0, 0,
+                    ((fsl_ui_element_panel*)element)->texture->size.x,
+                    ((fsl_ui_element_panel*)element)->texture->size.y);
+            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         case FSL_UI_ELEMENT_TYPE_BUTTON:
-            ui_element_transform_defaults_set_internal(element);
+            fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
+            fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_BUTTON_INACTIVE]);
+            fsl_ui_element_uv_set(element, 0, 0,
+                    ((fsl_ui_element_button*)element)->texture->size.x,
+                    ((fsl_ui_element_button*)element)->texture->size.y);
+            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
-            ui_element_transform_defaults_set_internal(element);
+            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         default:
@@ -331,7 +342,7 @@ void fsl_ui_element_callback_set_func(fsl_ui_element *element,
 }
 
 void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data, fsl_fbo *fbo)
+        fsl_ui_draw_func func, void *data)
 {
     if (!(element->capabilities & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
     {
@@ -346,7 +357,6 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
             ((fsl_ui_element_custom*)element)->draw_func.func = func;
             ((fsl_ui_element_custom*)element)->draw_func.data = data;
-            ((fsl_ui_element_custom*)element)->draw_func.fbo = fbo;
             break;
 
         default:
