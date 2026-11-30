@@ -183,7 +183,7 @@ u32 build_text_rendering(int argc, char **argv)
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);
     cmd_push(&cmd, "-o");
-    cmd_push(&cmd, DIR_OUT_TEXT_RENDERING"text_rendering");
+    cmd_push(&cmd, DIR_OUT_TEXT_RENDERING"txt");
     cmd_ready(&cmd);
 
     if (exec(&cmd, "build_text_rendering().cmd") != ERR_SUCCESS)

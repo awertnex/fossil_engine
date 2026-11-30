@@ -17,7 +17,7 @@ fsl_texture texture = {0};
 fsl_texture texture_9s = {0};
 fsl_ui_element_sprite element_parent = {0};
 fsl_ui_element_sprite element_child = {0};
-fsl_ui_element_panel_9_slice element_panel = {0};
+fsl_ui_element_panel element_panel = {0};
 v2f32 scale = {0};
 v2i32 align = {0};
 
@@ -146,14 +146,14 @@ int main(int argc, char **argv)
     fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_CLICK, &fuck, &render->mouse_pos);
 
     /* element: panel */
-    fsl_ui_element_type_set(&element_panel, FSL_UI_ELEMENT_TYPE_PANEL_9_SLICE);
+    fsl_ui_element_type_set(&element_panel, FSL_UI_ELEMENT_TYPE_PANEL);
     fsl_ui_element_texture_set(&element_panel, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
     fsl_ui_element_uv_set(&element_panel, 0, 0, 16, 16);
     fsl_ui_element_position_set(&element_panel, 10, 10, 0, 0, 0, 0);
     fsl_ui_element_size_set(&element_panel, 0, render->size.y - 20, 400, 0);
     fsl_ui_element_scale_set(&element_panel, 1.0f, 1.0f);
     fsl_ui_element_alignment_set(&element_panel, -1, -1);
-    fsl_ui_element_9_slice_set(&element_panel, TRUE, 8);
+    fsl_ui_element_corner_size_set(&element_panel, 8);
     fsl_ui_element_callback_set(&element_panel, FSL_UI_EVENT_TYPE_ENTER, &enter, NULL);
     fsl_ui_element_callback_set(&element_panel, FSL_UI_EVENT_TYPE_LEAVE, &leave, NULL);
 
