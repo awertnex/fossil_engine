@@ -1,8 +1,8 @@
 #include "deps/fossil/common/diagnostics.h"
 #include "deps/fossil/common/config.h"
-#include "deps/fossil/memory/memory.h"
-
 #include "deps/fossil/file_io/file_io.h"
+#include "deps/fossil/math/math.h"
+#include "deps/fossil/memory/memory.h"
 
 #include "../gui/gui.h"
 #include "../super_debugger/super_debugger.h"
@@ -66,11 +66,12 @@ u32 settings_init(void)
     settings_render_distance_set(16);
     settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
     settings.reach_distance = PLAYER_REACH_DISTANCE_MAX;
-    settings.mouse_sensitivity = SET_MOUSE_SENSITIVITY_DEFAULT * 0.004f;
+    settings_mouse_sensitivity_set(0);
     settings.font_size = 20.0f;
     settings.target_fps = 0;
     settings.fov = SET_FOV_DEFAULT;
-    settings.anti_aliasing = TRUE;
+    settings.anti_aliasing = FALSE;
+    settings.line_width = 1.0f;
 
     settings_gui_scale_set(SET_GUI_SCALE_DEFAULT);
 
@@ -96,6 +97,10 @@ cleanup:
 void settings_gui_scale_set(f32 scale)
 {
     settings.flag.gui_scale_dirty = TRUE;
+
+    if (scale == 0)
+        scale = SET_GUI_SCALE_DEFAULT;
+
     settings.gui_scale = scale;
 
     fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], scale, scale);
@@ -108,10 +113,18 @@ void settings_gui_scale_set(f32 scale)
 
 void settings_render_distance_set(u32 distance)
 {
-    u32 radius = distance;
-    u32 diameter = radius * 2 + 1;
-    u32 layer = diameter * diameter;
-    u32 volume = layer * diameter;
+    u32 radius = 0;
+    u32 diameter = 0;
+    u32 layer = 0;
+    u32 volume = 0;
+
+    if (distance == 0)
+        distance = SET_RENDER_DISTANCE_DEFAULT;
+
+    radius = fsl_clamp_u32(distance, SET_RENDER_DISTANCE_MIN, SET_RENDER_DISTANCE_MAX);
+    diameter = radius * 2 + 1;
+    layer = diameter * diameter;
+    volume = layer * diameter;
 
     settings.flag.render_distance_dirty = TRUE;
     settings.render_distance = radius;
@@ -120,4 +133,13 @@ void settings_render_distance_set(u32 distance)
     settings.chunk_buf_layer = layer;
     settings.chunk_buf_volume = volume;
     settings.chunk_tab_center = radius + radius * diameter + radius * layer;
+}
+
+void settings_mouse_sensitivity_set(u32 sensitivity)
+{
+    if (sensitivity == 0)
+        sensitivity = SET_MOUSE_SENSITIVITY_DEFAULT;
+
+    settings.mouse_sensitivity = (f32)fsl_clamp_u32(sensitivity,
+            SET_MOUSE_SENSITIVITY_MIN, SET_MOUSE_SENSITIVITY_MAX) * SET_MOUSE_SENSITIVITY_RATE;
 }

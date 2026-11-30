@@ -125,7 +125,7 @@ u32 build_game(int argc, char **argv)
 
     cmd_push(&cmd, DIR_SRC_GAME"main.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_draw.c");
-    cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_work_receipt.c");
+    cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_work.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking_debug_tools.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui.c");
@@ -183,7 +183,7 @@ u32 build_text_rendering(int argc, char **argv)
     fsl_engine_libs_link(&cmd);
     fsl_engine_runtime_path_set(&cmd);
     cmd_push(&cmd, "-o");
-    cmd_push(&cmd, DIR_OUT_TEXT_RENDERING"text_rendering");
+    cmd_push(&cmd, DIR_OUT_TEXT_RENDERING"txt");
     cmd_ready(&cmd);
 
     if (exec(&cmd, "build_text_rendering().cmd") != ERR_SUCCESS)

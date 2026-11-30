@@ -16,19 +16,18 @@
 #include <stdio.h>
 
 fsl_mem_arena memory_arena_assets_internal = {0};
-fsl_mem_handle fbo = {0};
+fsl_mem_handle hhc_fbo_buf = {0};
 hhc_g_buffer g_buf = {0};
-hhc_ssao ssao_buf = {0};
-fsl_mem_handle texture = {0};
-fsl_mem_handle mesh = {0};
-fsl_mem_handle shader = {0};
-fsl_mem_handle blocks = {0};
+fsl_mem_handle hhc_texture_buf = {0};
+fsl_mem_handle hhc_mesh_buf = {0};
+fsl_mem_handle hhc_shader_buf = {0};
+fsl_mem_handle hhc_blocks_buf = {0};
 static fsl_mem_handle block_textures = {0};
 static GLuint ssbo_texture_indices_id = 0;
 static u32 ssbo_texture_indices[BLOCK_COUNT * 6] = {0};
 static GLuint ssbo_texture_handles_id = 0;
 static u64 ssbo_texture_handles[TEXTURE_BLOCK_COUNT] = {0};
-fsl_font *font[FONT_COUNT] = {0};
+fsl_font *hhc_font_buf[FONT_COUNT] = {0};
 
 u32 assets_init(void)
 {
@@ -68,32 +67,32 @@ u32 assets_init(void)
     };
 
     font_p = fsl_mem_handle_get(fsl_font_buf);
-    font[FONT_REG] =        &font_p[FSL_FONT_INDEX_DEJAVU_SANS];
-    font[FONT_REG_BOLD] =   &font_p[FSL_FONT_INDEX_DEJAVU_SANS_BOLD];
-    font[FONT_MONO] =       &font_p[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
-    font[FONT_MONO_BOLD] =  &font_p[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD];
+    hhc_font_buf[FONT_REG] =        &font_p[FSL_FONT_INDEX_DEJAVU_SANS];
+    hhc_font_buf[FONT_REG_BOLD] =   &font_p[FSL_FONT_INDEX_DEJAVU_SANS_BOLD];
+    hhc_font_buf[FONT_MONO] =       &font_p[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
+    hhc_font_buf[FONT_MONO_BOLD] =  &font_p[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD];
 
 
     if (fsl_mem_arena_init(&memory_arena_assets_internal,
                 "assets_init().memory_arena_assets_internal") != FSL_ERR_SUCCESS ||
 
-            fsl_mem_arena_push(&memory_arena_assets_internal, &fbo,
+            fsl_mem_arena_push(&memory_arena_assets_internal, &hhc_fbo_buf,
                 FBO_COUNT * sizeof(fsl_fbo),
                 "assets_init().fbo") != FSL_ERR_SUCCESS ||
 
-            fsl_mem_arena_push(&memory_arena_assets_internal, &texture,
+            fsl_mem_arena_push(&memory_arena_assets_internal, &hhc_texture_buf,
                 TEXTURE_COUNT * sizeof(fsl_texture),
                 "assets_init().texture") != FSL_ERR_SUCCESS ||
 
-            fsl_mem_arena_push(&memory_arena_assets_internal, &mesh,
+            fsl_mem_arena_push(&memory_arena_assets_internal, &hhc_mesh_buf,
                 MESH_COUNT * sizeof(fsl_mesh),
-                "assets_init().mesh") != FSL_ERR_SUCCESS ||
+                "assets_init().hhc_mesh_buf") != FSL_ERR_SUCCESS ||
 
-            fsl_mem_arena_push(&memory_arena_assets_internal, &shader,
+            fsl_mem_arena_push(&memory_arena_assets_internal, &hhc_shader_buf,
                 SHADER_COUNT * sizeof(fsl_shader_program),
                 "assets_init().shader") != FSL_ERR_SUCCESS ||
 
-            fsl_mem_arena_push(&memory_arena_assets_internal, &blocks,
+            fsl_mem_arena_push(&memory_arena_assets_internal, &hhc_blocks_buf,
                 BLOCK_COUNT * sizeof(hhc_block),
                 "assets_init().blocks") != FSL_ERR_SUCCESS ||
 
@@ -102,19 +101,16 @@ u32 assets_init(void)
                 "assets_init().block_textures") != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    fbo_p = fsl_mem_handle_get(fbo);
-    texture_p = fsl_mem_handle_get(texture);
-    mesh_p = fsl_mem_handle_get(mesh);
-    shader_p = fsl_mem_handle_get(shader);
+    fbo_p = fsl_mem_handle_get(hhc_fbo_buf);
+    texture_p = fsl_mem_handle_get(hhc_texture_buf);
+    mesh_p = fsl_mem_handle_get(hhc_mesh_buf);
+    shader_p = fsl_mem_handle_get(hhc_shader_buf);
     block_textures_p = fsl_mem_handle_get(block_textures);
-    blocks_p = fsl_mem_handle_get(blocks);
+    blocks_p = fsl_mem_handle_get(hhc_blocks_buf);
 
     /* ---- framebuffers ---------------------------------------------------- */
 
     if (
-            fsl_fbo_init(&fbo_p[FBO_SKYBOX],
-                render->size.x, render->size.y, NULL, FALSE, 0) != FSL_ERR_SUCCESS ||
-
             fsl_fbo_init(&fbo_p[FBO_WORLD],
                 render->size.x, render->size.y, NULL, FALSE, 0) != FSL_ERR_SUCCESS ||
 
@@ -134,8 +130,6 @@ u32 assets_init(void)
     if (g_buffer_init(&g_buf, render->size.x, render->size.y) != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    ssao_init(&ssao_buf);
-
     /* ---- shaders --------------------------------------------------------- */
 
     if (fsl_shader_program_init_ex(&shader_p[SHADER_SKYBOX],
@@ -152,7 +146,7 @@ u32 assets_init(void)
 
     if (fsl_shader_program_init_ex(&shader_p[SHADER_GIZMO_CHUNK],
                 "Gizmo Chunk", "gizmo_chunk",
-                "gizmo_chunk.vert", "gizmo_chunk.geom", "gizmo_chunk.frag",
+                "gizmo_chunk.vert", NULL, "gizmo_chunk.frag",
                 GAME_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -164,7 +158,13 @@ u32 assets_init(void)
 
     if (fsl_shader_program_init_ex(&shader_p[SHADER_VOXEL],
                 "Voxel", "voxel",
-                "voxel.vert", "voxel.geom", "voxel.frag",
+                "voxel.vert", NULL, "voxel.frag",
+                GAME_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    if (fsl_shader_program_init_ex(&shader_p[SHADER_SCREEN_SPACE_AMBIENT_OCCLUSION],
+                "Screen-Space Ambient Occlusion", "screen_space_ambient_occlusion",
+                "screen_space_ambient_occlusion.vert", NULL, "screen_space_ambient_occlusion.frag",
                 GAME_DIR_NAME_SHADERS) != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -302,27 +302,27 @@ void assets_free(void)
         for (i = 0; i < TEXTURE_BLOCK_COUNT; ++i)
             fsl_texture_free(&block_textures_p[i]);
     }
-    if (shader.arena)
+    if (hhc_shader_buf.arena)
     {
-        shader_p = fsl_mem_handle_get(shader);
+        shader_p = fsl_mem_handle_get(hhc_shader_buf);
         for (i = 0; i < SHADER_COUNT; ++i)
             fsl_shader_program_free(&shader_p[i]);
     }
-    if (mesh.arena)
+    if (hhc_mesh_buf.arena)
     {
-        mesh_p = fsl_mem_handle_get(mesh);
+        mesh_p = fsl_mem_handle_get(hhc_mesh_buf);
         for (i = 0; i < MESH_COUNT; ++i)
             fsl_mesh_free(&mesh_p[i]);
     }
-    if (texture.arena)
+    if (hhc_texture_buf.arena)
     {
-        texture_p = fsl_mem_handle_get(texture);
+        texture_p = fsl_mem_handle_get(hhc_texture_buf);
         for (i = 0; i < TEXTURE_COUNT; ++i)
             fsl_texture_free(&texture_p[i]);
     }
-    if (fbo.arena)
+    if (hhc_fbo_buf.arena)
     {
-        fbo_p = fsl_mem_handle_get(fbo);
+        fbo_p = fsl_mem_handle_get(hhc_fbo_buf);
         for (i = 0; i < FBO_COUNT; ++i)
             fsl_fbo_free(&fbo_p[i]);
     }
@@ -437,7 +437,7 @@ cleanup:
 
 void g_buffer_free(hhc_g_buffer *buf)
 {
-    hhc_g_buffer nogbuf = {0};
+    hhc_g_buffer nog_buf = {0};
 
     if (!buf)
         return;
@@ -450,34 +450,51 @@ void g_buffer_free(hhc_g_buffer *buf)
         glDeleteTextures(1, &buf->color_buf_albedo_specular);
     }
 
-    *buf = nogbuf;
+    *buf = nog_buf;
 }
 
-void ssao_init(hhc_ssao *ssao)
+void ssao_kernel_samples_generate(u32 count)
 {
-    u32 kernel_size = 64;
+    v3f32 sample = {0};
+    u32 kernel_size = 0;
     f32 scale = 0.0f;
     f32 rand_scale = 1.0f / FSL_U32_MAX;
     static u32 seed = 0;
     u32 i = 0;
+
+    if (count == 0)
+        count = 64;
+
+    kernel_size = count;
+
+    printf("const vec3 noise_vec[%u] = vec3[%u](\n", count, count);
 
     for (; i < kernel_size; ++i)
     {
         scale = (f32)i / kernel_size;
         scale = fsl_lerp_f32(0.1f, 1.0f, scale * scale);
 
-        ssao->sample[i].x = (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale * 2.0f - 1.0f;
-        ssao->sample[i].y = (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale * 2.0f - 1.0f;
-        ssao->sample[i].z = (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
-        ssao->sample[i] = fsl_normalize_v3f32(ssao->sample[i]);
+        sample.x = (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale * 2.0f - 1.0f;
+        sample.y = (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale * 2.0f - 1.0f;
+        sample.z = (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
+        sample = fsl_normalize_v3f32(sample);
 
-        ssao->sample[i].x *= (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
-        ssao->sample[i].y *= (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
-        ssao->sample[i].z *= (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
-        ssao->sample[i].x *= scale;
-        ssao->sample[i].y *= scale;
-        ssao->sample[i].z *= scale;
+        sample.x *= (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
+        sample.y *= (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
+        sample.z *= (f32)fsl_rand_u32((u32)render->time + seed++) * rand_scale;
+        sample.x *= scale;
+        sample.y *= scale;
+        sample.z *= scale;
+
+        printf("    vec3(%.3f, %.3f, %.3f),\n",
+                sample.x,
+                sample.y,
+                sample.z);
     }
+
+    printf("%s\n\n", ");");
+
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE, "SSAO Kernel Samples Generated, Copy and Paste Code to SSAO Fragment Shader!\n");
 }
 
 u32 block_texture_init(u32 index, const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file)
@@ -507,7 +524,7 @@ cleanup:
 
 void blocks_init(void)
 {
-    hhc_block *blocks_p = fsl_mem_handle_get(blocks);
+    hhc_block *blocks_p = fsl_mem_handle_get(hhc_blocks_buf);
 
     fsl_asset_metadata_set(&blocks_p[BLOCK_NONE].asset, FSL_ASSET_CUSTOM,
             "None", "none", NULL, NULL);

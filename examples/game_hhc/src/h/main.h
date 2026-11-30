@@ -2,6 +2,7 @@
 #define HHC_H
 
 #include "deps/fossil/common/types.h"
+
 #include "deps/fossil/engine/engine.h"
 
 struct hhc_core
@@ -30,12 +31,14 @@ struct hhc_core
 
     struct /* debug */
     {
+        b8 logger;
         b8 trans_blocks;
         b8 bounding_boxes;
         b8 chunk_bounds;
         b8 chunk_gizmo;
         b8 chunk_scheduler_visualizer;
     } debug;
+
 }; /* hhc_core */
 
 struct hhc_uniform
@@ -74,35 +77,24 @@ struct hhc_uniform
 
     struct /* gizmo_chunk */
     {
-        GLint gizmo_offset;
         GLint render_size;
         GLint chunk_buf_diameter;
-        GLint mat_translation;
-        GLint mat_rotation;
-        GLint mat_orientation;
         GLint mat_projection;
         GLint camera_position;
-        GLint time;
     } gizmo_chunk;
 
     struct /* post_processing */
     {
-        GLint texture_skybox;
-        GLint texture_world_pos;
-        GLint texture_world_normal;
-        GLint texture_world_albedo_specular;
+        GLint texture_world;
         GLint texture_hud;
         GLint time;
-        GLint mat_projection;
-        GLint camera_far;
-        GLint camera_near;
-        GLint ssao_sample;
     } post_processing;
 
     struct /* voxel */
     {
         GLint mat_view;
         GLint mat_perspective;
+        GLint block_world_offset;
         GLint sun_rotation;
         GLint sky_light;
         GLint moon_light;
@@ -124,6 +116,18 @@ struct hhc_uniform
         } spotlight;
 
     } voxel;
+
+    struct /* ssao */
+    {
+        GLint texture_world_pos;
+        GLint texture_world_normal;
+        GLint texture_world_albedo_specular;
+        GLint mat_projection;
+        GLint camera_far;
+        GLint camera_near;
+        GLint ssao_enable;
+        GLint time;
+    } ssao;
 
     struct /* bounding_box */
     {

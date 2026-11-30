@@ -42,7 +42,8 @@
     fsl_ui_element_texture_set_func((fsl_ui_element*)(element), (texture))
 
 #define fsl_ui_element_uv_set(element, pos_x, pos_y, size_x, size_y) \
-    fsl_ui_element_uv_set_func((fsl_ui_element*)(element), (pos_x), (pos_y), (size_x), (size_y))
+    fsl_ui_element_uv_set_func((fsl_ui_element*)(element), (pos_x), (pos_y), \
+            (size_x), (size_y))
 
 #define fsl_ui_element_position_set(element, pos_x, pos_y, offset_x, offset_y, \
         offset_scaled_x, offset_scaled_y) \
@@ -60,8 +61,8 @@
 #define fsl_ui_element_alignment_set(element, align_x, align_y) \
     fsl_ui_element_alignment_set_func((fsl_ui_element*)(element), (align_x), (align_y))
 
-#define fsl_ui_element_9_slice_set(element, is_9_slice, slice_size) \
-    fsl_ui_element_9_slice_set_func((fsl_ui_element*)(element), (is_9_slice), (slice_size))
+#define fsl_ui_element_corner_size_set(element, slice_size) \
+    fsl_ui_element_corner_size_set_func((fsl_ui_element*)(element), (slice_size))
 
 #define fsl_ui_element_tint_hex_set(element, tint) \
     fsl_ui_element_tint_hex_set_func((fsl_ui_element*)(element), (tint))
@@ -70,12 +71,13 @@
     fsl_ui_element_tint_rgba_set_func((fsl_ui_element*)(element), \
             (tint_r), (tint_g), (tint_b), (tint_a))
 
-#define fsl_ui_element_callback_set(element, \
-        event_type, func, data) \
-        fsl_ui_element_callback_set_func((fsl_ui_element*)(element), (event_type), (func), (data))
+#define fsl_ui_element_callback_set(element, event_type, func, data) \
+    fsl_ui_element_callback_set_func((fsl_ui_element*)(element), (event_type), \
+            (func), (void*)(data))
 
-#define fsl_ui_element_draw_callback_set(element, func, data, fbo) \
-    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), (data), (fbo))
+#define fsl_ui_element_draw_callback_set(element, func, data) \
+    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), \
+            (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
     fsl_ui_element_attach_func((fsl_ui_element*)(parent), (fsl_ui_element*)(child))
@@ -93,7 +95,7 @@ typedef struct fsl_ui_draw_callback             fsl_ui_draw_callback;
 typedef struct fsl_ui_element_container         fsl_ui_element_container;
 typedef struct fsl_ui_element_rectangle         fsl_ui_element_rectangle;
 typedef struct fsl_ui_element_sprite            fsl_ui_element_sprite;
-typedef struct fsl_ui_element_panel_9_slice     fsl_ui_element_panel_9_slice;
+typedef struct fsl_ui_element_panel             fsl_ui_element_panel;
 typedef struct fsl_ui_element_label             fsl_ui_element_label;
 typedef struct fsl_ui_element_button            fsl_ui_element_button;
 typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
@@ -117,7 +119,7 @@ typedef enum fsl_ui_element_type
     FSL_UI_ELEMENT_TYPE_CONTAINER,
     FSL_UI_ELEMENT_TYPE_RECTANGLE,
     FSL_UI_ELEMENT_TYPE_SPRITE,
-    FSL_UI_ELEMENT_TYPE_PANEL_9_SLICE,
+    FSL_UI_ELEMENT_TYPE_PANEL,
     FSL_UI_ELEMENT_TYPE_LABEL,
     FSL_UI_ELEMENT_TYPE_BUTTON,
     FSL_UI_ELEMENT_TYPE_CUSTOM, /* custom drawables (e.g., debug visuals) */
@@ -128,7 +130,6 @@ struct fsl_ui_draw_callback
 {
     fsl_ui_draw_func func;
     void *data;             /* data to pass into `func` */
-    fsl_fbo *fbo;           /* framebuffer for the raw render result */
 }; /* fsl_ui_draw_callback */
 
 /**
@@ -163,7 +164,6 @@ struct fsl_ui_element_rectangle
 {
     fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
-    fsl_texture *texture;
     v4f32 tint;
 }; /* fsl_ui_element_rectangle */
 
@@ -174,12 +174,12 @@ struct fsl_ui_element_sprite
     fsl_texture *texture;
 }; /* fsl_ui_element_sprite */
 
-struct fsl_ui_element_panel_9_slice
+struct fsl_ui_element_panel
 {
     fsl_ui_element_header header;
     fsl_ui_quad_9_slice quad;
     fsl_texture *texture;
-}; /* fsl_ui_element_panel_9_slice */
+}; /* fsl_ui_element_panel */
 
 struct fsl_ui_element_button
 {
@@ -193,6 +193,9 @@ struct fsl_ui_element_label
     fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     str text[FSL_UI_LABEL_TEXT_CAP];
+    fsl_font *font;
+    f32 font_size;
+    f32 scale; /* `font_size`, in normalized coordinates */
     fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
 }; /* fsl_ui_element_label */
 
@@ -207,17 +210,23 @@ struct fsl_ui_element_custom
 
 /**
  *  @brief set element type of `element` so to process accordingly, first step
- *  in initializing a UI element before using.
+ *  in initializing a UI element.
+ *
+ *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type type);
 
 /**
- *  @brief set texture for `element` if element type supports it.
+ *  @brief set texture for `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture);
 
 /**
  *  @brief set UV coordinates of `element` in its texture.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param pos_x horizontal position in texture, in pixels.
  *  @param pos_y vertical position in texture, in pixels.
@@ -229,6 +238,8 @@ FSLAPI void fsl_ui_element_uv_set_func(fsl_ui_element *element,
 
 /**
  *  @brief set position of `element` on screen.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param pos_x horizontal position on screen, in pixels.
  *  @param pos_y vertical position on screen, in pixels.
@@ -248,6 +259,8 @@ FSLAPI void fsl_ui_element_position_set_func(fsl_ui_element *element,
 /**
  *  @brief set size of `element` on screen.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param size_x width on screen, in pixels.
  *  @param size_y height on screen, in pixels.
  *
@@ -263,6 +276,8 @@ FSLAPI void fsl_ui_element_size_set_func(fsl_ui_element *element,
 /**
  *  @brief set scaling of `element` for its 'scaled' parameters.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param scale_x horizontal gui scaling, for 'scaled' parameters.
  *  @param scale_y vertical gui scaling, for 'scaled' parameters.
  */
@@ -271,6 +286,8 @@ FSLAPI void fsl_ui_element_scale_set_func(fsl_ui_element *element,
 
 /**
  *  @brief set alignment of `element`.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param align_x horizontal alignment in respect to element's position and
  *  size.
@@ -288,21 +305,24 @@ FSLAPI void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
 /**
  *  @brief set 9-slice corner slice diameter for `element`.
  *
- *  @param is_9_slice enable/disable 9-slice. (-- DEPRECATED IN v0.18.0-dev --)
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param slice_size corner slice diameter, middle slices will consume the rest
  *  of the area.
  */
-FSLAPI void fsl_ui_element_9_slice_set_func(fsl_ui_element *element,
-        b8 is_9_slice, i32 slice_size);
+FSLAPI void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size);
 
 /**
  *  @brief set tint/color for `element`, in HEX format.
+ *
+ *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_tint_hex_set_func(fsl_ui_element *element, u32 tint);
 
 /**
  *  @brief set tint/color for `element`, in RGBA format.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @remark color range [0.0f, 1.0f].
  */
@@ -312,6 +332,8 @@ FSLAPI void fsl_ui_element_tint_rgba_set_func(fsl_ui_element *element,
 /**
  *  @brief set an event action callback for `element`. (e.g., button press,
  *  button hover)
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @param element element to enable action callback for.
  *  @param event_type type of event that will trigger `func`.
@@ -324,15 +346,19 @@ FSLAPI void fsl_ui_element_callback_set_func(fsl_ui_element *element,
 /**
  *  @brief set a draw callback for `element`.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param element element to enable draw callback for.
  *  @param func function to call inside @ref fsl_ui_element_draw().
  *  @param data data to pass in to `func` when drawing.
  */
 FSLAPI void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data, fsl_fbo *fbo);
+        fsl_ui_draw_func func, void *data);
 
 /**
  *  @brief attach a UI element to another (e.g., button in a menu).
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  `child` will draw using `parent` baked transform + its own baked transform.
  *
@@ -344,6 +370,8 @@ FSLAPI void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *c
 /**
  *  @brief detach a UI element from its parent (e.g., button in a menu).
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @param child element to detach from their parent.
  */
 FSLAPI void fsl_ui_element_detach_func(fsl_ui_element *child);
@@ -351,12 +379,16 @@ FSLAPI void fsl_ui_element_detach_func(fsl_ui_element *child);
 /**
  *  @brief bake/refresh a UI element's parameters to prepare for rendering.
  *
+ *  @note called indirectly via a macro-wrapper.
+ *
  *  @remark called automatically from @ref ui_element_draw() if transform dirty.
  */
 FSLAPI void fsl_ui_element_bake_func(fsl_ui_element *element);
 
 /**
  *  @brief draw a UI element on screen.
+ *
+ *  @note called indirectly via a macro-wrapper.
  *
  *  @remark function @ref fsl_ui_element_bake() must be called to
  *  prepare/refresh parameters for rendering.

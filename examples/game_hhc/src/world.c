@@ -1,13 +1,13 @@
 #include "deps/fossil/common/session.h"
 #include "deps/fossil/common/limits.h"
 #include "deps/fossil/assets/assets.h"
+#include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/logger/logger.h"
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/physics/transform.h"
 #include "deps/fossil/string/string.h"
 
-#include "deps/fossil/file_io/file_io.h"
 #include "deps/fossil/h/time.h"
 
 #include "chunking/chunking.h"
@@ -45,6 +45,7 @@ u32 world_init(str *name, u64 seed, hhc_player *p)
 
     core.flag.hud = TRUE;
     core.flag.world_loaded = TRUE;
+    core.debug.chunk_gizmo = TRUE;
     disable_cursor;
     center_cursor;
 
@@ -220,7 +221,7 @@ void world_update(hhc_player *p)
     world.tick = world.tick_start + (u64)((f64)render->time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
     world.days = world.tick / SET_DAY_TICKS_MAX;
 
-    player_update(p, 1.0 - exp(-1.0 * (f64)render->time_delta * FSL_NSEC2SEC));
+    player_update(p, 1.0 - exp(-1.0 * render->time_delta_f));
     player_camera_movement_update(p, render->mouse_delta, should_the_mouse_move_the_3d_camera);
 
     if (MODE_INTERNAL_LOAD_CHUNKS &&

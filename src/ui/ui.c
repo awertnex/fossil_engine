@@ -121,7 +121,10 @@ static struct ui_core
 
 } ui_core = {0};
 
-static f32 vertex_buf_ui_unit_quad[] =
+/**
+ *  @internal
+ */
+static f32 vertex_buf_ui_unit_quad_internal[] =
 {
     0.0f, -1.0f, 0.0f, 1.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
@@ -129,7 +132,7 @@ static f32 vertex_buf_ui_unit_quad[] =
     1.0f, -1.0f, 1.0f, 1.0f
 };
 
-fsl_texture ui_texture_rectangle_internal = {0};
+fsl_texture ui_texture_blank_internal = {0};
 
 /**
  *  @internal
@@ -138,13 +141,13 @@ static void (*ui_element_bake_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
         fsl_ui_element *element) =
 {
     ui_element_none_bake_func,
-    ui_element_none_bake_func,      /* TODO: make function `ui_element_container_bake_func()` */
+    ui_element_container_bake_func,
     ui_element_rectangle_bake_func,
     ui_element_sprite_bake_func,
-    ui_element_panel_9_slice_bake_func,
+    ui_element_panel_bake_func,
     ui_element_none_bake_func,      /* TODO: make function `ui_element_label_bake_func()` */
     ui_element_button_bake_func,
-    ui_element_none_bake_func       /* TODO: make function `ui_element_custom_bake_func()` */
+    ui_element_custom_bake_func
 };
 
 /**
@@ -157,7 +160,7 @@ static void (*ui_element_draw_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
     ui_element_container_draw_func, /* TODO: make function `ui_element_container_draw_func()` */
     ui_element_rectangle_draw_func,
     ui_element_sprite_draw_func,
-    ui_element_panel_9_slice_draw_func,
+    ui_element_panel_draw_func,
     ui_element_none_draw_func,      /* TODO: make function `ui_element_label_draw_func()` */
     ui_element_button_draw_func,
     ui_element_custom_draw_func
@@ -203,8 +206,8 @@ static u32 ui_text_init_internal(void)
 
         glGenBuffers(1, &text_core.vertex_data_unit_quad);
         glBindBuffer(GL_ARRAY_BUFFER, text_core.vertex_data_unit_quad);
-        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad) * sizeof(f32),
-                &vertex_buf_ui_unit_quad, GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad_internal) * sizeof(f32),
+                &vertex_buf_ui_unit_quad_internal, GL_STATIC_DRAW);
 
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
@@ -289,6 +292,9 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
     if (text_core.font == NULL || font->asset.id != text_core.font->asset.id ||
             render_size.x != render_internal.size.x || render_size.y != render_internal.size.y)
     {
+        render_size = render_internal.size;
+        glViewport(0, 0, render_size.x, render_size.y);
+
         text_core.font = font;
         text_core.font_size = size;
         text_core.line_height_total = 0.0f;
@@ -313,8 +319,6 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
         }
     }
 
-    ui_core.shader.text = fsl_mem_handle_get(fsl_shader_buf);
-    ui_core.shader.text = &ui_core.shader.text[FSL_SHADER_INDEX_TEXT];
     glUseProgram(ui_core.shader.text->asset.id);
     glUniform2f(ui_core.uniform.text.font_size,
             text_core.font_size * render_internal.ndc_scale.x,
@@ -466,7 +470,9 @@ void fsl_text_render(b8 shadow, u32 shadow_color)
                 (f32)((shadow_color >> 0x10) & 0xff) / 0xff,
                 (f32)((shadow_color >> 0x08) & 0xff) / 0xff,
                 (f32)((shadow_color >> 0x00) & 0xff) / 0xff);
-        glUniform2f(ui_core.uniform.text.shadow_offset, FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW);
+        glUniform2f(ui_core.uniform.text.shadow_offset,
+                FSL_TEXT_OFFSET_SHADOW * render_internal.ndc_scale.x,
+                FSL_TEXT_OFFSET_SHADOW * render_internal.ndc_scale.y);
         glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, text_core.cursor);
     }
 
@@ -528,7 +534,6 @@ void ui_text_align_y_none_func(u64 end, f32 height)
     return;
 }
 
-
 /* ---- section: ui --------------------------------------------------------- */
 
 u32 fsl_ui_init(void)
@@ -549,8 +554,8 @@ u32 fsl_ui_init(void)
 
         glGenBuffers(1, &ui_core.vertex_data_unit_quad);
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
-        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad) * sizeof(f32),
-                &vertex_buf_ui_unit_quad, GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad_internal) * sizeof(f32),
+                &vertex_buf_ui_unit_quad_internal, GL_STATIC_DRAW);
 
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
@@ -594,8 +599,8 @@ u32 fsl_ui_init(void)
     ui_core.uniform.ui.tint =
         glGetUniformLocation(ui_core.shader.ui->asset.id, "tint");
 
-    if (fsl_texture_init(&ui_texture_rectangle_internal,
-        "UI Rectangle", "ui_rectangle", "ui_rectangle.png", FSL_DIR_NAME_TEXTURES,
+    if (fsl_texture_init(&ui_texture_blank_internal,
+        "UI Blank", "ui_blank", "ui_blank.png", FSL_DIR_NAME_TEXTURES,
         GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
         return fsl_err;
 
@@ -605,13 +610,12 @@ u32 fsl_ui_init(void)
 
 void fsl_ui_start(b8 clear)
 {
-    fsl_shader_program *shader_p = fsl_mem_handle_get(fsl_shader_buf);
-
     fsl_fbo_bind();
-    ui_core.shader.ui = &shader_p[FSL_SHADER_INDEX_UI];
-    glUseProgram(ui_core.shader.ui->asset.id);
 
+    glViewport(0, 0, render_internal.size.x, render_internal.size.y);
+    glUseProgram(ui_core.shader.ui->asset.id);
     glDisable(GL_DEPTH_TEST);
+
     if (clear)
         glClear(GL_COLOR_BUFFER_BIT);
 }
@@ -633,7 +637,7 @@ void fsl_ui_free(void)
         glDeleteBuffers(1, &text_core.vbo_text_data);
     }
 
-    fsl_texture_free(&ui_texture_rectangle_internal);
+    fsl_texture_free(&ui_texture_blank_internal);
 
     fsl_mem_unmap((void*)&text_core.buf, text_core.buf_len * sizeof(fsl_glyph_render_data),
             "fsl_ui_free().text_core.buf");
@@ -694,12 +698,18 @@ void ui_element_none_bake_func(fsl_ui_element *element)
     (void)element;
 }
 
+void ui_element_container_bake_func(fsl_ui_element *element)
+{
+    fsl_ui_element_container *container = (fsl_ui_element_container*)element;
+    v2i32 texture_size = {0};
+    ui_element_quad_1_slice_make_internal(element, &container->quad, texture_size);
+}
+
 void ui_element_rectangle_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
-    v2i32 texture_size = {FSL_TEXTURE_WIDTH_MIN, FSL_TEXTURE_HEIGHT_MIN};
-
-    ui_element_quad_1_slice_make_internal(element, &rectangle->quad, texture_size);
+    ui_element_quad_1_slice_make_internal(element, &rectangle->quad,
+            ui_texture_blank_internal.size);
 }
 
 void ui_element_sprite_bake_func(fsl_ui_element *element)
@@ -708,9 +718,9 @@ void ui_element_sprite_bake_func(fsl_ui_element *element)
     ui_element_quad_1_slice_make_internal(element, &sprite->quad, sprite->texture->size);
 }
 
-void ui_element_panel_9_slice_bake_func(fsl_ui_element *element)
+void ui_element_panel_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_panel_9_slice *panel = (fsl_ui_element_panel_9_slice*)element;
+    fsl_ui_element_panel *panel = (fsl_ui_element_panel*)element;
     ui_element_quad_9_slice_make_internal(element, &panel->quad, panel->texture->size);
 }
 
@@ -718,6 +728,13 @@ void ui_element_button_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_button *button = (fsl_ui_element_button*)element;
     ui_element_quad_9_slice_make_internal(element, &button->quad, button->texture->size);
+}
+
+void ui_element_custom_bake_func(fsl_ui_element *element)
+{
+    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element;
+    v2i32 texture_size = {0};
+    ui_element_quad_1_slice_make_internal(element, &custom->quad, texture_size);
 }
 
 void ui_element_quad_1_slice_make_internal(fsl_ui_element *element,
@@ -765,6 +782,11 @@ void ui_element_quad_9_slice_make_internal(fsl_ui_element *element,
 
     if (texture_size.x) uv_scale.x /= texture_size.x;
     if (texture_size.y) uv_scale.y /= texture_size.y;
+
+    t->baked.uv_pos.x = t->uv_pos.x * uv_scale.x;
+    t->baked.uv_pos.y = t->uv_pos.y * uv_scale.y;
+    t->baked.uv_size.x = t->uv_size.x * uv_scale.x;
+    t->baked.uv_size.y = t->uv_size.y * uv_scale.y;
 
     slice_size_scaled.x = slice_size_f * t->scale.x;
     slice_size_scaled.y = slice_size_f * t->scale.y;
@@ -918,22 +940,19 @@ void ui_element_rectangle_draw_func(fsl_ui_element *element)
     fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
     u32 buf_size = sizeof(fsl_ui_quad);
 
-    if (rectangle->texture)
-    {
-        glUniform4f(ui_core.uniform.ui.tint,
-                rectangle->tint.x,
-                rectangle->tint.y,
-                rectangle->tint.z,
-                rectangle->tint.w);
+    glUniform4f(ui_core.uniform.ui.tint,
+            rectangle->tint.x,
+            rectangle->tint.y,
+            rectangle->tint.z,
+            rectangle->tint.w);
 
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
-        glBufferData(GL_ARRAY_BUFFER, buf_size, &rectangle->quad.quad, GL_DYNAMIC_DRAW);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+    glBufferData(GL_ARRAY_BUFFER, buf_size, &rectangle->quad.quad, GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-        glBindVertexArray(ui_core.vao);
-        glBindTexture(GL_TEXTURE_2D, rectangle->texture->asset.id);
-        glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-    }
+    glBindVertexArray(ui_core.vao);
+    glBindTexture(GL_TEXTURE_2D, ui_texture_blank_internal.asset.id);
+    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 }
 
 void ui_element_sprite_draw_func(fsl_ui_element *element)
@@ -953,9 +972,9 @@ void ui_element_sprite_draw_func(fsl_ui_element *element)
     }
 }
 
-void ui_element_panel_9_slice_draw_func(fsl_ui_element *element)
+void ui_element_panel_draw_func(fsl_ui_element *element)
 {
-    fsl_ui_element_panel_9_slice *panel = (fsl_ui_element_panel_9_slice*)element;
+    fsl_ui_element_panel *panel = (fsl_ui_element_panel*)element;
     u32 instance_count = 9;
     u32 buf_size = sizeof(fsl_ui_quad) * instance_count;
 
@@ -992,21 +1011,9 @@ void ui_element_button_draw_func(fsl_ui_element *element)
 void ui_element_custom_draw_func(fsl_ui_element *element)
 {
     fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element;
-    u32 buf_size = sizeof(fsl_ui_quad);
-
     if (custom->draw_func.func)
         custom->draw_func.func(element, custom->draw_func.data);
-
-    if (custom->draw_func.fbo)
-    {
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
-        glBufferData(GL_ARRAY_BUFFER, buf_size, &custom->quad, GL_DYNAMIC_DRAW);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-        glBindVertexArray(ui_core.vao);
-        glBindTexture(GL_TEXTURE_2D, custom->draw_func.fbo->color_buf);
-        glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-    }
+    fsl_ui_start(FALSE);
 }
 
 void fsl_ui_draw(fsl_texture *texture, i32 pos_x, i32 pos_y,

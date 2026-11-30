@@ -161,7 +161,7 @@ void player_update(hhc_player *p, f64 dt)
     p->transform.pos.y += p->kn.velocity.y * dt;
     p->transform.pos.z += p->kn.velocity.z * dt;
 
-    p->kn.speed = sqrt(fsl_len_squared_v3f64(p->kn.velocity));
+    p->kn.speed = fsl_len_v3f64(p->kn.velocity);
     if (p->kn.speed > FSL_EPSILON)
         p->camera.fovy += p->kn.speed * 0.03f;
     p->camera.fovy = fsl_clamp_f32(p->camera.fovy, 1.0f, SET_FOV_MAX);
@@ -194,12 +194,11 @@ void player_hotbar_selected_advance(hhc_player *p, i32 delta)
     player_hotbar_selected_set(p, index);
 }
 
-
 void player_collision_update(hhc_player *p, f64 dt)
 {
     hhc_chunk *ch = NULL;
-    hhc_block *block_p = fsl_mem_handle_get(blocks);
-    u32 *block = NULL;
+    hhc_block *block_p = fsl_mem_handle_get(hhc_blocks_buf);
+    u16 *block = NULL;
     f64 speed;
     v3f64 velocity = {0};
     v3f64 displacement = {0};
@@ -231,21 +230,21 @@ void player_collision_update(hhc_player *p, f64 dt)
     MAX.y = (i32)(collision_capsule.pos.y + collision_capsule.size.y);
     MAX.z = (i32)(collision_capsule.pos.z + collision_capsule.size.z);
 
-    if (velocity.x < 0.0)
+    if (displacement.x < 0.0)
     {
         START.x = MAX.x - 1;
         INCREMENT.x = -1;
     }
     else START.x = MIN.x;
 
-    if (velocity.y < 0.0)
+    if (displacement.y < 0.0)
     {
         START.y = MAX.y - 1;
         INCREMENT.y = -1;
     }
     else START.y = MIN.y;
 
-    if (velocity.z < 0.0)
+    if (displacement.z < 0.0)
     {
         START.z = MAX.z - 1;
         INCREMENT.z = -1;
@@ -261,11 +260,11 @@ void player_collision_update(hhc_player *p, f64 dt)
             {
                 for (x = START.x; x >= MIN.x && x < MAX.x; x += INCREMENT.x)
                 {
-                    ch = get_chunk_resolved(settings.chunk_tab_center, x, y, z);
+                    ch = chunk_resolved_get(settings.chunk_tab_center, x, y, z);
                     if (!ch || !(ch->flag & FLAG_CHUNK_GENERATED))
                         continue;
 
-                    block = get_block_resolved(ch, x, y, z);
+                    block = block_resolved_get(ch, x, y, z);
                     if (!block || !*block)
                         continue;
 
@@ -280,8 +279,10 @@ void player_collision_update(hhc_player *p, f64 dt)
                     block_box.size.z = 1.0;
 
                     p->collision_info = fsl_swept_aabb_get(p->bbox, block_box, displacement);
-
+#if 0 /* TODO: fix Swept AABB collision resolution getting stuck in blocks */
                     if (p->collision_info.hit)
+#endif /* temp disable */
+                    if (fsl_is_intersect_aabb(p->bbox, block_box))
                     {
                         /* ---- resolution ---------------------------------- */
 
@@ -329,7 +330,7 @@ void player_collision_update(hhc_player *p, f64 dt)
                         player_bounding_box_update(p);
 
                         speed = p->kn.speed;
-                        p->kn.speed = sqrt(fsl_len_squared_v3f64(p->kn.velocity));
+                        p->kn.speed = fsl_len_v3f64(p->kn.velocity);
 #if MODE_INTERNAL_DIE
                         speed -= p->kn.speed;
                         if (speed > PLAYER_COLLISION_DAMAGE_THRESHOLD)
@@ -383,39 +384,39 @@ fsl_bounding_box make_collision_capsule(fsl_bounding_box b, v3i32 ch, v3f64 velo
     if (velocity.x > 0.0f)
     {
         pos.x = b.pos.x - b.size.x * 0.5f - PADDING;
-        delta.x = (pos.x - ceil(pos.x));
+        delta.x = pos.x - ceil(pos.x);
         size.x = b.size.x + velocity.x + delta.x + PADDING * 2.0f + 1.0f;
     }
     else
     {
         pos.x = b.pos.x + velocity.x - b.size.x * 0.5f - PADDING;
-        delta.x = (pos.x - ceil(pos.x));
+        delta.x = pos.x - ceil(pos.x);
         size.x = b.size.x - velocity.x + delta.x + PADDING * 2.0f + 1.0f;
     }
 
     if (velocity.y > 0.0f)
     {
         pos.y = b.pos.y - b.size.y * 0.5f - PADDING;
-        delta.y = (pos.y - ceil(pos.y));
+        delta.y = pos.y - ceil(pos.y);
         size.y = b.size.y + velocity.y + delta.y + PADDING * 2.0f + 1.0f;
     }
     else
     {
         pos.y = b.pos.y + velocity.y - b.size.y * 0.5f - PADDING;
-        delta.y = (pos.y - ceil(pos.y));
+        delta.y = pos.y - ceil(pos.y);
         size.y = b.size.y - velocity.y + delta.y + PADDING * 2.0f + 1.0f;
     }
 
     if (velocity.z > 0.0f)
     {
         pos.z = b.pos.z - PADDING;
-        delta.z = (pos.z - ceil(pos.z));
+        delta.z = pos.z - ceil(pos.z);
         size.z = b.size.z + velocity.z + delta.z + PADDING * 2.0f + 1.0f;
     }
     else
     {
         pos.z = b.pos.z + velocity.z - PADDING;
-        delta.z = (pos.z - ceil(pos.z));
+        delta.z = pos.z - ceil(pos.z);
         size.z = b.size.z - velocity.z + delta.z + PADDING * 2.0f + 1.0f;
     }
 
@@ -543,7 +544,7 @@ void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mous
             zoom = p->camera.zoom;
 
         if (p->camera_mode != PLAYER_CAMERA_MODE_STALKER)
-            sensitivity = settings.mouse_sensitivity / (zoom / FSL_CAMERA_ZOOM_SENSITIVITY + 1.0);
+            sensitivity = settings.mouse_sensitivity / (zoom / FSL_CAMERA_ZOOM_SENSITIVITY + 1.0); /* TODO: wtf is this shit? fix it or get rid of it */
 
         p->transform.rot.y += mouse_delta.y * sensitivity;
         p->transform.rot.z += mouse_delta.x * sensitivity;

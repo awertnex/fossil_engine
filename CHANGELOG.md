@@ -17,6 +17,34 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.20.0-beta] - 2026-10-01
+
+#### added
+- add UI element double-assignment checking to prevent unnecessary re-baking.
+- add basic support for UI custom drawables. (element type
+  `fsl_ui_element_custom`)
+
+#### changed
+- change UI element struct name `fsl_ui_element_panel_9_slice` to
+  `fsl_ui_element_panel`.
+- change UI element type name `FSL_UI_ELEMENT_TYPE_PANEL_9_SLICE` to
+  `FSL_UI_ELEMENT_TYPE_PANEL`.
+- change function name `fsl_ui_element_9_slice_set()` to
+  `fsl_ui_element_corner_size_set()`.
+
+#### removed
+- remove parameter `fbo` from function `fsl_ui_element_draw_callback_set()`.
+- remove deprecated parameter `texture` from struct `fsl_ui_element_header`.
+- remove parameter `texture` from struct `fsl_ui_element_rectangle`.
+- remove deprecated parameter `is_9_slice` from function
+  `fsl_ui_element_9_slice_set()`. (function now named
+  `fsl_ui_element_corner_size_set()`)
+
+#### fixed
+- fix incorrect 9-slice UV measurements.
+- fix function `fsl_text_start()` redoing font rasterization when font size
+  didn't change.
+
 ## [0.19.0-beta] - 2026-11-16
 
 #### added

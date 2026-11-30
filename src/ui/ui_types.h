@@ -49,8 +49,8 @@ struct fsl_ui_quad
      */
     v2f32 uv_size;
 
-    v2f32 pos;              /* baked absolute position on screen, in pixels */
-    v2f32 size;             /* baked absolute size on screen, in pixels */
+    v2f32 pos;              /* baked absolute position on screen, in normalized coordinates */
+    v2f32 size;             /* baked absolute size on screen, in normalized coordinates */
 }; /* fsl_ui_quad */
 
 struct fsl_ui_quad_1_slice

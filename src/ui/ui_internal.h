@@ -52,9 +52,12 @@ enum ui_element_capability_internal
 }; /* ui_element_capability_internal */
 
 /**
+ *  @brief white texture used for drawing UI rectangles or any element that uses
+ *  tint without requiring a texture.
+ *
  *  @internal
  */
-extern fsl_texture ui_texture_rectangle_internal;
+extern fsl_texture ui_texture_blank_internal;
 
 extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
 
@@ -89,6 +92,15 @@ void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos, v2f64 
 void ui_element_none_bake_func(fsl_ui_element *element);
 
 /**
+ *  @brief bake a container.
+ *
+ *  @internal
+ *
+ *  @note called indirectly via a function pointer array.
+ */
+void ui_element_container_bake_func(fsl_ui_element *element);
+
+/**
  *  @brief bake a rectangle.
  *
  *  @internal
@@ -111,7 +123,7 @@ void ui_element_sprite_bake_func(fsl_ui_element *element);
  *
  *  @internal
  */
-void ui_element_panel_9_slice_bake_func(fsl_ui_element *element);
+void ui_element_panel_bake_func(fsl_ui_element *element);
 
 /**
  *  @brief bake a button.
@@ -119,6 +131,13 @@ void ui_element_panel_9_slice_bake_func(fsl_ui_element *element);
  *  @internal
  */
 void ui_element_button_bake_func(fsl_ui_element *element);
+
+/**
+ *  @brief bake a custom drawable.
+ *
+ *  @internal
+ */
+void ui_element_custom_bake_func(fsl_ui_element *element);
 
 /**
  *  @brief make a 1-slice quad.
@@ -186,7 +205,7 @@ void ui_element_sprite_draw_func(fsl_ui_element *element);
  *
  *  @note called indirectly via a function pointer array.
  */
-void ui_element_panel_9_slice_draw_func(fsl_ui_element *element);
+void ui_element_panel_draw_func(fsl_ui_element *element);
 
 /**
  *  @brief draw a button.
