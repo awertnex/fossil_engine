@@ -121,7 +121,10 @@ static struct ui_core
 
 } ui_core = {0};
 
-static f32 vertex_buf_ui_unit_quad[] =
+/**
+ *  @internal
+ */
+static f32 vertex_buf_ui_unit_quad_internal[] =
 {
     0.0f, -1.0f, 0.0f, 1.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
@@ -129,7 +132,7 @@ static f32 vertex_buf_ui_unit_quad[] =
     1.0f, -1.0f, 1.0f, 1.0f
 };
 
-fsl_texture ui_texture_rectangle_internal = {0};
+fsl_texture ui_texture_blank_internal = {0};
 
 /**
  *  @internal
@@ -203,8 +206,8 @@ static u32 ui_text_init_internal(void)
 
         glGenBuffers(1, &text_core.vertex_data_unit_quad);
         glBindBuffer(GL_ARRAY_BUFFER, text_core.vertex_data_unit_quad);
-        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad) * sizeof(f32),
-                &vertex_buf_ui_unit_quad, GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad_internal) * sizeof(f32),
+                &vertex_buf_ui_unit_quad_internal, GL_STATIC_DRAW);
 
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
@@ -551,8 +554,8 @@ u32 fsl_ui_init(void)
 
         glGenBuffers(1, &ui_core.vertex_data_unit_quad);
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
-        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad) * sizeof(f32),
-                &vertex_buf_ui_unit_quad, GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad_internal) * sizeof(f32),
+                &vertex_buf_ui_unit_quad_internal, GL_STATIC_DRAW);
 
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
@@ -596,7 +599,7 @@ u32 fsl_ui_init(void)
     ui_core.uniform.ui.tint =
         glGetUniformLocation(ui_core.shader.ui->asset.id, "tint");
 
-    if (fsl_texture_init(&ui_texture_rectangle_internal,
+    if (fsl_texture_init(&ui_texture_blank_internal,
         "UI Rectangle", "ui_rectangle", "ui_rectangle.png", FSL_DIR_NAME_TEXTURES,
         GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
         return fsl_err;
@@ -634,7 +637,7 @@ void fsl_ui_free(void)
         glDeleteBuffers(1, &text_core.vbo_text_data);
     }
 
-    fsl_texture_free(&ui_texture_rectangle_internal);
+    fsl_texture_free(&ui_texture_blank_internal);
 
     fsl_mem_unmap((void*)&text_core.buf, text_core.buf_len * sizeof(fsl_glyph_render_data),
             "fsl_ui_free().text_core.buf");
@@ -705,8 +708,8 @@ void ui_element_container_bake_func(fsl_ui_element *element)
 void ui_element_rectangle_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
-    v2i32 texture_size = {FSL_TEXTURE_WIDTH_MIN, FSL_TEXTURE_HEIGHT_MIN};
-    ui_element_quad_1_slice_make_internal(element, &rectangle->quad, texture_size);
+    ui_element_quad_1_slice_make_internal(element, &rectangle->quad,
+            ui_texture_blank_internal.size);
 }
 
 void ui_element_sprite_bake_func(fsl_ui_element *element)
@@ -937,22 +940,19 @@ void ui_element_rectangle_draw_func(fsl_ui_element *element)
     fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
     u32 buf_size = sizeof(fsl_ui_quad);
 
-    if (rectangle->texture)
-    {
-        glUniform4f(ui_core.uniform.ui.tint,
-                rectangle->tint.x,
-                rectangle->tint.y,
-                rectangle->tint.z,
-                rectangle->tint.w);
+    glUniform4f(ui_core.uniform.ui.tint,
+            rectangle->tint.x,
+            rectangle->tint.y,
+            rectangle->tint.z,
+            rectangle->tint.w);
 
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
-        glBufferData(GL_ARRAY_BUFFER, buf_size, &rectangle->quad.quad, GL_DYNAMIC_DRAW);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
+    glBufferData(GL_ARRAY_BUFFER, buf_size, &rectangle->quad.quad, GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-        glBindVertexArray(ui_core.vao);
-        glBindTexture(GL_TEXTURE_2D, rectangle->texture->asset.id);
-        glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
-    }
+    glBindVertexArray(ui_core.vao);
+    glBindTexture(GL_TEXTURE_2D, ui_texture_blank_internal.asset.id);
+    glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 }
 
 void ui_element_sprite_draw_func(fsl_ui_element *element)

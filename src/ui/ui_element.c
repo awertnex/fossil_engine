@@ -163,12 +163,11 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
 
         case FSL_UI_ELEMENT_TYPE_RECTANGLE:
             ui_element_transform_defaults_set_internal(&element->transform);
-            ((fsl_ui_element_rectangle*)element)->texture = &ui_texture_rectangle_internal;
             ((fsl_ui_element_rectangle*)element)->tint = tint;
             element->transform.uv_pos.x = 0;
             element->transform.uv_pos.y = 0;
-            element->transform.uv_size.x = ui_texture_rectangle_internal.size.x;
-            element->transform.uv_size.y = ui_texture_rectangle_internal.size.y;
+            element->transform.uv_size.x = ui_texture_blank_internal.size.x;
+            element->transform.uv_size.y = ui_texture_blank_internal.size.y;
             break;
 
         case FSL_UI_ELEMENT_TYPE_SPRITE:

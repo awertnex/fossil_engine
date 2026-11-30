@@ -164,7 +164,6 @@ struct fsl_ui_element_rectangle
 {
     fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
-    fsl_texture *texture;
     v4f32 tint;
 }; /* fsl_ui_element_rectangle */
 

@@ -52,9 +52,12 @@ enum ui_element_capability_internal
 }; /* ui_element_capability_internal */
 
 /**
+ *  @brief white texture used for drawing UI rectangles or any element that uses
+ *  tint without requiring a texture.
+ *
  *  @internal
  */
-extern fsl_texture ui_texture_rectangle_internal;
+extern fsl_texture ui_texture_blank_internal;
 
 extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
 
