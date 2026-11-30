@@ -699,7 +699,6 @@ void ui_element_container_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_container *container = (fsl_ui_element_container*)element;
     v2i32 texture_size = {0};
-
     ui_element_quad_1_slice_make_internal(element, &container->quad, texture_size);
 }
 
@@ -707,7 +706,6 @@ void ui_element_rectangle_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
     v2i32 texture_size = {FSL_TEXTURE_WIDTH_MIN, FSL_TEXTURE_HEIGHT_MIN};
-
     ui_element_quad_1_slice_make_internal(element, &rectangle->quad, texture_size);
 }
 
@@ -781,6 +779,11 @@ void ui_element_quad_9_slice_make_internal(fsl_ui_element *element,
 
     if (texture_size.x) uv_scale.x /= texture_size.x;
     if (texture_size.y) uv_scale.y /= texture_size.y;
+
+    t->baked.uv_pos.x = t->uv_pos.x * uv_scale.x;
+    t->baked.uv_pos.y = t->uv_pos.y * uv_scale.y;
+    t->baked.uv_size.x = t->uv_size.x * uv_scale.x;
+    t->baked.uv_size.y = t->uv_size.y * uv_scale.y;
 
     slice_size_scaled.x = slice_size_f * t->scale.x;
     slice_size_scaled.y = slice_size_f * t->scale.y;

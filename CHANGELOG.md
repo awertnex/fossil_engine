@@ -33,11 +33,13 @@ and this project adheres to
 
 #### removed
 - remove parameter `fbo` from function `fsl_ui_element_draw_callback_set()`.
+- remove deprecated parameter `texture` from struct `fsl_ui_element_header`.
 - remove deprecated parameter `is_9_slice` from function
   `fsl_ui_element_9_slice_set()`. (function now named
   `fsl_ui_element_corner_size_set()`)
 
 #### fixed
+- fix incorrect 9-slice UV measurements.
 - fix function `fsl_text_start()` redoing font rasterization when font size
   didn't change.
 

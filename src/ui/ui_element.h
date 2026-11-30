@@ -42,7 +42,8 @@
     fsl_ui_element_texture_set_func((fsl_ui_element*)(element), (texture))
 
 #define fsl_ui_element_uv_set(element, pos_x, pos_y, size_x, size_y) \
-    fsl_ui_element_uv_set_func((fsl_ui_element*)(element), (pos_x), (pos_y), (size_x), (size_y))
+    fsl_ui_element_uv_set_func((fsl_ui_element*)(element), (pos_x), (pos_y), \
+            (size_x), (size_y))
 
 #define fsl_ui_element_position_set(element, pos_x, pos_y, offset_x, offset_y, \
         offset_scaled_x, offset_scaled_y) \
@@ -75,7 +76,8 @@
             (func), (void*)(data))
 
 #define fsl_ui_element_draw_callback_set(element, func, data) \
-    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), (void*)(data))
+    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), \
+            (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
     fsl_ui_element_attach_func((fsl_ui_element*)(parent), (fsl_ui_element*)(child))

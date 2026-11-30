@@ -142,7 +142,7 @@ static void fbo_bind_msaa_func(void);
 static void fbo_blit_func(GLuint fbo);
 static void fbo_blit_msaa_func(GLuint fbo);
 
-/* ---- section: init ------------------------------------------------------- */
+/* ---- section: implementation: init --------------------------------------- */
 
 u32 fsl_engine_init(int argc, char **argv, const str *title,
         i32 size_x, i32 size_y, u64 flags)

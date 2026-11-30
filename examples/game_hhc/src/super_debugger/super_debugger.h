@@ -7,7 +7,9 @@
 #define SDB_BUTTON_SPACING 3
 
 #define super_debugger_button_init(button, parent, click_func) \
-    super_debugger_button_init_func((fsl_ui_element*)(button), (fsl_ui_element*)(parent), (click_func))
+    super_debugger_button_init_func((fsl_ui_element*)(button), \
+            (fsl_ui_element*)(parent), (click_func))
+
 #define super_debugger_button_update(button, row) \
     super_debugger_button_update_func((fsl_ui_element*)(button), (row))
 
