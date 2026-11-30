@@ -600,7 +600,7 @@ u32 fsl_ui_init(void)
         glGetUniformLocation(ui_core.shader.ui->asset.id, "tint");
 
     if (fsl_texture_init(&ui_texture_blank_internal,
-        "UI Rectangle", "ui_rectangle", "ui_rectangle.png", FSL_DIR_NAME_TEXTURES,
+        "UI Blank", "ui_blank", "ui_blank.png", FSL_DIR_NAME_TEXTURES,
         GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
         return fsl_err;
 
