@@ -20,6 +20,7 @@ and this project adheres to
 ## unreleased
 
 #### added
+- add UI element double-assignment checking to prevent unnecessary re-baking.
 - add basic support for UI custom drawables. (element type
   `fsl_ui_element_custom`)
 
