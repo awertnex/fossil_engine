@@ -107,12 +107,29 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
 
 b8 ui_element_is_valid_internal(fsl_ui_element *element)
 {
-    if (!element ||
-            element->type <= 0 || element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
+    if (!element)
+    {
+        LOGERROR(FSL_ERR_POINTER_NULL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_POINTER_NULL_ACTION("Validate UI Element Type"));
+        return FALSE;
+    }
+
+    if (
+            element->type < FSL_UI_ELEMENT_TYPE_NONE ||
+            element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
                 "UI Element Type Invalid\n");
+        return FALSE;
+    }
+
+    if (element->type == FSL_UI_ELEMENT_TYPE_NONE)
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                "UI Element Not Initialized\n");
         return FALSE;
     }
 
@@ -164,10 +181,9 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
         case FSL_UI_ELEMENT_TYPE_RECTANGLE:
             ui_element_transform_defaults_set_internal(&element->transform);
             ((fsl_ui_element_rectangle*)element)->tint = tint;
-            element->transform.uv_pos.x = 0;
-            element->transform.uv_pos.y = 0;
-            element->transform.uv_size.x = ui_texture_blank_internal.size.x;
-            element->transform.uv_size.y = ui_texture_blank_internal.size.y;
+            fsl_ui_element_uv_set(element, 0, 0,
+                    ui_texture_blank_internal.size.x,
+                    ui_texture_blank_internal.size.y);
             break;
 
         case FSL_UI_ELEMENT_TYPE_SPRITE:
@@ -175,25 +191,26 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
             break;
 
         case FSL_UI_ELEMENT_TYPE_PANEL:
+            ui_element_transform_defaults_set_internal(&element->transform);
             fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
             fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
             fsl_ui_element_uv_set(element, 0, 0,
                     ((fsl_ui_element_panel*)element)->texture->size.x,
                     ((fsl_ui_element_panel*)element)->texture->size.y);
-            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         case FSL_UI_ELEMENT_TYPE_BUTTON:
+            ui_element_transform_defaults_set_internal(&element->transform);
             fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
             fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_BUTTON_INACTIVE]);
             fsl_ui_element_uv_set(element, 0, 0,
                     ((fsl_ui_element_button*)element)->texture->size.x,
                     ((fsl_ui_element_button*)element)->texture->size.y);
-            ui_element_transform_defaults_set_internal(&element->transform);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
             ui_element_transform_defaults_set_internal(&element->transform);
+            fsl_ui_element_uv_set(element, 0, 0, 1, 1);
             break;
 
         default:
