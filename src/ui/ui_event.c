@@ -24,16 +24,30 @@
 #include "../input/input_internal.h"
 
 #include "ui_internal.h"
-#include "ui_element.h"
 #include "ui_event.h"
 #include "ui_types.h"
 
-static void ui_event_enter_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback);
-static void ui_event_hover_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback);
-static void ui_event_leave_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback);
-static void ui_event_click_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback);
-static void ui_event_hold_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback);
-static void ui_event_release_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback);
+static fsl_key_bind bind_click_left_internal = {0};
+static fsl_key_bind bind_click_right_internal = {0};
+static fsl_key_bind bind_click_middle_internal = {0};
+
+static void ui_event_enter_respond_func(fsl_ui_element *element,
+        fsl_ui_event_callback *callback);
+
+static void ui_event_hover_respond_func(fsl_ui_element *element,
+        fsl_ui_event_callback *callback);
+
+static void ui_event_leave_respond_func(fsl_ui_element *element,
+        fsl_ui_event_callback *callback);
+
+static void ui_event_click_respond_func(fsl_ui_element *element,
+        fsl_ui_event_callback *callback);
+
+static void ui_event_hold_respond_func(fsl_ui_element *element,
+        fsl_ui_event_callback *callback);
+
+static void ui_event_release_respond_func(fsl_ui_element *element,
+        fsl_ui_event_callback *callback);
 
 /**
  *  @internal
@@ -50,13 +64,21 @@ static void (*ui_event_respond_func_internal[FSL_UI_EVENT_TYPE_COUNT])(
     ui_event_release_respond_func
 };
 
-void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos, v2f64 mouse_delta)
+void ui_event_init_internal()
+{
+    bind_click_left_internal = key_bind_init_internal(FSL_MOUSE_BUTTON_LEFT,
+            0, 0, 0, 0);
+    bind_click_right_internal = key_bind_init_internal(FSL_MOUSE_BUTTON_RIGHT,
+            0, 0, 0, 0);
+    bind_click_middle_internal = key_bind_init_internal(FSL_MOUSE_BUTTON_MIDDLE,
+            0, 0, 0, 0);
+}
+
+void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos,
+        v2f64 mouse_delta)
 {
     v2f64 area_start = {0};
     v2f64 area_end = {0};
-    fsl_key_bind bind_click_left = {0};
-    fsl_key_bind bind_click_right = {0};
-    fsl_key_bind bind_click_middle = {0};
     u32 i = 0;
 
     element->event.caller = element;
@@ -66,25 +88,33 @@ void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos, v2f64 
     area_end.x = area_start.x + element->transform.baked.size.x;
     area_end.y = area_start.y + element->transform.baked.size.y;
 
-    bind_click_left = key_bind_init_internal(FSL_MOUSE_BUTTON_LEFT, 0, 0, 0, 0);
-    bind_click_right = key_bind_init_internal(FSL_MOUSE_BUTTON_RIGHT, 0, 0, 0, 0);
-    bind_click_middle = key_bind_init_internal(FSL_MOUSE_BUTTON_MIDDLE, 0, 0, 0, 0);
-
     element->event.hover_last = element->event.hover;
     element->event.mouse_click_last = element->event.mouse_click;
+    element->event.mouse_hold_last = element->event.mouse_hold;
 
     if (fsl_is_in_bounds_v2f64(mouse_pos, area_start, area_end))
         element->event.hover = TRUE;
     else
         element->event.hover = FALSE;
 
-    if (element->event.hover &&
-            (fsl_is_mouse_press(bind_click_left) || fsl_is_mouse_hold(bind_click_left) ||
-             fsl_is_mouse_press(bind_click_right) || fsl_is_mouse_hold(bind_click_right) ||
-             fsl_is_mouse_press(bind_click_middle) || fsl_is_mouse_hold(bind_click_middle)))
-        element->event.mouse_click = TRUE;
-    else
-        element->event.mouse_click = FALSE;
+    if (element->event.hover)
+    {
+        if (
+                fsl_is_mouse_press(bind_click_left_internal) ||
+                fsl_is_mouse_press(bind_click_right_internal) ||
+                fsl_is_mouse_press(bind_click_middle_internal))
+            element->event.mouse_click = TRUE;
+        else
+            element->event.mouse_click = FALSE;
+
+        if (
+                fsl_is_mouse_hold(bind_click_left_internal) ||
+                fsl_is_mouse_hold(bind_click_right_internal) ||
+                fsl_is_mouse_hold(bind_click_middle_internal))
+            element->event.mouse_hold = TRUE;
+        else
+            element->event.mouse_hold = FALSE;
+    }
 
     for (; i < FSL_UI_EVENT_TYPE_COUNT; ++i)
     {
@@ -136,8 +166,13 @@ static void ui_event_click_respond_func(fsl_ui_element *element, fsl_ui_event_ca
 static void ui_event_hold_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback)
 {
     if (element->event.hover &&
-            element->event.mouse_click && element->event.mouse_click_last)
+            element->event.mouse_hold && element->event.mouse_hold_last)
     {
+        element->event.mouse_click_pos_diff.x =
+            element->event.mouse_pos.x - element->transform.baked.pos.x;
+        element->event.mouse_click_pos_diff.y =
+            element->event.mouse_pos.y - element->transform.baked.pos.y;
+
         callback->func(element->event, callback->data);
     }
 }
@@ -145,8 +180,10 @@ static void ui_event_hold_respond_func(fsl_ui_element *element, fsl_ui_event_cal
 static void ui_event_release_respond_func(fsl_ui_element *element, fsl_ui_event_callback *callback)
 {
     if (element->event.hover &&
-            !element->event.mouse_click && element->event.mouse_click_last)
+            !element->event.mouse_hold && element->event.mouse_hold_last)
     {
+        element->event.mouse_release_pos = element->event.mouse_pos;
+
         callback->func(element->event, callback->data);
     }
 }

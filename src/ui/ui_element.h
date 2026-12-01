@@ -65,10 +65,14 @@
     fsl_ui_element_corner_size_set_func((fsl_ui_element*)(element), (slice_size))
 
 #define fsl_ui_element_tint_hex_set(element, tint) \
-    fsl_ui_element_tint_hex_set_func((fsl_ui_element*)(element), (tint))
+    fsl_ui_element_tint_set_func((fsl_ui_element*)(element), \
+            (f32)(((tint) >> 0x18) & 0xff) / 0xff, \
+            (f32)(((tint) >> 0x10) & 0xff) / 0xff, \
+            (f32)(((tint) >> 0x08) & 0xff) / 0xff, \
+            (f32)(((tint) >> 0x00) & 0xff) / 0xff)
 
 #define fsl_ui_element_tint_rgba_set(element, tint_r, tint_g, tint_b, tint_a) \
-    fsl_ui_element_tint_rgba_set_func((fsl_ui_element*)(element), \
+    fsl_ui_element_tint_set_func((fsl_ui_element*)(element), \
             (tint_r), (tint_g), (tint_b), (tint_a))
 
 #define fsl_ui_element_callback_set(element, event_type, func, data) \
@@ -139,6 +143,7 @@ struct fsl_ui_draw_callback
  */
 struct fsl_ui_element_header
 {
+    u64 id;                     /* unique ID */
     fsl_ui_element_type type;
     u32 flag;                   /* enum @ref fsl_ui_element_flag */
     u32 capabilities;           /* enum @ref fsl_ui_element_capability */
@@ -172,6 +177,7 @@ struct fsl_ui_element_sprite
     fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     fsl_texture *texture;
+    v4f32 tint;
 }; /* fsl_ui_element_sprite */
 
 struct fsl_ui_element_panel
@@ -179,6 +185,7 @@ struct fsl_ui_element_panel
     fsl_ui_element_header header;
     fsl_ui_quad_9_slice quad;
     fsl_texture *texture;
+    v4f32 tint;
 }; /* fsl_ui_element_panel */
 
 struct fsl_ui_element_button
@@ -186,6 +193,7 @@ struct fsl_ui_element_button
     fsl_ui_element_header header;
     fsl_ui_quad_9_slice quad;
     fsl_texture *texture;
+    v4f32 tint;
 }; /* fsl_ui_element_button */
 
 struct fsl_ui_element_label
@@ -313,20 +321,13 @@ FSLAPI void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
 FSLAPI void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size);
 
 /**
- *  @brief set tint/color for `element`, in HEX format.
- *
- *  @note called indirectly via a macro-wrapper.
- */
-FSLAPI void fsl_ui_element_tint_hex_set_func(fsl_ui_element *element, u32 tint);
-
-/**
  *  @brief set tint/color for `element`, in RGBA format.
  *
  *  @note called indirectly via a macro-wrapper.
  *
- *  @remark color range [0.0f, 1.0f].
+ *  @remark color range [0.0f, 1.0f], not clamped.
  */
-FSLAPI void fsl_ui_element_tint_rgba_set_func(fsl_ui_element *element,
+FSLAPI void fsl_ui_element_tint_set_func(fsl_ui_element *element,
         f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
 
 /**

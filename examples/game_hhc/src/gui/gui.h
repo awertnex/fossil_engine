@@ -17,10 +17,15 @@
         fsl_request_mouse_delta_skip(); \
     } while (0)
 
-#define BTN_COUNT 110
+#define UI_TINT_TEXT_DEFAULT        0xbcbcbcff
+#define UI_TINT_TEXT_HOVER          0xa4ed74ff
 
-#define COL_TEXT_DEFAULT    0xbcbcbcff
-#define COL_TEXT_HOVER      0xa4ed74ff
+#define UI_TINT_BUTTON_INACTIVE     0xffffffff
+#define UI_TINT_BUTTON_ACTIVE       0xc3d7e1ff
+#define UI_TINT_BUTTON_SELECTED     0xddf9ffff
+#define UI_TINT_BUTTON_DISABLED     0x6d6d6dff
+
+#define BTN_COUNT 110
 
 enum ui_element_index
 {

@@ -25,7 +25,6 @@
 #include "../engine/engine_assets.h"
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
-#include "../math/math.h"
 #include "../memory/memory.h"
 
 #include "ui_config.h"
@@ -73,13 +72,15 @@ static u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
     /* sprite */
     FSL_FLAG_UI_CAN_TEXTURE |
         FSL_FLAG_UI_CAN_EXPAND_X |
-        FSL_FLAG_UI_CAN_EXPAND_Y,
+        FSL_FLAG_UI_CAN_EXPAND_Y |
+        FSL_FLAG_UI_CAN_TINT,
 
     /* panel */
     FSL_FLAG_UI_CAN_TEXTURE |
         FSL_FLAG_UI_CAN_9_SLICE |
         FSL_FLAG_UI_CAN_EXPAND_X |
-        FSL_FLAG_UI_CAN_EXPAND_Y,
+        FSL_FLAG_UI_CAN_EXPAND_Y |
+        FSL_FLAG_UI_CAN_TINT,
 
     /* label */
     0,
@@ -88,13 +89,21 @@ static u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
     FSL_FLAG_UI_CAN_TEXTURE |
         FSL_FLAG_UI_CAN_9_SLICE |
         FSL_FLAG_UI_CAN_EXPAND_X |
-        FSL_FLAG_UI_CAN_EXPAND_Y,
+        FSL_FLAG_UI_CAN_EXPAND_Y |
+        FSL_FLAG_UI_CAN_TINT,
 
     /* custom */
     FSL_FLAG_UI_CAN_EXPAND_X |
         FSL_FLAG_UI_CAN_EXPAND_Y |
         FSL_FLAG_UI_CAN_CUSTOM_DRAW
 };
+
+/**
+ *  @brief global UI element ID, used in initialization of UI elements.
+ *
+ *  @internal
+ */
+static u64 element_id_curr_internal = 0;
 
 /**
  *  @brief set default transforms for an element.
@@ -107,12 +116,29 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
 
 b8 ui_element_is_valid_internal(fsl_ui_element *element)
 {
-    if (!element ||
-            element->type <= 0 || element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
+    if (!element)
+    {
+        LOGERROR(FSL_ERR_POINTER_NULL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_POINTER_NULL_ACTION("Validate UI Element Type"));
+        return FALSE;
+    }
+
+    if (
+            element->type < FSL_UI_ELEMENT_TYPE_NONE ||
+            element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
                 "UI Element Type Invalid\n");
+        return FALSE;
+    }
+
+    if (element->type == FSL_UI_ELEMENT_TYPE_NONE)
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                "UI Element Not Initialized\n");
         return FALSE;
     }
 
@@ -149,6 +175,9 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
 
     if (!ui_element_is_valid_internal(element))
     {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Type"));
         element->type = type_cache;
         return;
     }
@@ -163,54 +192,72 @@ void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type t
 
         case FSL_UI_ELEMENT_TYPE_RECTANGLE:
             ui_element_transform_defaults_set_internal(&element->transform);
-            ((fsl_ui_element_rectangle*)element)->tint = tint;
-            element->transform.uv_pos.x = 0;
-            element->transform.uv_pos.y = 0;
-            element->transform.uv_size.x = ui_texture_blank_internal.size.x;
-            element->transform.uv_size.y = ui_texture_blank_internal.size.y;
+            fsl_ui_element_uv_set(element, 0, 0,
+                    ui_texture_blank_internal.size.x,
+                    ui_texture_blank_internal.size.y);
+            fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 
         case FSL_UI_ELEMENT_TYPE_SPRITE:
             ui_element_transform_defaults_set_internal(&element->transform);
+            fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 
         case FSL_UI_ELEMENT_TYPE_PANEL:
+            ui_element_transform_defaults_set_internal(&element->transform);
             fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
             fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
             fsl_ui_element_uv_set(element, 0, 0,
                     ((fsl_ui_element_panel*)element)->texture->size.x,
                     ((fsl_ui_element_panel*)element)->texture->size.y);
-            ui_element_transform_defaults_set_internal(&element->transform);
+            fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 
         case FSL_UI_ELEMENT_TYPE_BUTTON:
+            ui_element_transform_defaults_set_internal(&element->transform);
             fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
             fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_BUTTON_INACTIVE]);
             fsl_ui_element_uv_set(element, 0, 0,
                     ((fsl_ui_element_button*)element)->texture->size.x,
                     ((fsl_ui_element_button*)element)->texture->size.y);
-            ui_element_transform_defaults_set_internal(&element->transform);
+            fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
             ui_element_transform_defaults_set_internal(&element->transform);
+            fsl_ui_element_uv_set(element, 0, 0, 1, 1);
             break;
 
         default:
             break;
     }
+
+    ++element_id_curr_internal;
+
+    if (element_id_curr_internal == 0)
+        ++element_id_curr_internal;
+
+    element->id = element_id_curr_internal;
+
+    LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
+            MSG_UI_ELEMENT_INIT(str_element_type_name_internal[element->type], element->id));
 }
 
 void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Texture"));
         return;
+    }
 
     if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXTURE))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Set UI Element Texture", "Element Does Not Support Textures"));
+                MSG_UI_ELEMENT_SET_ERROR("Texture", str_element_type_name_internal[element->type], element->id, "Textures"));
         return;
     }
 
@@ -239,7 +286,12 @@ void fsl_ui_element_uv_set_func(fsl_ui_element *element,
         i32 uv_pos_x, i32 uv_pos_y, i32 uv_size_x, i32 uv_size_y)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element UV"));
         return;
+    }
 
     if (
             element->transform.uv_pos.x == uv_pos_x &&
@@ -261,7 +313,12 @@ void fsl_ui_element_position_set_func(fsl_ui_element *element,
         i32 offset_scaled_x, i32 offset_scaled_y)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Position"));
         return;
+    }
 
     if (
             element->transform.pos.x == pos_x &&
@@ -286,7 +343,12 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
         i32 size_x, i32 size_y, i32 size_scaled_x, i32 size_scaled_y)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Size"));
         return;
+    }
 
     if (
             element->transform.size.x == size_x &&
@@ -307,7 +369,12 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
         f32 scale_x, f32 scale_y)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Scale"));
         return;
+    }
 
     if (
             element->transform.scale.x == scale_x &&
@@ -324,7 +391,12 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
         i32 align_x, i32 align_y)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Alignment"));
         return;
+    }
 
     if (
             element->transform.align.x == align_x &&
@@ -340,13 +412,18 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
 void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Corner Size"));
         return;
+    }
 
     if (!(element->capabilities & FSL_FLAG_UI_CAN_9_SLICE))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Set UI Element Slice Size", "Element Does Not Support 9-Slice"));
+                MSG_UI_ELEMENT_SET_ERROR("Corner Size", str_element_type_name_internal[element->type], element->id, "9-Slice"));
         return;
     }
 
@@ -374,7 +451,12 @@ void fsl_ui_element_callback_set_func(fsl_ui_element *element,
         fsl_ui_event_type event_type, fsl_ui_event_func func, void *data)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Event Callback"));
         return;
+    }
 
     element->event_func[event_type].func = func;
     element->event_func[event_type].data = data;
@@ -384,13 +466,18 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         fsl_ui_draw_func func, void *data)
 {
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Draw Callback"));
         return;
+    }
 
     if (!(element->capabilities & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Set UI Element Draw Callback", "Element Does Not Support Custom Draw"));
+                MSG_UI_ELEMENT_SET_ERROR("Draw Callback", str_element_type_name_internal[element->type], element->id, "Custom Draw"));
         return;
     }
 
@@ -406,62 +493,43 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
     }
 }
 
-void fsl_ui_element_tint_hex_set_func(fsl_ui_element *element, u32 tint)
-{
-    v4f32 tint_v = {0};
-
-    if (!ui_element_is_valid_internal(element))
-        return;
-
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TINT))
-    {
-        LOGERROR(FSL_ERR_TYPE_MISMATCH,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Set UI Element Tint", "Element Does Not Support Tint"));
-        return;
-    }
-
-    tint_v.x = (f32)((tint >> 0x18) & 0xff) / 0xff;
-    tint_v.y = (f32)((tint >> 0x10) & 0xff) / 0xff;
-    tint_v.z = (f32)((tint >> 0x08) & 0xff) / 0xff;
-    tint_v.w = (f32)((tint >> 0x00) & 0xff) / 0xff;
-
-    switch (element->type)
-    {
-        case FSL_UI_ELEMENT_TYPE_RECTANGLE:
-            ((fsl_ui_element_rectangle*)element)->tint = tint_v;
-            break;
-
-        default:
-            break;
-    }
-}
-
-void fsl_ui_element_tint_rgba_set_func(fsl_ui_element *element,
+void fsl_ui_element_tint_set_func(fsl_ui_element *element,
         f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a)
 {
-    v4f32 tint_v = {0};
+    v4f32 tint = {tint_r, tint_g, tint_b, tint_a};
 
     if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Tint"));
         return;
+    }
 
     if (!(element->capabilities & FSL_FLAG_UI_CAN_TINT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_REASON_ERROR("Set UI Element Tint", "Element Does Not Support Tint"));
+                MSG_UI_ELEMENT_SET_ERROR("Tint", str_element_type_name_internal[element->type], element->id, "Tint"));
         return;
     }
-
-    tint_v.x = fsl_clamp_f32(tint_r, 0.0f, 1.0f);
-    tint_v.y = fsl_clamp_f32(tint_g, 0.0f, 1.0f);
-    tint_v.z = fsl_clamp_f32(tint_b, 0.0f, 1.0f);
-    tint_v.w = fsl_clamp_f32(tint_a, 0.0f, 1.0f);
 
     switch (element->type)
     {
         case FSL_UI_ELEMENT_TYPE_RECTANGLE:
-            ((fsl_ui_element_rectangle*)element)->tint = tint_v;
+            ((fsl_ui_element_rectangle*)element)->tint = tint;
+            break;
+
+        case FSL_UI_ELEMENT_TYPE_SPRITE:
+            ((fsl_ui_element_sprite*)element)->tint = tint;
+            break;
+
+        case FSL_UI_ELEMENT_TYPE_PANEL:
+            ((fsl_ui_element_panel*)element)->tint = tint;
+            break;
+
+        case FSL_UI_ELEMENT_TYPE_BUTTON:
+            ((fsl_ui_element_button*)element)->tint = tint;
             break;
 
         default:
@@ -473,7 +541,12 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
 {
     if (!parent || !ui_element_is_valid_internal(parent) ||
             !child || !ui_element_is_valid_internal(child))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Attach UI Element"));
         return;
+    }
 
     parent->flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
     child->flag |= FSL_FLAG_UI_DIRTY_PARENT;
@@ -484,7 +557,12 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
 void fsl_ui_element_detach_func(fsl_ui_element *child)
 {
     if (!ui_element_is_valid_internal(child))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Detach UI Element"));
         return;
+    }
 
     if (child->parent)
         child->parent->flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
