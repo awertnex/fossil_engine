@@ -61,7 +61,16 @@ extern fsl_texture ui_texture_blank_internal;
 
 extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
 
-/* ---- section: signatures ------------------------------------------------- */
+/* ---- section: signatures: ui element ------------------------------------- */
+
+/**
+ *  @brief get UI element struct size.
+ *
+ *  @internal
+ *
+ *  @return struct size, in bytes.
+ */
+u64 ui_element_memory_size_get_internal(fsl_ui_element_type type);
 
 /**
  *  @brief general error-checking for element validity.
@@ -72,6 +81,17 @@ extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP]
  *  other stuff.
  */
 b8 ui_element_is_valid_internal(fsl_ui_element *element);
+
+/**
+ *  @brief push a UI element's body onto an internal memory arena.
+ *
+ *  @internal
+ *
+ *  gives memory handle to `element->body`.
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+u32 ui_element_push_internal(fsl_ui_element *element);
 
 /**
  *  @brief poll event data and parse element's callbacks (e.g., button pressed).
@@ -225,5 +245,12 @@ void ui_element_button_draw_func(fsl_ui_element *element);
  *  @note called indirectly via a function pointer array.
  */
 void ui_element_custom_draw_func(fsl_ui_element *element);
+
+/* ---- section: signatures: ui event --------------------------------------- */
+
+/**
+ *  @internal
+ */
+void ui_event_init_internal(void);
 
 #endif /* FSL_UI_INTERNAL_H */

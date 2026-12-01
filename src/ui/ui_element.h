@@ -35,8 +35,8 @@
 
 #define FSL_UI_LABEL_TEXT_CAP 512
 
-#define fsl_ui_element_type_set(element, type) \
-    fsl_ui_element_type_set_func((fsl_ui_element*)(element), (type))
+#define fsl_ui_element_init(element, type) \
+    fsl_ui_element_init_func((fsl_ui_element*)(element), (type))
 
 #define fsl_ui_element_texture_set(element, texture) \
     fsl_ui_element_texture_set_func((fsl_ui_element*)(element), (texture))
@@ -77,10 +77,10 @@
 
 #define fsl_ui_element_callback_set(element, event_type, func, data) \
     fsl_ui_element_callback_set_func((fsl_ui_element*)(element), (event_type), \
-            (func), (void*)(data))
+            func, (void*)(data))
 
 #define fsl_ui_element_draw_callback_set(element, func, data) \
-    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), (func), \
+    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), func, \
             (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
@@ -137,11 +137,9 @@ struct fsl_ui_draw_callback
 }; /* fsl_ui_draw_callback */
 
 /**
- *  @brief base UI element requirement.
- *
- *  must be placed at the top of every UI element's struct definition.
+ *  @brief base UI element.
  */
-struct fsl_ui_element_header
+struct fsl_ui_element
 {
     u64 id;                     /* unique ID */
     fsl_ui_element_type type;
@@ -156,25 +154,22 @@ struct fsl_ui_element_header
     fsl_ui_event event;
     fsl_ui_event_callback event_func[FSL_UI_EVENT_TYPE_COUNT];
 
-    fsl_texture *texture;       /* -- DEPRECATED IN v0.18.0-dev -- */
-}; /* fsl_ui_element_header */
+    fsl_mem_handle body;        /* element body, if allocated */
+}; /* fsl_ui_element */
 
 struct fsl_ui_element_container
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
 }; /* fsl_ui_element_container */
 
 struct fsl_ui_element_rectangle
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     v4f32 tint;
 }; /* fsl_ui_element_rectangle */
 
 struct fsl_ui_element_sprite
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     fsl_texture *texture;
     v4f32 tint;
@@ -182,7 +177,6 @@ struct fsl_ui_element_sprite
 
 struct fsl_ui_element_panel
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_9_slice quad;
     fsl_texture *texture;
     v4f32 tint;
@@ -190,7 +184,6 @@ struct fsl_ui_element_panel
 
 struct fsl_ui_element_button
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_9_slice quad;
     fsl_texture *texture;
     v4f32 tint;
@@ -198,7 +191,6 @@ struct fsl_ui_element_button
 
 struct fsl_ui_element_label
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     str text[FSL_UI_LABEL_TEXT_CAP];
     fsl_font *font;
@@ -209,7 +201,6 @@ struct fsl_ui_element_label
 
 struct fsl_ui_element_custom
 {
-    fsl_ui_element_header header;
     fsl_ui_quad_1_slice quad;
     fsl_ui_draw_callback draw_func;
 }; /* fsl_ui_element_custom */
@@ -217,12 +208,11 @@ struct fsl_ui_element_custom
 /* ---- section: signatures ------------------------------------------------- */
 
 /**
- *  @brief set element type of `element` so to process accordingly, first step
- *  in initializing a UI element.
+ *  @brief initialize a UI element and allocate body.
  *
  *  @note called indirectly via a macro-wrapper.
  */
-FSLAPI void fsl_ui_element_type_set_func(fsl_ui_element *element, fsl_ui_element_type type);
+FSLAPI void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type);
 
 /**
  *  @brief set texture for `element`.

@@ -24,7 +24,6 @@
 #define FSL_MEMORY_H
 
 #include "../common/api.h"
-#include "../common/diagnostics.h"
 #include "../common/limits.h"
 
 #include "memory_types.h"
@@ -92,6 +91,9 @@
 #define fsl_mem_arena_init(x, name) \
     fsl_mem_arena_init_func(x, name, __BASE_FILE__, __LINE__)
 
+#define fsl_mem_arena_callback_remap_set(x, func, data, name) \
+    fsl_mem_arena_callback_remap_set_func(x, func, data, name, __BASE_FILE__, __LINE__)
+
 #define fsl_mem_arena_push(arena, handle, size, name) \
     fsl_mem_arena_push_func(arena, handle, size, name, __BASE_FILE__, __LINE__)
 
@@ -104,63 +106,66 @@
 #define fsl_mem_handle_get(handle) \
     fsl_mem_handle_get_func(handle)
 
+#define fsl_mem_handle_cache(handle) \
+    fsl_mem_handle_cache_func(handle)
+
 /* ---- section: declarations ----------------------------------------------- */
 
 /**
- *  @internal
- *
  *  @brief engine's global memory arena, used to manage all heap memory inside
  *  the engine.
+ *
+ *  @internal
  *
  *  initialized in @ref fsl_engine_init().
  */
 extern fsl_mem_arena mem_arena_internal;
 
 /**
- *  @internal
- *
  *  @brief engine's sub-data memory arena, for any data that belongs to an asset
  *  (e.g., a vertex buffer).
+ *
+ *  @internal
  *
  *  initialized in @ref fsl_engine_init().
  */
 extern fsl_mem_arena mem_arena_sub_data_internal;
 
 /**
- *  @internal
- *
  *  @brief engine's global @ref fsl_asset.name memory arena, for storing runtime
  *  asset names.
+ *
+ *  @internal
  *
  *  initialized in @ref fsl_engine_init().
  */
 extern fsl_mem_arena mem_arena_name_internal;
 
 /**
- *  @internal
- *
  *  @brief engine's global @ref fsl_asset.name_id memory arena, for storing
  *  runtime asset internal names.
+ *
+ *  @internal
  *
  *  initialized in @ref fsl_engine_init().
  */
 extern fsl_mem_arena mem_arena_name_id_internal;
 
 /**
- *  @internal
- *
  *  @brief engine's global @ref fsl_asset.file memory arena, for storing runtime
  *  asset file names.
+ *
+ *  @internal
  *
  *  initialized in @ref fsl_engine_init().
  */
 extern fsl_mem_arena mem_arena_file_internal;
 
 /**
- *  @internal
- *
  *  @brief engine's global @ref fsl_asset.path memory arena, for storing runtime
  *  asset parent directories.
+ *
+ *  @internal
  *
  *  initialized in @ref fsl_engine_init().
  */
@@ -375,6 +380,19 @@ FSLAPI u32 fsl_mem_arena_init_func(fsl_mem_arena *x,
         const str *name, const str *src_file, u64 src_line);
 
 /**
+ *  @brief set a remap callback for a memory arena.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param name symbol name (for logging).
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+FSLAPI u32 fsl_mem_arena_callback_remap_set_func(fsl_mem_arena *x,
+        fsl_mem_arena_remap_func func, void *data, const str *name,
+        const str *src_file, u64 src_line);
+
+/**
  *  @brief reserve a block of available memory in arena `x` and grow arena if
  *  needed and initialize `handle` metadata.
  *
@@ -426,6 +444,15 @@ FSLAPI void fsl_mem_arena_free_func(fsl_mem_arena *x,
  *  @return `NULL` on failure.
  */
 FSLAPI void *fsl_mem_handle_get_func(fsl_mem_handle handle);
+
+/**
+ *  @brief cache a handle's memory address.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  cached pointer is at @ref handle->p.
+ */
+FSLAPI void fsl_mem_handle_cache_func(fsl_mem_handle *handle);
 
 /**
  *  @brief similar to 'printf("%b\n", x)' but only output `bit_count` bits.

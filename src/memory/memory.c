@@ -36,8 +36,8 @@
 
 struct fsl_mem_arena_handle
 {
-    fsl_off offset;         /* handle's data offset from pointer base */
-    u64 size;               /* handle's allocated size */
+    fsl_off offset; /* handle's data offset into arena, in bytes */
+    u64 size;       /* handle's allocated size */
 }; /* fsl_mem_arena_handle */
 
 fsl_mem_arena mem_arena_internal = {0};
@@ -483,6 +483,25 @@ u32 fsl_mem_arena_init_func(fsl_mem_arena *x,
     return fsl_err;
 }
 
+u32 fsl_mem_arena_remap_callback_set_func(fsl_mem_arena *x,
+        fsl_mem_arena_remap_func func, void *data, const str *name,
+        const str *src_file, u64 src_line)
+{
+    if (!x)
+    {
+        LOGERROREX(FSL_ERR_POINTER_NULL, 0,
+                src_file, src_line,
+                MSG_MEM_ARENA_CALLBACK_REMAP_SET_POINTER_NULL_FAIL(name));
+        return fsl_err;
+    }
+
+    x->remap_func.func = func;
+    x->remap_func.data = data;
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
+
 u32 fsl_mem_arena_push_func(fsl_mem_arena *x, fsl_mem_handle *handle,
         u64 size, const str *name, const str *src_file, u64 src_line)
 {
@@ -491,6 +510,7 @@ u32 fsl_mem_arena_push_func(fsl_mem_arena *x, fsl_mem_handle *handle,
     u64 buf_cap_new = 0;
     fsl_off entry_pos = 0;
     u64 entry_cap = 0;
+    b8 buf_remapped = FALSE;
 
     if (!handle)
     {
@@ -557,6 +577,7 @@ u32 fsl_mem_arena_push_func(fsl_mem_arena *x, fsl_mem_handle *handle,
             return fsl_err;
         }
         x->buf_cap = buf_cap_new;
+        buf_remapped = TRUE;
     }
 
     entry_cap = x->entry_cap / sizeof(fsl_mem_arena_handle);
@@ -586,10 +607,15 @@ u32 fsl_mem_arena_push_func(fsl_mem_arena *x, fsl_mem_handle *handle,
     handle->arena = x;
     handle->offset = x->buf_cursor;
     handle->size = size;
+    fsl_mem_handle_cache(handle);
+
     x->entry[entry_pos].offset = x->buf_cursor;
     x->entry[entry_pos].size = size;
     x->buf_cursor += size;
     ++x->entry_count;
+
+    if (buf_remapped && x->remap_func.func)
+        x->remap_func.func(x, x->remap_func.data);
 
     LOGTRACEEX(0,
             src_file, src_line,
@@ -632,7 +658,8 @@ u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
         {
             if (fsl_mem_remap_func((void*)&arena->freelist, freelist_cap, freelist_cap * 2, name, src_file, src_line) != FSL_ERR_SUCCESS)
             {
-                LOGERROREX(fsl_err, 0,
+                LOGERROREX(fsl_err,
+                        0,
                         src_file, src_line,
                         MSG_MEM_ARENA_POP_REASON_FAIL(name, arena, "`fsl_mem_remap_func()` Failed"));
                 return fsl_err;
@@ -652,13 +679,12 @@ u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
         handle->arena = NULL;
         handle->offset = FSL_OFFSET_INVALID;
         handle->size = 0;
+        handle->p = NULL;
     }
 
     LOGTRACEEX(0,
             src_file, src_line,
-            MSG_MEM_ARENA_POP(name, arena,
-                freelist[freelist_pos].offset, freelist[freelist_pos].size,
-                arena->entry_count, arena->entry_cap));
+            MSG_MEM_ARENA_POP(name, arena, freelist[freelist_pos].offset, freelist[freelist_pos].size, arena->entry_count, arena->entry_cap));
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
@@ -667,6 +693,12 @@ u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
 void *fsl_mem_handle_get_func(fsl_mem_handle handle)
 {
     return handle.arena ? (void*)((u8*)handle.arena->buf + handle.offset) : NULL;
+}
+
+void fsl_mem_handle_cache_func(fsl_mem_handle *handle)
+{
+    if (handle && handle->arena && handle->offset != FSL_OFFSET_INVALID)
+        handle->p = (void*)((u8*)handle->arena->buf + handle->offset);
 }
 
 void fsl_bits_print(u64 x, u8 bit_count)

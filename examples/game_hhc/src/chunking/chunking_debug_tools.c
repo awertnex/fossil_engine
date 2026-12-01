@@ -51,11 +51,11 @@ typedef struct hhc_chunk_gizmo
 
 static struct /* chunk_gizmo_ui_layout */
 {
-    fsl_ui_element_container gizmo_container;
-    fsl_ui_element_custom gizmo_drawable;
+    fsl_ui_element gizmo_container;
+    fsl_ui_element gizmo_drawable;
 
-    fsl_ui_element_panel legend_panel;
-    fsl_ui_element_rectangle legend_colors[CHUNK_DEBUG_COLOR_COUNT];
+    fsl_ui_element legend_panel;
+    fsl_ui_element legend_colors[CHUNK_DEBUG_COLOR_COUNT];
 } chunk_gizmo_ui_layout = {0};
 
 /* ---- section: signatures ------------------------------------------------- */
@@ -175,12 +175,12 @@ static u32 chunk_debug_chunk_gizmo_init_internal(fsl_len chunk_count)
 
     /* ---- region.start: chunk gizmo UI layout ----------------------------- */
 
-    fsl_ui_element_type_set(&chunk_gizmo_ui_layout.gizmo_container,
+    fsl_ui_element_init(&chunk_gizmo_ui_layout.gizmo_container,
             FSL_UI_ELEMENT_TYPE_CONTAINER);
     fsl_ui_element_position_set(&chunk_gizmo_ui_layout.gizmo_container,
             render->size.x, 0, 0, 0, CHUNK_GIZMO_PIXEL_HEIGHT, 0);
 
-    fsl_ui_element_type_set(&chunk_gizmo_ui_layout.gizmo_drawable,
+    fsl_ui_element_init(&chunk_gizmo_ui_layout.gizmo_drawable,
             FSL_UI_ELEMENT_TYPE_CUSTOM);
     fsl_ui_element_position_set(&chunk_gizmo_ui_layout.gizmo_drawable, 0, 0, 0, 0,
             CHUNK_GIZMO_PIXEL_HEIGHT, CHUNK_GIZMO_PIXEL_HEIGHT);
@@ -191,7 +191,7 @@ static u32 chunk_debug_chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_attach(&chunk_gizmo_ui_layout.gizmo_container,
             &chunk_gizmo_ui_layout.gizmo_drawable);
 
-    fsl_ui_element_type_set(&chunk_gizmo_ui_layout.legend_panel,
+    fsl_ui_element_init(&chunk_gizmo_ui_layout.legend_panel,
             FSL_UI_ELEMENT_TYPE_PANEL);
     fsl_ui_element_position_set(&chunk_gizmo_ui_layout.legend_panel, 0, 0, 0, 0,
             CHUNK_GIZMO_PIXEL_HEIGHT, CHUNK_GIZMO_PIXEL_HEIGHT * 2);
@@ -207,7 +207,7 @@ static u32 chunk_debug_chunk_gizmo_init_internal(fsl_len chunk_count)
 
     for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
     {
-        fsl_ui_element_type_set(&chunk_gizmo_ui_layout.legend_colors[i],
+        fsl_ui_element_init(&chunk_gizmo_ui_layout.legend_colors[i],
                 FSL_UI_ELEMENT_TYPE_RECTANGLE);
         fsl_ui_element_position_set(&chunk_gizmo_ui_layout.legend_colors[i], 0, 0, 0, 0,
                 SET_MARGIN, SET_MARGIN + 9 * (i - 1));
@@ -270,7 +270,7 @@ void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera)
 
 static void chunk_debug_chunk_gizmo_draw_func(fsl_ui_element *element, void *data)
 {
-    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element;
+    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
     fsl_camera *camera = (fsl_camera*)data;
     fsl_shader_program *shader_p = fsl_mem_handle_get(hhc_shader_buf);
     f32 scale = (CHUNK_GIZMO_PIXEL_HEIGHT / (f32)settings.chunk_buf_diameter) *

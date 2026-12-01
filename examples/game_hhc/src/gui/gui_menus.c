@@ -30,7 +30,7 @@ enum ui_element_menu_title_index
     UI_ELEMENT_MENU_COUNT
 }; /* ui_element_menu_title_index */
 
-static fsl_ui_element_button ui_element_menu_button[UI_ELEMENT_MENU_COUNT];
+static fsl_ui_element ui_element_menu_button[UI_ELEMENT_MENU_COUNT];
 
 static void ui_button_click_func_menu_title_singleplayer(fsl_ui_event event, void *data);
 static void ui_button_click_func_menu_title_multiplayer(fsl_ui_event event, void *data);
@@ -47,7 +47,7 @@ void gui_menus_init(v2i32 render_size)
 
     for (i = 0; i < UI_ELEMENT_MENU_COUNT; ++i)
     {
-        fsl_ui_element_type_set(&ui_element_menu_button[i],
+        fsl_ui_element_init(&ui_element_menu_button[i],
                 FSL_UI_ELEMENT_TYPE_BUTTON);
         fsl_ui_element_texture_set(&ui_element_menu_button[i],
                 &texture_p[TEXTURE_BUTTON]);
@@ -157,8 +157,6 @@ void gui_menu_pause_update(v2i32 render_size)
 
 void gui_menu_title_draw(void)
 {
-    fsl_font *font_p = fsl_mem_handle_get(fsl_font_buf);
-
     fsl_ui_start(FALSE);
     fsl_ui_element_draw(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER]);
     fsl_ui_element_draw(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER]);
