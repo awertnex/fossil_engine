@@ -17,6 +17,27 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### added
+- add function `fsl_mem_arena_remap_callback_set()`: set a callback to be
+  invoked when memory arena expands.
+- add function `fsl_mem_handle_cache()`: cache handle's pointer into the handle.
+- add dynamic allocation for UI elements, now you can declare a
+  `fsl_ui_element`, initialize it using `fsl_ui_element_init()`, pass the
+  element type and it will allocate the required resources internally based on
+  type, and save their address in the header.
+
+#### changed
+- change function name `fsl_ui_element_type_set()` -> `fsl_ui_element_init()`.
+- pushing a memory handle onto a memory arena will cache its pointer by default.
+
+#### removed
+- remove UI element header from all element types, now element types are
+  allocated internally and returned to the header as its data.
+- remove struct definition `fsl_ui_element_header`, no longer needed due to new
+  architecture.
+
 ## [0.20.3-beta] - 2026-12-01
 
 #### fixed

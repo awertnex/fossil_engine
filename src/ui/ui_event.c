@@ -64,7 +64,7 @@ static void (*ui_event_respond_func_internal[FSL_UI_EVENT_TYPE_COUNT])(
     ui_event_release_respond_func
 };
 
-void ui_event_init_internal()
+void ui_event_init_internal(void)
 {
     bind_click_left_internal = key_bind_init_internal(FSL_MOUSE_BUTTON_LEFT,
             0, 0, 0, 0);

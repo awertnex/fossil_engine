@@ -89,12 +89,7 @@ static struct ui_core
     GLuint vertex_data_curr_quad;
     b8 vao_loaded;
 
-    /**
-     *  @brief quad buffer, raw UI quad data.
-     */
-    fsl_ui_quad *quad_buf;
-
-    u64 quad_count;
+    fsl_mem_arena element_buf; /* buffer for UI element bodies */
 
     struct /* shader */
     {
@@ -185,7 +180,7 @@ static void ui_text_align_y_none_func(u64 end, f32 height);
 static void ui_text_align_y_center_func(u64 end, f32 height);
 static void ui_text_align_y_bottom_func(u64 end, f32 height);
 
-/* ---- section: text ------------------------------------------------------- */
+/* ---- section: implementation: text --------------------------------------- */
 
 static u32 ui_text_init_internal(void)
 {
@@ -544,7 +539,7 @@ void ui_text_align_y_bottom_func(u64 end, f32 height)
         text_core.buf[i].pos.y += height;
 }
 
-/* ---- section: ui --------------------------------------------------------- */
+/* ---- section: implementation: ui ----------------------------------------- */
 
 u32 fsl_ui_init(void)
 {
@@ -553,7 +548,7 @@ u32 fsl_ui_init(void)
     if (ui_text_init_internal() != FSL_ERR_SUCCESS)
         return fsl_err;
 
-    ui_core.shader.ui = &shader_p[FSL_SHADER_INDEX_UI];
+    ui_event_init_internal();
 
     if (!ui_core.vao_loaded)
     {
@@ -606,6 +601,11 @@ u32 fsl_ui_init(void)
         ui_core.vao_loaded = TRUE;
     }
 
+    if (fsl_mem_arena_init(&ui_core.element_buf,
+                "fsl_ui_init().ui_core.element_buf") != FSL_ERR_SUCCESS)
+        return fsl_err;
+
+    ui_core.shader.ui = &shader_p[FSL_SHADER_INDEX_UI];
     ui_core.uniform.ui.tint =
         glGetUniformLocation(ui_core.shader.ui->asset.id, "tint");
 
@@ -652,6 +652,9 @@ void fsl_ui_free(void)
     fsl_mem_unmap((void*)&text_core.buf, text_core.buf_len * sizeof(fsl_glyph_render_data),
             "fsl_ui_free().text_core.buf");
 
+    fsl_mem_arena_free(&ui_core.element_buf,
+            "fsl_ui_free().ui_core.element_buf");
+
     if (ui_core.vao_loaded)
     {
         glDeleteVertexArrays(1, &ui_core.vao);
@@ -660,7 +663,31 @@ void fsl_ui_free(void)
     }
 }
 
-/* ---- section: ui element ------------------------------------------------- */
+/* ---- section: implementation: ui element --------------------------------- */
+
+u32 ui_element_push_internal(fsl_ui_element *element)
+{
+    if (!ui_core.element_buf.buf)
+    {
+        LOGERROR(FSL_ERR_POINTER_NULL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[element->type], element->id));
+        return fsl_err;
+    }
+
+    if (fsl_mem_arena_push(&ui_core.element_buf,
+            &element->body, ui_element_memory_size_get_internal(element->type),
+            "ui_element_push_internal().element->body") != FSL_ERR_SUCCESS)
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[element->type], element->id));
+        return fsl_err;
+    }
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+}
 
 void fsl_ui_element_bake_func(fsl_ui_element *element)
 {
@@ -697,6 +724,7 @@ void fsl_ui_element_bake_func(fsl_ui_element *element)
         t->baked.pos.y += element->parent->transform.baked.pos.y;
     }
 
+    fsl_mem_handle_cache(&element->body);
     ui_element_bake_func_internal[element->type](element);
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
@@ -710,39 +738,39 @@ void ui_element_none_bake_func(fsl_ui_element *element)
 
 void ui_element_container_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_container *container = (fsl_ui_element_container*)element;
+    fsl_ui_element_container *container = (fsl_ui_element_container*)element->body.p;
     v2i32 texture_size = {0};
     ui_element_quad_1_slice_make_internal(element, &container->quad, texture_size);
 }
 
 void ui_element_rectangle_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
+    fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element->body.p;
     ui_element_quad_1_slice_make_internal(element, &rectangle->quad,
             ui_texture_blank_internal.size);
 }
 
 void ui_element_sprite_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_sprite *sprite = (fsl_ui_element_sprite*)element;
+    fsl_ui_element_sprite *sprite = (fsl_ui_element_sprite*)element->body.p;
     ui_element_quad_1_slice_make_internal(element, &sprite->quad, sprite->texture->size);
 }
 
 void ui_element_panel_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_panel *panel = (fsl_ui_element_panel*)element;
+    fsl_ui_element_panel *panel = (fsl_ui_element_panel*)element->body.p;
     ui_element_quad_9_slice_make_internal(element, &panel->quad, panel->texture->size);
 }
 
 void ui_element_button_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_button *button = (fsl_ui_element_button*)element;
+    fsl_ui_element_button *button = (fsl_ui_element_button*)element->body.p;
     ui_element_quad_9_slice_make_internal(element, &button->quad, button->texture->size);
 }
 
 void ui_element_custom_bake_func(fsl_ui_element *element)
 {
-    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element;
+    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
     v2i32 texture_size = {0};
     ui_element_quad_1_slice_make_internal(element, &custom->quad, texture_size);
 }
@@ -932,6 +960,7 @@ void fsl_ui_element_draw_func(fsl_ui_element *element)
             render_internal.mouse_pos, render_internal.mouse_delta);
 
     glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
+    fsl_mem_handle_cache(&element->body);
     ui_element_draw_func_internal[element->type](element);
 }
 
@@ -947,7 +976,7 @@ void ui_element_container_draw_func(fsl_ui_element *element)
 
 void ui_element_rectangle_draw_func(fsl_ui_element *element)
 {
-    fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element;
+    fsl_ui_element_rectangle *rectangle = (fsl_ui_element_rectangle*)element->body.p;
     u32 buf_size = sizeof(fsl_ui_quad);
 
     glUniform4f(ui_core.uniform.ui.tint,
@@ -967,7 +996,7 @@ void ui_element_rectangle_draw_func(fsl_ui_element *element)
 
 void ui_element_sprite_draw_func(fsl_ui_element *element)
 {
-    fsl_ui_element_sprite *sprite = (fsl_ui_element_sprite*)element;
+    fsl_ui_element_sprite *sprite = (fsl_ui_element_sprite*)element->body.p;
     u32 buf_size = sizeof(fsl_ui_quad);
 
     if (sprite->texture)
@@ -990,7 +1019,7 @@ void ui_element_sprite_draw_func(fsl_ui_element *element)
 
 void ui_element_panel_draw_func(fsl_ui_element *element)
 {
-    fsl_ui_element_panel *panel = (fsl_ui_element_panel*)element;
+    fsl_ui_element_panel *panel = (fsl_ui_element_panel*)element->body.p;
     u32 instance_count = 9;
     u32 buf_size = sizeof(fsl_ui_quad) * instance_count;
 
@@ -1014,7 +1043,7 @@ void ui_element_panel_draw_func(fsl_ui_element *element)
 
 void ui_element_button_draw_func(fsl_ui_element *element)
 {
-    fsl_ui_element_button *button = (fsl_ui_element_button*)element;
+    fsl_ui_element_button *button = (fsl_ui_element_button*)element->body.p;
     u32 instance_count = 9;
     u32 buf_size = sizeof(fsl_ui_quad) * instance_count;
 
@@ -1038,7 +1067,7 @@ void ui_element_button_draw_func(fsl_ui_element *element)
 
 void ui_element_custom_draw_func(fsl_ui_element *element)
 {
-    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element;
+    fsl_ui_element_custom *custom = (fsl_ui_element_custom*)element->body.p;
     if (custom->draw_func.func)
         custom->draw_func.func(element, custom->draw_func.data);
     fsl_ui_start(FALSE);

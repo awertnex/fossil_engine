@@ -7,11 +7,10 @@
 #define SDB_BUTTON_SPACING 3
 
 #define super_debugger_button_init(button, parent, click_func) \
-    super_debugger_button_init_func((fsl_ui_element*)(button), \
-            (fsl_ui_element*)(parent), (click_func))
+    super_debugger_button_init_func(button, parent, click_func)
 
 #define super_debugger_button_update(button, row) \
-    super_debugger_button_update_func((fsl_ui_element*)(button), (row))
+    super_debugger_button_update_func(button, (row))
 
 enum ui_element_panel_sdb_index
 {
@@ -33,8 +32,8 @@ enum ui_element_button_sdb_index
     UI_ELEMENT_SDB_BUTTON_COUNT
 }; /* ui_element_button_sdb_index */
 
-extern fsl_ui_element_panel ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT];
-extern fsl_ui_element_button ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT];
+extern fsl_ui_element ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_COUNT];
+extern fsl_ui_element ui_element_sdb_button[UI_ELEMENT_SDB_BUTTON_COUNT];
 
 void super_debugger_init(v2i32 render_size);
 

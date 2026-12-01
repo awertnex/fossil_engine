@@ -32,19 +32,38 @@
 typedef u64 fsl_off;
 
 typedef struct fsl_mem_handle           fsl_mem_handle;
+typedef struct fsl_mem_arena_remap_callback fsl_mem_arena_remap_callback;
 typedef struct fsl_mem_arena_handle     fsl_mem_arena_handle;
 typedef struct fsl_mem_arena            fsl_mem_arena;
 
 /**
- *  @remark retrieve allocation address using @ref fsl_mem_handle_get() or
- *  @ref fsl_mem_handle_get_i().
+ *  @brief callback invoked when a memory arena's buffer remaps.
+ */
+typedef void (*fsl_mem_arena_remap_func)(fsl_mem_arena *x, void *data);
+
+/**
+ *  @remark retrieve allocation address using @ref fsl_mem_handle_get().
  */
 struct fsl_mem_handle
 {
     fsl_mem_arena *arena;   /* address of arena the handle was allocated on */
-    fsl_off offset;         /* handle's data offset from arena start */
+    fsl_off offset;         /* handle's data offset into arena, in bytes */
     u64 size;               /* handle's allocated size, in bytes */
+
+    /**
+     *  @brief cached pointer from `arena->buf`. (optional.)
+     *
+     *  @remark cached when a handle is pushed onto a memory arena.
+     */
+    void *p;
+
 }; /* fsl_mem_handle */
+
+struct fsl_mem_arena_remap_callback
+{
+    fsl_mem_arena_remap_func func;
+    void *data;
+}; /* fsl_mem_arena_remap_callback */
 
 struct fsl_mem_arena
 {
@@ -58,6 +77,8 @@ struct fsl_mem_arena
     void *buf;          /* raw data */
     u64 buf_cap;        /* current capacity of `buf`, in bytes */
     fsl_off buf_cursor; /* -- DEPRECATED IN v0.8.0-beta --; current usage */
+
+    fsl_mem_arena_remap_callback remap_func;
 }; /* fsl_mem_arena */
 
 #endif /* FSL_MEMORY_TYPES_H */

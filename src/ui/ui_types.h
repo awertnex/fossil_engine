@@ -30,9 +30,7 @@ typedef struct fsl_ui_quad_1_slice      fsl_ui_quad_1_slice;
 typedef struct fsl_ui_quad_9_slice      fsl_ui_quad_9_slice;
 typedef struct fsl_ui_transform         fsl_ui_transform;
 typedef struct fsl_glyph_render_data    fsl_glyph_render_data;
-
-typedef struct fsl_ui_element_header    fsl_ui_element_header;
-typedef fsl_ui_element_header           fsl_ui_element;
+typedef struct fsl_ui_element           fsl_ui_element;
 
 /**
  *  @brief finalized transforms from @ref fsl_ui_transform, ready for rendering.

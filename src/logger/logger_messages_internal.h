@@ -113,6 +113,7 @@
 #define MSG_MEM_ARENA_INIT_REASON_FAIL(name, address, size, reason) fsl_logger_stringf("Failed to Initialize Memory Arena %s[%p][%"PRIu64"], %s\n", name, address, size, reason)
 #define MSG_MEM_ARENA_INIT_FAIL(name, address, size)        fsl_logger_stringf("Failed to Initialize Memory Arena %s[%p][%"PRIu64"], `fsl_mem_map_internal()` Failed\n", name, address, size)
 #define MSG_MEM_ARENA_INIT(name, address, size)             fsl_logger_stringf("Memory Arena Initialized %s[%p][%"PRIu64"B]\n", name, address, size)
+#define MSG_MEM_ARENA_CALLBACK_REMAP_SET_POINTER_NULL_FAIL(name) MSG_ACTION_SUBJECT_REASON_ERROR("Set Memory Arena Remap Callback", name, "Pointer `NULL`")
 #define MSG_MEM_ARENA_PUSH_REASON_FAIL(name, address, size, reason) fsl_logger_stringf("Failed to Push to Memory Arena %s[%p][%"PRIu64"B], %s\n", name, address, size, reason)
 #define MSG_MEM_ARENA_PUSH(name, address, offset_pushed, size_pushed, entry, size_entry) fsl_logger_stringf("Memory Arena Pushed %s[%p][offset_pushed: %"PRIu64"][size_pushed: %"PRIu64"B][entry_total: %"PRIu64"][entry_cap: %"PRIu64"B]\n", name, address, offset_pushed, size_pushed, entry, size_entry)
 #define MSG_MEM_ARENA_POP_REASON_FAIL(name, address, reason) fsl_logger_stringf("Failed to Pop from Memory Arena %s[%p], %s\n", name, address, reason)
@@ -167,5 +168,6 @@
 #define MSG_UI_ELEMENT_INIT(element_type, id)               fsl_logger_stringf("UI Element Initialized [type: %s][id: %"PRIu64"]\n", element_type, id)
 #define MSG_UI_ELEMENT_BAKE(element_type, pos_x, pos_y, size_x, size_y) fsl_logger_stringf("UI Element Baked [type: %s][pos.x: %.1f, pos.y: %.1f][size.x: %.1f, size.y: %.1f]\n", element_type, pos_x, pos_y, size_x, size_y)
 #define MSG_UI_ELEMENT_SET_ERROR(action, element_type, element_id, subject) fsl_logger_stringf("Failed to Set UI Element %s, Element [type: %s][id: %"PRIu64"] Does Not Support %s\n", action, element_type, element_id, subject)
+#define MSG_UI_ELEMENT_PUSH_ERROR(element_type, element_id) fsl_logger_stringf("Failed to Push UI Element [type: %s][id: %"PRIu64"] Initialize UI First\n", element_type, element_id)
 
 #endif /* FSL_LOGGER_MESSAGE_H */
