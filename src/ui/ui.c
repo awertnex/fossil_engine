@@ -290,6 +290,7 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
     }
 
     if (text_core.font == NULL || font->asset.id != text_core.font->asset.id ||
+            text_core.font_size != size ||
             render_size.x != render_internal.size.x || render_size.y != render_internal.size.y)
     {
         render_size = render_internal.size;
