@@ -257,7 +257,7 @@ void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *textu
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ACTION_SUBJECT_REASON_ERROR("Set UI Element Texture", element->id, "Element Does Not Support Textures"));
+                MSG_UI_ELEMENT_SET_ERROR("Texture", str_element_type_name_internal[element->type], element->id, "Textures"));
         return;
     }
 
@@ -423,7 +423,7 @@ void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ACTION_SUBJECT_REASON_ERROR("Set UI Element Slice Size", element->id, "Element Does Not Support 9-Slice"));
+                MSG_UI_ELEMENT_SET_ERROR("Corner Size", str_element_type_name_internal[element->type], element->id, "9-Slice"));
         return;
     }
 
@@ -477,7 +477,7 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ACTION_SUBJECT_REASON_ERROR("Set UI Element Draw Callback", element->id, "Element Does Not Support Custom Draw"));
+                MSG_UI_ELEMENT_SET_ERROR("Draw Callback", str_element_type_name_internal[element->type], element->id, "Custom Draw"));
         return;
     }
 
@@ -510,7 +510,7 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_SUBJECT_REASON_ERROR("Set UI Element Tint", element->id, "Element Does Not Support Tint"));
+                MSG_UI_ELEMENT_SET_ERROR("Tint", str_element_type_name_internal[element->type], element->id, "Tint"));
         return;
     }
 

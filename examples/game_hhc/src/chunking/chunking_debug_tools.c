@@ -203,6 +203,7 @@ static u32 chunk_debug_chunk_gizmo_init_internal(fsl_len chunk_count)
     fsl_ui_element_alignment_set(&chunk_gizmo_ui_layout.legend_panel, 0, -1);
     fsl_ui_element_attach(&chunk_gizmo_ui_layout.gizmo_container,
             &chunk_gizmo_ui_layout.legend_panel);
+    fsl_ui_element_tint_hex_set(&chunk_gizmo_ui_layout.legend_panel, 0xffffffa0);
 
     for (i = 1; i < CHUNK_DEBUG_COLOR_COUNT; ++i)
     {
