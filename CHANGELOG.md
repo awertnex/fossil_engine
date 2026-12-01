@@ -17,6 +17,14 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.20.2-beta] - 2026-12-01
+
+#### added
+- add support for text indent size alignment.
+
+#### fixed
+- fix text Y-alignment not working on single-line text.
+
 ## [0.20.1-beta] - 2026-12-01
 
 #### added

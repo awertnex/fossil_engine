@@ -341,11 +341,12 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
         i32 window_x, u32 color)
 {
     u64 len = 0, i = 0;
+    i32 indent_alignment = 0;
     f32 descent = 0.0f, line_height = 0.0f;
     struct glyphf *g = NULL;
-    f32 _window_x = (f32)window_x * render_internal.ndc_scale.x;
-    void (*align_x_func)(const str *, i64, f32) = &ui_text_align_x_none_func;
-    void (*align_y_func)(u64, f32) = &ui_text_align_y_none_func;
+    f32 window_x_f = (f32)window_x * render_internal.ndc_scale.x;
+    void (*align_x_func)(const str *, i64, f32) = ui_text_align_x_none_func;
+    void (*align_y_func)(u64, f32) = ui_text_align_y_none_func;
 
     if (!text_core.buf)
     {
@@ -387,46 +388,51 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
     }
 
     if (align_x == FSL_TEXT_ALIGN_CENTER)
-        align_x_func = &ui_text_align_x_center_func;
+        align_x_func = ui_text_align_x_center_func;
     else if (align_x == FSL_TEXT_ALIGN_RIGHT)
-        align_x_func = &ui_text_align_x_right_func;
+        align_x_func = ui_text_align_x_right_func;
 
     if (align_y == FSL_TEXT_ALIGN_CENTER)
-        align_y_func = &ui_text_align_y_center_func;
+        align_y_func = ui_text_align_y_center_func;
     else if (align_y == FSL_TEXT_ALIGN_BOTTOM)
-        align_y_func = &ui_text_align_y_bottom_func;
+        align_y_func = ui_text_align_y_bottom_func;
 
     pos_x *= render_internal.ndc_scale.x;
     pos_y *= render_internal.ndc_scale.y;
     pos_y += text_core.font->scale.y * text_core.text_scale.y;
 
     descent = text_core.font->descent * text_core.text_scale.y;
-    line_height = text_core.font->line_height;
+    line_height = text_core.font->line_height * text_core.text_scale.y;
     for (i = 0; i < len; ++i)
     {
         g = &text_core.glyph[(u64)text[i]];
 
-        if (text[i] == '\n' || text[i] == '\r')
+        if (text[i] == '\n')
         {
             align_x_func(text, (i64)i, text_core.advance);
-
             text_core.advance = 0.0f;
-            if (text[i] == '\n')
-                text_core.line_height_total += line_height * text_core.text_scale.y;
+            text_core.line_height_total += line_height;
+            continue;
+        }
+        else if (text[i] == '\r')
+        {
+            align_x_func(text, (i64)i, text_core.advance);
+            text_core.advance = 0.0f;
             continue;
         }
         else if (text[i] == '\t')
         {
-            text_core.advance += text_core.glyph[' '].advance * FSL_TEXT_TAB_SIZE;
+            indent_alignment = FSL_TEXT_TAB_SIZE - (i % FSL_TEXT_TAB_SIZE);
+            text_core.advance += text_core.glyph[' '].advance * (f32)indent_alignment;
             continue;
         }
 
-        if (window_x && text_core.advance + g->advance >= _window_x)
+        if (window_x && text_core.advance + g->advance >= window_x_f)
         {
             align_x_func(text, (i64)i, text_core.advance);
 
             text_core.advance = 0.0f;
-            text_core.line_height_total += line_height * text_core.text_scale.y;
+            text_core.line_height_total += line_height;
         }
 
         text_core.buf[text_core.cursor].pos.x =
@@ -442,6 +448,9 @@ void fsl_text_push(const str *text, f32 pos_x, f32 pos_y, i8 align_x, i8 align_y
 
         text_core.advance += g->advance;
     }
+
+    if (text_core.line_height_total == 0.0f)
+        text_core.line_height_total = line_height;
 
     align_y_func(text_core.cursor, text_core.line_height_total);
 }
@@ -489,6 +498,14 @@ f32 fsl_text_height_get(void)
     return text_core.line_height_total * text_core.text_scale.y;
 }
 
+void ui_text_align_x_none_func(const str *text, i64 i, f32 advance)
+{
+    (void)text;
+    (void)i;
+    (void)advance;
+    return;
+}
+
 void ui_text_align_x_center_func(const str *text, i64 i, f32 advance)
 {
     i64 j = 1;
@@ -504,11 +521,10 @@ void ui_text_align_x_right_func(const str *text, i64 i, f32 advance)
         text_core.buf[text_core.cursor - j].pos.x -= advance;
 }
 
-void ui_text_align_x_none_func(const str *text, i64 i, f32 advance)
+void ui_text_align_y_none_func(u64 end, f32 height)
 {
-    (void)text;
-    (void)i;
-    (void)advance;
+    (void)end;
+    (void)height;
     return;
 }
 
@@ -525,13 +541,6 @@ void ui_text_align_y_bottom_func(u64 end, f32 height)
     u64 i = 0;
     for (; i < end; ++i)
         text_core.buf[i].pos.y += height;
-}
-
-void ui_text_align_y_none_func(u64 end, f32 height)
-{
-    (void)end;
-    (void)height;
-    return;
 }
 
 /* ---- section: ui --------------------------------------------------------- */
