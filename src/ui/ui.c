@@ -89,7 +89,10 @@ static struct ui_core
     GLuint vertex_data_curr_quad;
     b8 vao_loaded;
 
-    fsl_mem_arena element_buf; /* buffer for UI element bodies */
+    /**
+     *  @brief buffers for each UI element type.
+     */
+    fsl_mem_arena element_buf[FSL_UI_ELEMENT_TYPE_COUNT];
 
     struct /* shader */
     {
@@ -544,6 +547,7 @@ void ui_text_align_y_bottom_func(u64 end, f32 height)
 u32 fsl_ui_init(void)
 {
     fsl_shader_program *shader_p = fsl_mem_handle_get(fsl_shader_buf);
+    u32 i = 0;
 
     if (ui_text_init_internal() != FSL_ERR_SUCCESS)
         return fsl_err;
@@ -601,9 +605,12 @@ u32 fsl_ui_init(void)
         ui_core.vao_loaded = TRUE;
     }
 
-    if (fsl_mem_arena_init(&ui_core.element_buf,
-                "fsl_ui_init().ui_core.element_buf") != FSL_ERR_SUCCESS)
-        return fsl_err;
+    for (i = 0; i < FSL_UI_ELEMENT_TYPE_COUNT; ++i)
+    {
+        if (fsl_mem_arena_init(&ui_core.element_buf[i],
+                    fsl_logger_stringf("fsl_ui_init().ui_core.element_buf[%u]", i)) != FSL_ERR_SUCCESS)
+            return fsl_err;
+    }
 
     ui_core.shader.ui = &shader_p[FSL_SHADER_INDEX_UI];
     ui_core.uniform.ui.tint =
@@ -640,6 +647,8 @@ void fsl_ui_stop(void)
 
 void fsl_ui_free(void)
 {
+    u32 i = 0;
+
     if (text_core.vao_loaded)
     {
         glDeleteVertexArrays(1, &text_core.vao);
@@ -652,8 +661,9 @@ void fsl_ui_free(void)
     fsl_mem_unmap((void*)&text_core.buf, text_core.buf_len * sizeof(fsl_glyph_render_data),
             "fsl_ui_free().text_core.buf");
 
-    fsl_mem_arena_free(&ui_core.element_buf,
-            "fsl_ui_free().ui_core.element_buf");
+    for (i = 0; i < FSL_UI_ELEMENT_TYPE_COUNT; ++i)
+        fsl_mem_arena_free(&ui_core.element_buf[i],
+                fsl_logger_stringf("fsl_ui_free().ui_core.element_buf[%u]", i));
 
     if (ui_core.vao_loaded)
     {
@@ -667,7 +677,7 @@ void fsl_ui_free(void)
 
 u32 ui_element_push_internal(fsl_ui_element *element)
 {
-    if (!ui_core.element_buf.buf)
+    if (!ui_core.element_buf[element->type].buf)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -675,7 +685,7 @@ u32 ui_element_push_internal(fsl_ui_element *element)
         return fsl_err;
     }
 
-    if (fsl_mem_arena_push(&ui_core.element_buf,
+    if (fsl_mem_arena_push(&ui_core.element_buf[element->type],
             &element->body, ui_element_memory_size_get_internal(element->type),
             "ui_element_push_internal().element->body") != FSL_ERR_SUCCESS)
     {
@@ -1026,10 +1036,7 @@ void ui_element_panel_draw_func(fsl_ui_element *element)
     if (panel->texture)
     {
         glUniform4f(ui_core.uniform.ui.tint,
-                panel->tint.x,
-                panel->tint.y,
-                panel->tint.z,
-                panel->tint.w);
+                panel->tint.x, panel->tint.y, panel->tint.z, panel->tint.w);
 
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, panel->quad.quad, GL_DYNAMIC_DRAW);

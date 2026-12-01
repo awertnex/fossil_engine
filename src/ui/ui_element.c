@@ -605,6 +605,8 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
     child->flag |= FSL_FLAG_UI_DIRTY_PARENT;
     child->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
     child->parent = parent;
+
+    parent->children = parent->children_buf.buf;
 }
 
 void fsl_ui_element_detach_func(fsl_ui_element *child)
