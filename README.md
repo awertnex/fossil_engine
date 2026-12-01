@@ -1,4 +1,4 @@
-# Fossil Engine - v0.20.2-beta
+# Fossil Engine - v0.20.3-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
 
@@ -32,12 +32,12 @@
   camera and projection and graphics API buffers.
 - `src/engine/`: engine's entry point, main functions and engine's own assets.
 - `src/h/`: old global directory for headers, all headers used to be here.
-  (still used, but should be removed in the future)
+  (still used, but should be removed in the future.)
 - `src/input/`: keyboard and mouse input handling.
 - `src/memory/`: memory handling, memory arenas, with some security checks.
 - `src/physics/`: physics-handling, collisions and forces.
 - `src/plugins/`: any external plug-ins that use the engine. (right now plug-ins
-  are compiled directly into the engine binary)
+  are compiled directly into the engine binary.)
 - `src/shaders/`: pre-processing, hot-reloading and fall-back for the graphics
   API's shaders.
 - `src/ui/`: UI library, panels, buttons and interactivity.
@@ -108,10 +108,6 @@ cleanup:
         - (subset: U+0000-U+00ff): dejavu_sans_latin_1.ttf
         - (subset: U+0000-U+00ff): dejavu_sans_mono_bold_latin_1.ttf
         - (subset: U+0000-U+00ff): dejavu_sans_mono_latin_1.ttf
-
-windows-specific:
-- [w64devkit v2.4.0](https://github.com/skeeto/w64devkit): not necessary for
-  runtime, just for building from source
 
 ## Build From Source
 

@@ -17,6 +17,12 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.20.3-beta] - 2026-12-01
+
+#### fixed
+- fix weird lingering font size state when drawing with multiple font sizes in
+  the same text batch.
+
 ## [0.20.2-beta] - 2026-12-01
 
 #### added

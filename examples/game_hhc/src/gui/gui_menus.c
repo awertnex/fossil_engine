@@ -1,5 +1,8 @@
+#include "deps/fossil/common/config.h"
+#include "deps/fossil/assets/assets.h"
 #include "deps/fossil/assets/asset_types.h"
 #include "deps/fossil/engine/engine.h"
+#include "deps/fossil/engine/engine_assets.h"
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/ui/ui.h"
 
@@ -154,6 +157,8 @@ void gui_menu_pause_update(v2i32 render_size)
 
 void gui_menu_title_draw(void)
 {
+    fsl_font *font_p = fsl_mem_handle_get(fsl_font_buf);
+
     fsl_ui_start(FALSE);
     fsl_ui_element_draw(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER]);
     fsl_ui_element_draw(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER]);
