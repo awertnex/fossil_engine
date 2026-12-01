@@ -1,5 +1,6 @@
 #include "deps/fossil/ui/ui_element.h"
 
+#include "gui.h"
 #include "gui_callbacks.h"
 
 void ui_button_enter_func(fsl_ui_event event, void *data)

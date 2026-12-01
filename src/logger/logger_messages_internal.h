@@ -164,6 +164,8 @@
 
 /* ---- section: ui --------------------------------------------------------- */
 
-#define MSG_UI_ELEMENT_BAKE(element_type, pos_x, pos_y, size_x, size_y) fsl_logger_stringf("Element Baked [type: %s][pos.x: %.1f, pos.y: %.1f][size.x: %.1f, size.y: %.1f]\n", element_type, pos_x, pos_y, size_x, size_y)
+#define MSG_UI_ELEMENT_INIT(element_type, id)               fsl_logger_stringf("UI Element Initialized [type: %s][id: %"PRIu64"]\n", element_type, id)
+#define MSG_UI_ELEMENT_BAKE(element_type, pos_x, pos_y, size_x, size_y) fsl_logger_stringf("UI Element Baked [type: %s][pos.x: %.1f, pos.y: %.1f][size.x: %.1f, size.y: %.1f]\n", element_type, pos_x, pos_y, size_x, size_y)
+#define MSG_UI_ACTION_SUBJECT_REASON_ERROR(action, element_id, reason) fsl_logger_stringf("Failed to %s [id: %"PRIu64"], %s\n", action, element_id, reason)
 
 #endif /* FSL_LOGGER_MESSAGE_H */

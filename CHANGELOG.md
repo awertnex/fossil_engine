@@ -27,6 +27,7 @@ and this project adheres to
     - `fsl_ui_element_button`.
 - add parameter `mouse_release_pos` for mouse release event in UI element
   listening.
+- add UI element unique ID for better debugging, with better error messages.
 
 #### changed
 - change function name `fsl_ui_element_tint_rgba_set_func()` ->

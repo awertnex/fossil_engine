@@ -143,6 +143,7 @@ struct fsl_ui_draw_callback
  */
 struct fsl_ui_element_header
 {
+    u64 id;                     /* unique ID */
     fsl_ui_element_type type;
     u32 flag;                   /* enum @ref fsl_ui_element_flag */
     u32 capabilities;           /* enum @ref fsl_ui_element_capability */
