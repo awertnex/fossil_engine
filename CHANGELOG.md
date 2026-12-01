@@ -17,12 +17,38 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
-## [0.20.0-beta] - 2026-10-01
+## unreleased
+
+#### added
+- add mouse-hold support for UI elements.
+- add tint support for UI elements:
+    - `fsl_ui_element_sprite`.
+    - `fsl_ui_element_panel`.
+    - `fsl_ui_element_button`.
+- add parameter `mouse_release_pos` for mouse release event in UI element
+  listening.
+
+#### changed
+- change function name `fsl_ui_element_tint_rgba_set_func()` ->
+  `fsl_ui_element_tint_set_func()` so to use same function for both HEX and RGBA
+  function macro-wrappers.
+
+#### removed
+- remove function `fsl_ui_element_tint_hex_set_func()`.
+- remove tint clamping UI elements. (values outside of range [0.0, 1.0] are now
+  possible.)
+
+#### fixed
+- fix UI element interpreting mouse hold as mouse click.
+- fix UI element responding to mouse hold while entering element with the mouse
+  button held.
+
+## [0.20.0-beta] - 2026-12-01
 
 #### added
 - add UI element double-assignment checking to prevent unnecessary re-baking.
 - add basic support for UI custom drawables. (element type
-  `fsl_ui_element_custom`)
+  `fsl_ui_element_custom`.)
 
 #### changed
 - change UI element struct name `fsl_ui_element_panel_9_slice` to
@@ -38,7 +64,7 @@ and this project adheres to
 - remove parameter `texture` from struct `fsl_ui_element_rectangle`.
 - remove deprecated parameter `is_9_slice` from function
   `fsl_ui_element_9_slice_set()`. (function now named
-  `fsl_ui_element_corner_size_set()`)
+  `fsl_ui_element_corner_size_set()`.)
 
 #### fixed
 - fix incorrect 9-slice UV measurements.

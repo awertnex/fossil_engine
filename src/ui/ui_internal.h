@@ -80,7 +80,8 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element);
  *
  *  @remark called automatically from @ref fsl_ui_element_draw().
  */
-void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos, v2f64 mouse_delta);
+void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos,
+        v2f64 mouse_delta);
 
 /**
  *  @brief bake nothing, placeholder for non-bake-able element types.

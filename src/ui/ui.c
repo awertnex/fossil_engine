@@ -962,6 +962,12 @@ void ui_element_sprite_draw_func(fsl_ui_element *element)
 
     if (sprite->texture)
     {
+        glUniform4f(ui_core.uniform.ui.tint,
+                sprite->tint.x,
+                sprite->tint.y,
+                sprite->tint.z,
+                sprite->tint.w);
+
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, &sprite->quad.quad, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -980,6 +986,12 @@ void ui_element_panel_draw_func(fsl_ui_element *element)
 
     if (panel->texture)
     {
+        glUniform4f(ui_core.uniform.ui.tint,
+                panel->tint.x,
+                panel->tint.y,
+                panel->tint.z,
+                panel->tint.w);
+
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, panel->quad.quad, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -998,6 +1010,12 @@ void ui_element_button_draw_func(fsl_ui_element *element)
 
     if (button->texture)
     {
+        glUniform4f(ui_core.uniform.ui.tint,
+                button->tint.x,
+                button->tint.y,
+                button->tint.z,
+                button->tint.w);
+
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
         glBufferData(GL_ARRAY_BUFFER, buf_size, button->quad.quad, GL_DYNAMIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);

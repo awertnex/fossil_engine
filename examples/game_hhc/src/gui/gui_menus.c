@@ -40,89 +40,26 @@ static void ui_button_click_func_menu_pause_quit_to_title(fsl_ui_event event, vo
 void gui_menus_init(v2i32 render_size)
 {
     fsl_texture *texture_p = fsl_mem_handle_get(hhc_texture_buf);
+    u32 i = 0;
 
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_type_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
-            FSL_UI_ELEMENT_TYPE_BUTTON);
-
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            &texture_p[TEXTURE_BUTTON]);
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            &texture_p[TEXTURE_BUTTON]);
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            &texture_p[TEXTURE_BUTTON]);
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            &texture_p[TEXTURE_BUTTON]);
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            &texture_p[TEXTURE_BUTTON]);
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            &texture_p[TEXTURE_BUTTON]);
-    fsl_ui_element_texture_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
-            &texture_p[TEXTURE_BUTTON]);
-
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            0, 0, 16, 16);
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            0, 0, 16, 16);
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            0, 0, 16, 16);
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            0, 0, 16, 16);
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            0, 0, 16, 16);
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            0, 0, 16, 16);
-    fsl_ui_element_uv_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
-            0, 0, 16, 16);
-
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER], 8);
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER], 8);
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS], 8);
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT], 8);
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME], 8);
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS], 8);
-    fsl_ui_element_corner_size_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE], 8);
-
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
-            FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
-
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
-            FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
+    for (i = 0; i < UI_ELEMENT_MENU_COUNT; ++i)
+    {
+        fsl_ui_element_type_set(&ui_element_menu_button[i],
+                FSL_UI_ELEMENT_TYPE_BUTTON);
+        fsl_ui_element_texture_set(&ui_element_menu_button[i],
+                &texture_p[TEXTURE_BUTTON]);
+        fsl_ui_element_uv_set(&ui_element_menu_button[i],
+                0, 0, 16, 16);
+        fsl_ui_element_corner_size_set(&ui_element_menu_button[i], 8);
+        fsl_ui_element_callback_set(&ui_element_menu_button[i],
+                FSL_UI_EVENT_TYPE_ENTER, ui_button_enter_func, NULL);
+        fsl_ui_element_callback_set(&ui_element_menu_button[i],
+                FSL_UI_EVENT_TYPE_LEAVE, ui_button_leave_func, NULL);
+        fsl_ui_element_callback_set(&ui_element_menu_button[i],
+                FSL_UI_EVENT_TYPE_HOLD, ui_button_hold_func, NULL);
+        fsl_ui_element_callback_set(&ui_element_menu_button[i],
+                FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
+    }
 
     fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
             FSL_UI_EVENT_TYPE_CLICK, ui_button_click_func_menu_title_singleplayer, NULL);
@@ -138,21 +75,6 @@ void gui_menus_init(v2i32 render_size)
             FSL_UI_EVENT_TYPE_CLICK, ui_button_click_func_menu_pause_settings, NULL);
     fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
             FSL_UI_EVENT_TYPE_CLICK, ui_button_click_func_menu_pause_quit_to_title, NULL);
-
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SINGLEPLAYER],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_MULTIPLAYER],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_SETTINGS],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_TITLE_BUTTON_QUIT],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
-    fsl_ui_element_callback_set(&ui_element_menu_button[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_TO_TITLE],
-            FSL_UI_EVENT_TYPE_RELEASE, ui_button_release_func, NULL);
 
     gui_menu_title_update(render_size);
     gui_menu_pause_update(render_size);

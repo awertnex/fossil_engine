@@ -52,6 +52,7 @@ struct fsl_ui_event
     fsl_ui_element *caller;
     v2f64 mouse_pos;
     v2f64 mouse_click_pos;
+    v2f64 mouse_release_pos;
 
     /**
      *  difference between mouse position and element position on mouse click.
@@ -62,6 +63,8 @@ struct fsl_ui_event
     b8 hover_last;
     b8 mouse_click;
     b8 mouse_click_last;
+    b8 mouse_hold;
+    b8 mouse_hold_last;
 }; /* fsl_ui_event */
 
 struct fsl_ui_event_callback
