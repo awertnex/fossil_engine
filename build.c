@@ -184,12 +184,12 @@ int main(int argc, char **argv)
 
     if (find_token("release", argc, argv))
     {
-        LOGINFO(FALSE, "Building For Release..\n");
+        LOGINFO(FALSE, "Building Fossil Engine For Release..\n");
         cmd_push(&cmd, "-DFOSSIL_RELEASE_BUILD");
     }
     else
     {
-        LOGWARNING(0, FALSE, "Building in Debug Mode..\n");
+        LOGINFO(FALSE, "Building Fossil Engine in Debug Mode..\n");
         for (i = 0; i < arr_len(str_cflags_debug); ++i)
             cmd_push(&cmd, str_cflags_debug[i]);
     }
