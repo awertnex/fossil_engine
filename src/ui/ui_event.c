@@ -168,11 +168,6 @@ static void ui_event_hold_respond_func(fsl_ui_element *element, fsl_ui_event_cal
     if (element->event.hover &&
             element->event.mouse_hold && element->event.mouse_hold_last)
     {
-        element->event.mouse_click_pos_diff.x =
-            element->event.mouse_pos.x - element->transform.baked.pos.x;
-        element->event.mouse_click_pos_diff.y =
-            element->event.mouse_pos.y - element->transform.baked.pos.y;
-
         callback->func(element->event, callback->data);
     }
 }

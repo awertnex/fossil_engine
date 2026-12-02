@@ -5,6 +5,7 @@
 
 void super_debugger_panel_enter_func(fsl_ui_event event, void *data);
 void super_debugger_panel_leave_func(fsl_ui_event event, void *data);
+void super_debugger_panel_hold_func(fsl_ui_event event, void *data);
 void super_debugger_button_enter_func(fsl_ui_event event, void *data);
 void super_debugger_button_leave_func(fsl_ui_event event, void *data);
 void super_debugger_button_click_func(fsl_ui_event event, void *data);
