@@ -136,6 +136,11 @@ static u32 file_append_internal(const fsl_fs_path *path, u64 size, void *buf);
  */
 static void time_str_get_internal(str *dst, const str *format);
 
+/**
+ *  @internal
+ */
+static void logger_mem_arena_callback_remap_func(fsl_mem_arena *x, void *data);
+
 /* ---- section: implementation --------------------------------------------- */
 
 u32 fsl_logger_init(int argc, char **argv, u64 flags)
@@ -167,6 +172,11 @@ u32 fsl_logger_init(int argc, char **argv, u64 flags)
     }
 
     if (fsl_mem_arena_init(&fsl_log_core.arena,
+                "fsl_logger_init().fsl_log_core.arena") != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    if (fsl_mem_arena_callback_remap_set(&fsl_log_core.arena,
+                logger_mem_arena_callback_remap_func, NULL,
                 "fsl_logger_init().fsl_log_core.arena") != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -224,8 +234,7 @@ void fsl_log_output_func(u32 error_code, u32 flags, const str *src_file, u64 lin
             log_str_get_internal(str_in, str_out, FSL_FLAG_LOG_TAG | FSL_FLAG_LOG_DATE_TIME,
                     verbose, level, error_code, src_file, line);
 
-        log_entry = fsl_mem_handle_get(fsl_log_core.buf);
-        log_entry = &log_entry[fsl_log_core.cursor];
+        log_entry = &((fsl_log_entry*)fsl_log_core.buf.p)[fsl_log_core.cursor];
         snprintf(log_entry->message, strnlen(str_out, FSL_LOGGER_STRING_MAX), "%s", str_out);
         log_entry->color = log_color_tab[level];
         fsl_log_core.cursor = (fsl_log_core.cursor + 1) % FSL_LOGGER_HISTORY_MAX;
@@ -335,4 +344,11 @@ void time_str_get_internal(str *dst, const str *format)
     clock_gettime(CLOCK_REALTIME, &ts);
     time_metadata = localtime(&ts.tv_sec);
     strftime(dst, FSL_TIME_STRING_MAX, format, time_metadata);
+}
+
+static void logger_mem_arena_callback_remap_func(fsl_mem_arena *x, void *data)
+{
+    (void)x;
+    (void)data;
+    fsl_mem_handle_cache(&fsl_log_core.buf);
 }

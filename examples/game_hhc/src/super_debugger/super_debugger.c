@@ -22,8 +22,6 @@ static i32 logger_scroll_pos = 0;
 
 void super_debugger_init(v2i32 render_size)
 {
-    fsl_texture *fsl_texture_p = fsl_mem_handle_get(fsl_texture_buf);
-
     fsl_ui_element_init(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             FSL_UI_ELEMENT_TYPE_PANEL);
     fsl_ui_element_init(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER],
@@ -31,9 +29,9 @@ void super_debugger_init(v2i32 render_size)
     fsl_ui_element_position_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
             0, 0, SET_MARGIN, SET_MARGIN, 0, 0);
     fsl_ui_element_texture_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG],
-            &fsl_texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
+            &fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
     fsl_ui_element_texture_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER],
-            &fsl_texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
+            &fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
     fsl_ui_element_uv_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG], 0, 0, 16, 16);
     fsl_ui_element_uv_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER], 0, 0, 16, 16);
     fsl_ui_element_corner_size_set(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_CONFIG], 8);
@@ -82,10 +80,8 @@ void super_debugger_init(v2i32 render_size)
 void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *parent,
         fsl_ui_event_func click_func)
 {
-    fsl_texture *fsl_texture_p = fsl_mem_handle_get(fsl_texture_buf);
-
     fsl_ui_element_init(button, FSL_UI_ELEMENT_TYPE_BUTTON);
-    fsl_ui_element_texture_set(button, &fsl_texture_p[FSL_TEXTURE_INDEX_BUTTON_ACTIVE]);
+    fsl_ui_element_texture_set(button, &fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_ACTIVE]);
     fsl_ui_element_uv_set(button, 0, 0, 16, 16);
     fsl_ui_element_corner_size_set(button, 8);
     fsl_ui_element_callback_set(button, FSL_UI_EVENT_TYPE_ENTER, super_debugger_button_enter_func, NULL);
@@ -198,7 +194,7 @@ void super_debugger_draw(v2i32 render_size, GLuint fbo)
         fsl_ui_element_draw(&ui_element_sdb_panel[UI_ELEMENT_SDB_PANEL_LOGGER]);
         fsl_text_start(hhc_font_buf[FONT_MONO_BOLD], settings.font_size, 0, FALSE);
 
-        log_entry = fsl_mem_handle_get(fsl_log_core.buf);
+        log_entry = (fsl_log_entry*)fsl_log_core.buf.p;
         for (i = logger_panel_height / settings.font_size; i > 0; --i)
         {
             index = fsl_mod_i32(fsl_log_core.cursor - i - logger_scroll_pos, FSL_LOGGER_HISTORY_MAX);

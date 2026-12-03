@@ -30,6 +30,7 @@
 #include "../common/types.h"
 
 #include "../assets/assets.h"
+#include "../assets/assets_internal.h"
 #include "../file_io/file_io.h"
 #include "../input/input_internal.h"
 #include "../logger/logger.h"
@@ -162,8 +163,8 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
         goto cleanup;
 
     if (
-            fsl_mem_arena_init(&mem_arena_internal,
-                "fsl_engine_init().mem_arena_internal") != FSL_ERR_SUCCESS ||
+            fsl_mem_arena_init(&mem_arena_assets_internal,
+                "fsl_engine_init().mem_arena_assets_internal") != FSL_ERR_SUCCESS ||
             fsl_mem_arena_init(&mem_arena_sub_data_internal,
                 "fsl_engine_init().mem_arena_sub_data_internal") != FSL_ERR_SUCCESS ||
             fsl_mem_arena_init(&mem_arena_name_internal,
@@ -340,15 +341,24 @@ void fsl_engine_close(void)
         glfwTerminate();
     }
 
-    fsl_mem_arena_free(&mem_arena_path_internal, "fsl_engine_close().mem_arena_path_internal");
-    fsl_mem_arena_free(&mem_arena_file_internal, "fsl_engine_close().mem_arena_file_internal");
-    fsl_mem_arena_free(&mem_arena_name_id_internal, "fsl_engine_close().mem_arena_name_id_internal");
-    fsl_mem_arena_free(&mem_arena_name_internal, "fsl_engine_close().mem_arena_name_internal");
-    fsl_mem_free((void*)&render_internal.screen_buf, render_internal.size.x * render_internal.size.y * FSL_COLOR_CHANNELS_RGB,
+    fsl_mem_arena_free(&mem_arena_path_internal,
+            "fsl_engine_close().mem_arena_path_internal");
+    fsl_mem_arena_free(&mem_arena_file_internal,
+            "fsl_engine_close().mem_arena_file_internal");
+    fsl_mem_arena_free(&mem_arena_name_id_internal,
+            "fsl_engine_close().mem_arena_name_id_internal");
+    fsl_mem_arena_free(&mem_arena_name_internal,
+            "fsl_engine_close().mem_arena_name_internal");
+    fsl_mem_free((void*)&render_internal.screen_buf,
+            render_internal.size.x * render_internal.size.y * FSL_COLOR_CHANNELS_RGB,
             "fsl_engine_close().render_internal.screen_buf");
-    fsl_mem_free((void*)&FSL_SESSION.bin_root, FSL_PATH_CAP, "fsl_engine_close().FSL_SESSION.bin_root");
-    fsl_mem_arena_free(&mem_arena_sub_data_internal, "fsl_engine_close().mem_arena_sub_data_internal");
-    fsl_mem_arena_free(&mem_arena_internal, "fsl_engine_close().mem_arena_internal");
+    fsl_mem_free((void*)&FSL_SESSION.bin_root, FSL_PATH_CAP,
+            "fsl_engine_close().FSL_SESSION.bin_root");
+    fsl_mem_arena_free(&mem_arena_sub_data_internal,
+            "fsl_engine_close().mem_arena_sub_data_internal");
+    fsl_mem_arena_free(&mem_arena_assets_internal,
+            "fsl_engine_close().mem_arena_assets_internal");
+
     fsl_logger_close();
     fsl_err = fsl_err_temp;
 }
@@ -633,10 +643,7 @@ void fsl_fbo_blit(GLuint fbo)
 
 static void fbo_blit_func(GLuint fbo)
 {
-    fsl_shader_program *shader_unit_quad = fsl_mem_handle_get(fsl_shader_buf);
-    shader_unit_quad = &shader_unit_quad[FSL_SHADER_INDEX_UNIT_QUAD];
-
-    glUseProgram(shader_unit_quad->asset.id);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_UNIT_QUAD].asset.id);
     glBindVertexArray(fsl_mesh_unit_quad.vao);
 
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -646,15 +653,12 @@ static void fbo_blit_func(GLuint fbo)
 
 static void fbo_blit_msaa_func(GLuint fbo)
 {
-    fsl_shader_program *shader_unit_quad = fsl_mem_handle_get(fsl_shader_buf);
-    shader_unit_quad = &shader_unit_quad[FSL_SHADER_INDEX_UNIT_QUAD];
-
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fsl_core.fbo_msaa.fbo);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fsl_core.fbo.fbo);
     glBlitFramebuffer(0, 0, render_internal.size.x, render_internal.size.y, 0, 0,
             render_internal.size.x, render_internal.size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
-    glUseProgram(shader_unit_quad->asset.id);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_UNIT_QUAD].asset.id);
     glBindVertexArray(fsl_mesh_unit_quad.vao);
 
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);

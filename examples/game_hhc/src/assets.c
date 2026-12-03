@@ -39,7 +39,6 @@ u32 assets_init(void)
     fsl_shader_program *shader_p = NULL;
     hhc_block *blocks_p = NULL;
     fsl_texture *block_textures_p = NULL;
-    fsl_font *font_p = NULL;
 
     const u32 VBO_LEN_COH = 24;
     const u32 EBO_LEN_COH = 36;
@@ -66,11 +65,10 @@ u32 assets_init(void)
         0, 1, 3, 3, 2, 0
     };
 
-    font_p = fsl_mem_handle_get(fsl_font_buf);
-    hhc_font_buf[FONT_REG] =        &font_p[FSL_FONT_INDEX_DEJAVU_SANS];
-    hhc_font_buf[FONT_REG_BOLD] =   &font_p[FSL_FONT_INDEX_DEJAVU_SANS_BOLD];
-    hhc_font_buf[FONT_MONO] =       &font_p[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
-    hhc_font_buf[FONT_MONO_BOLD] =  &font_p[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD];
+    hhc_font_buf[FONT_REG] =        &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS];
+    hhc_font_buf[FONT_REG_BOLD] =   &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_BOLD];
+    hhc_font_buf[FONT_MONO] =       &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
+    hhc_font_buf[FONT_MONO_BOLD] =  &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO_BOLD];
 
 
     if (fsl_mem_arena_init(&memory_arena_assets_internal,

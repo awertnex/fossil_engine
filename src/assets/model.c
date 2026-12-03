@@ -22,7 +22,6 @@
 
 #include "../engine/engine_assets.h"
 #include "../math/matrix.h"
-#include "../memory/memory.h"
 #include "../shaders/shader_types.h"
 
 #include "assets.h"
@@ -32,14 +31,13 @@
 void fsl_model_draw(const fsl_model *model, const fsl_camera *camera,
         GLuint texture_id)
 {
-    fsl_shader_program *shader = fsl_mem_handle_get(fsl_shader_buf);
     m4f32 transform = fsl_multiply_m4f32(model->mat_model, camera->projection.perspective);
 
     glBindBuffer(GL_ARRAY_BUFFER, model->mesh.transform_buf.id);
     glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glUseProgram(shader[FSL_SHADER_INDEX_OBJECT].asset.id);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_OBJECT].asset.id);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_id);
     glBindVertexArray(model->mesh.vao);

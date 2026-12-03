@@ -94,12 +94,6 @@ static struct ui_core
      */
     fsl_mem_arena element_buf[FSL_UI_ELEMENT_TYPE_COUNT];
 
-    struct /* shader */
-    {
-        fsl_shader_program *text;
-        fsl_shader_program *ui;
-    } shader;
-
     struct /* uniform */
     {
         struct /* text */
@@ -187,8 +181,6 @@ static void ui_text_align_y_bottom_func(u64 end, f32 height);
 
 static u32 ui_text_init_internal(void)
 {
-    fsl_shader_program *shader_p = fsl_mem_handle_get(fsl_shader_buf);
-
     if (fsl_mem_map((void*)&text_core.buf, FSL_STRING_MAX * sizeof(fsl_glyph_render_data),
                 "ui_text_init_internal().text_core.buf") != FSL_ERR_SUCCESS)
         goto cleanup;
@@ -241,11 +233,14 @@ static u32 ui_text_init_internal(void)
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 
-    ui_core.shader.text = &shader_p[FSL_SHADER_INDEX_TEXT];
-    ui_core.uniform.text.font_size = glGetUniformLocation(ui_core.shader.text->asset.id, "font_size");
-    ui_core.uniform.text.draw_shadow = glGetUniformLocation(ui_core.shader.text->asset.id, "draw_shadow");
-    ui_core.uniform.text.shadow_color = glGetUniformLocation(ui_core.shader.text->asset.id, "shadow_color");
-    ui_core.uniform.text.shadow_offset = glGetUniformLocation(ui_core.shader.text->asset.id, "shadow_offset");
+    ui_core.uniform.text.font_size =
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id, "font_size");
+    ui_core.uniform.text.draw_shadow =
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id, "draw_shadow");
+    ui_core.uniform.text.shadow_color =
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id, "shadow_color");
+    ui_core.uniform.text.shadow_offset =
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id, "shadow_offset");
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;
@@ -317,7 +312,7 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
         }
     }
 
-    glUseProgram(ui_core.shader.text->asset.id);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id);
     glUniform2f(ui_core.uniform.text.font_size,
             text_core.font_size * render_internal.ndc_scale.x,
             text_core.font_size * render_internal.ndc_scale.y);
@@ -545,7 +540,6 @@ void ui_text_align_y_bottom_func(u64 end, f32 height)
 
 u32 fsl_ui_init(void)
 {
-    fsl_shader_program *shader_p = fsl_mem_handle_get(fsl_shader_buf);
     u32 i = 0;
 
     if (ui_text_init_internal() != FSL_ERR_SUCCESS)
@@ -611,9 +605,8 @@ u32 fsl_ui_init(void)
             return fsl_err;
     }
 
-    ui_core.shader.ui = &shader_p[FSL_SHADER_INDEX_UI];
     ui_core.uniform.ui.tint =
-        glGetUniformLocation(ui_core.shader.ui->asset.id, "tint");
+        glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_UI].asset.id, "tint");
 
     if (fsl_texture_init(&ui_texture_blank_internal,
         "UI Blank", "ui_blank", "ui_blank.png", FSL_DIR_NAME_TEXTURES,
@@ -629,7 +622,7 @@ void fsl_ui_start(b8 clear)
     fsl_fbo_bind();
 
     glViewport(0, 0, render_internal.size.x, render_internal.size.y);
-    glUseProgram(ui_core.shader.ui->asset.id);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_UI].asset.id);
     glDisable(GL_DEPTH_TEST);
 
     if (clear)

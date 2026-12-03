@@ -112,16 +112,6 @@
 /* ---- section: declarations ----------------------------------------------- */
 
 /**
- *  @brief engine's global memory arena, used to manage all heap memory inside
- *  the engine.
- *
- *  @internal
- *
- *  initialized in @ref fsl_engine_init().
- */
-extern fsl_mem_arena mem_arena_internal;
-
-/**
  *  @brief engine's sub-data memory arena, for any data that belongs to an asset
  *  (e.g., a vertex buffer).
  *

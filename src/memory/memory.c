@@ -40,7 +40,6 @@ struct fsl_mem_arena_handle
     u64 size;       /* handle's allocated size */
 }; /* fsl_mem_arena_handle */
 
-fsl_mem_arena mem_arena_internal = {0};
 fsl_mem_arena mem_arena_sub_data_internal = {0};
 fsl_mem_arena mem_arena_name_internal = {0};
 fsl_mem_arena mem_arena_name_id_internal = {0};
