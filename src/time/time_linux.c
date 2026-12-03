@@ -15,25 +15,18 @@
  */
 
 /**
- *  @file time.h
+ *  @file time_linux.c
  *
- *  @brief get time, limit framerate, set timer and get time window.
+ *  @brief get time, many formats available.
+ *
+ *  @remark code specific to the platform: linux.
  */
 
-#include "common/config.h"
-#include "common/limits.h"
+#include "../common/limits.h"
 
-#include "math/math.h"
-
-#include "h/time.h"
+#include "time.h"
 
 #include <time.h>
-
-#if defined(FSL_PLATFORM_WIN)
-
-/* TODO: make time functions for windows */
-
-#else
 
 u64 fsl_time_raw_nsec_get(void)
 {
@@ -97,52 +90,4 @@ void fsl_sleep_nsec(u64 nsec)
     ts.tv_sec = sec;
     ts.tv_nsec = nsec - sec * FSL_SEC2NSEC;
     clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, NULL);
-}
-
-#endif /* FSL_PLATFORM */
-
-b8 fsl_is_in_time_window(u64 *t, u64 interval, u64 curr)
-{
-    if (!*t || curr - *t >= interval)
-    {
-        *t = curr;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-b8 fsl_on_time_interval(u64 *t, u64 interval, u64 curr)
-{
-    i64 diff = 0;
-
-    if (!interval)
-        return TRUE;
-
-    diff = (i64)(curr - *t);
-    if (diff < (i64)interval)
-        return FALSE;
-
-    if (diff > (i64)(interval * 2))
-        *t = curr;
-    else
-        *t += interval;
-
-    return TRUE;
-}
-
-void fsl_framerate_limit(u64 target_fps, u64 curr)
-{
-    static u64 t = 0;
-
-    if (!target_fps)
-    {
-        t = curr;
-        return;
-    }
-
-    t += FSL_SEC2NSEC / fsl_clamp_u64(target_fps, FSL_TARGET_FPS_MIN, FSL_TARGET_FPS_MAX);
-
-    if (curr < t)
-        fsl_sleep_nsec(t - curr);
-    else t = curr;
 }

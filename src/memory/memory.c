@@ -700,7 +700,7 @@ void *fsl_mem_handle_get_func(fsl_mem_handle handle)
 
 void fsl_mem_handle_cache_func(fsl_mem_handle *handle)
 {
-    if (handle && handle->arena && handle->offset != FSL_OFFSET_INVALID)
+    if (handle && handle->arena)
         handle->p = (void*)((u8*)handle->arena->buf + handle->offset);
 }
 

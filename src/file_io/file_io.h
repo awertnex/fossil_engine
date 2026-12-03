@@ -176,20 +176,6 @@ FSLAPI u32 fsl_file_append(const fsl_fs_path *path, u64 size, void *buf, b8 log,
 FSLAPI u32 fsl_path_absolute_get(const fsl_fs_path *path, str **dst);
 
 /**
- *  @brief get real path from relative path at `path`.
- *
- *  @internal
- *
- *  implemented in `platform_<PLATFORM>.c`.
- *
- *  @param path relative path.
- *  @param dst result/canonical `path`, slash (`/`) teminated.
- *
- *  @return non-zero on failure and @ref fsl_err is set accordingly.
- */
-u32 path_absolute_get_internal(const fsl_fs_path *path, str *dst);
-
-/**
  *  @brief append @ref FSL_SLASH_NATIVE onto `path` if `path` not ending in
  *  @ref FSL_SLASH_NATIVE, null (`\n`) terminated.
  *

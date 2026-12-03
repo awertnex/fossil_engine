@@ -303,7 +303,7 @@ FSLAPI u32 fsl_mem_clear_func(void *x, u64 size,
  *
  *  @note called indirectly via a macro-wrapper.
  *
- *  implemented in `platform_<PLATFORM>.c`.
+ *  implemented in `memory_<PLATFORM>.c`.
  *
  *  @param size size, in bytes.
  *  @param name symbol name (for logging).
@@ -318,7 +318,7 @@ FSLAPI u32 fsl_mem_map_func(void **x, u64 size,
  *
  *  @note called indirectly via a macro-wrapper.
  *
- *  implemented in `platform_<PLATFORM>.c`.
+ *  implemented in `memory_<PLATFORM>.c`.
  *
  *  @param size size, in bytes.
  *  @param name symbol name (for logging).
@@ -333,7 +333,7 @@ FSLAPI u32 fsl_mem_commit_func(void **x, void *offset, u64 size,
  *
  *  @note called indirectly via a macro-wrapper.
  *
- *  implemented in `platform_<PLATFORM>.c`.
+ *  implemented in `memory_<PLATFORM>.c`.
  *
  *  @param size_old old size, in bytes.
  *  @param size_new new size, in bytes.
@@ -349,7 +349,7 @@ FSLAPI u32 fsl_mem_remap_func(void **x, u64 size_old, u64 size_new,
  *
  *  @note called indirectly via a macro-wrapper.
  *
- *  implemented in `platform_<PLATFORM>.c`.
+ *  implemented in `memory_<PLATFORM>.c`.
  *
  *  @param size size, in bytes.
  *  @param name symbol name (for logging).
@@ -418,7 +418,7 @@ FSLAPI u32 fsl_mem_arena_pop_func(fsl_mem_handle *handle,
  *
  *  @note called indirectly via a macro-wrapper.
  *
- *  implemented in `platform_<PLATFORM>.c`.
+ *  implemented in `memory_<PLATFORM>.c`.
  *
  *  @param name symbol name (for logging).
  */

@@ -1,0 +1,96 @@
+/**
+ *  Copyright 2026 Lily Awertnex
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ */
+
+/**
+ *  @file time_windows.c
+ *
+ *  @brief get time, many formats available.
+ *
+ *  @remark code specific to the platform: windows.
+ */
+
+#include "../common/limits.h"
+
+#include "time.h"
+
+#include <time.h>
+
+/* TODO: make time functions for windows */
+
+u64 fsl_time_raw_nsec_get(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec);
+}
+
+u64 fsl_time_raw_usec_get(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (u64)(ts.tv_sec * FSL_SEC2USEC + ts.tv_nsec * FSL_MSEC2SEC);
+}
+
+u64 fsl_time_nsec_get(void)
+{
+    static u64 t = 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    if (!t) t = (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec);
+    return (u64)(ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec) - t;
+}
+
+f64 fsl_time_nsecf_get(void)
+{
+    static u64 t = 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    if (!t) t = ts.tv_sec;
+    return (f64)(ts.tv_sec - t) + (f64)ts.tv_nsec * FSL_NSEC2SEC;
+}
+
+u64 fsl_time_delta_nsec_get(void)
+{
+    static u64 curr = 0;
+    static u64 last = 0;
+    static u64 delta = 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    curr = ts.tv_sec * FSL_SEC2NSEC + ts.tv_nsec;
+    if (!last) last = curr;
+    delta = curr - last;
+    last = curr;
+    return delta;
+}
+
+void fsl_time_str_get(str *dst, const str *format)
+{
+    struct timespec ts;
+    struct tm *time_metadata = {0};
+    clock_gettime(CLOCK_REALTIME, &ts);
+    time_metadata = localtime(&ts.tv_sec);
+    strftime(dst, FSL_TIME_STRING_MAX, format, time_metadata);
+}
+
+void fsl_sleep_nsec(u64 nsec)
+{
+    u64 sec = nsec * FSL_NSEC2SEC;
+    struct timespec ts = {0};
+    ts.tv_sec = sec;
+    ts.tv_nsec = nsec - sec * FSL_SEC2NSEC;
+    clock_nanosleep(CLOCK_MONOTONIC, 0, &ts, NULL);
+}
+

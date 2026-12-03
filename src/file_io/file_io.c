@@ -30,6 +30,7 @@
 #include "../h/process.h"
 
 #include "file_io.h"
+#include "file_io_internal.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -40,10 +40,10 @@
 #include "../math/math_internal.h"
 #include "../math/vector.h"
 #include "../shaders/shader_types.h"
+#include "../time/time.h"
 #include "../ui/ui.h"
 
 #include "../h/process.h"
-#include "../h/time.h"
 
 #include "engine.h"
 #include "engine_assets.h"

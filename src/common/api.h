@@ -26,9 +26,8 @@
 
 #if defined(_WIN32) || defined(_WIN64) || defined(__CYGWIN__) || defined(__MINGW32__)
 #   define FSL_PLATFORM_WIN
-#   define FSL_PLATFORM             "win"
+#   define FSL_PLATFORM             "windows"
 #   define FSL_FILE_NAME_LIB        "fossil.dll"
-#   define FSL_FILE_NAME_PLATFORM   "platform_win.c"
 #   define FSL_EXE                  ".exe"
 #   define FSL_RUNTIME_PATH         "%CD%"
 #   define FSL_SLASH_NATIVE         '\\'
@@ -45,7 +44,6 @@
 #   define FSL_PLATFORM_LINUX
 #   define FSL_PLATFORM             "linux"
 #   define FSL_FILE_NAME_LIB        "libfossil.so"
-#   define FSL_FILE_NAME_PLATFORM   "platform_linux.c"
 #   define FSL_EXE                  ""
 #   define FSL_RUNTIME_PATH         "$ORIGIN"
 #   define FSL_SLASH_NATIVE         '/'

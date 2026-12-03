@@ -15,9 +15,8 @@
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/shaders/shader_types.h"
 #include "deps/fossil/string/string.h"
+#include "deps/fossil/time/time.h"
 #include "deps/fossil/ui/ui.h"
-
-#include "deps/fossil/h/time.h"
 
 #include "h/main.h"
 

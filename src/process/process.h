@@ -17,7 +17,8 @@
 /**
  *  @file process.h
  *
- *  @brief execute commands externally, identify current process, fork.
+ *  @brief execute commands externally, identify current process, and general
+ *  process management.
  */
 
 #ifndef FSL_PROCESS_H
@@ -36,21 +37,10 @@
 FSLAPI u32 fsl_path_bin_root_get(str **dst);
 
 /**
- *  @brief get current path of binary/executable and assign to `dst`.
- *
- *  @internal
- *
- *  implemented in `platform_<PLATFORM>.c`.
- *
- *  @return non-zero on failure and @ref fsl_err is set accordingly.
- */
-u32 path_bin_root_get_internal(str *dst);
-
-/**
  *  @brief execute command in a separate child process (use @ref execvp()
  *  internally).
  *
- *  implemented in `platform_<PLATFORM>.c`.
+ *  implemented in `process_<PLATFORM>.c`.
  *
  *  @param cmd buffer of command and its args to execute.
  *  @param cmd_name command name (for logging).
