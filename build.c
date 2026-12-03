@@ -51,7 +51,6 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"memory/memory_"FSL_PLATFORM".c",
     DIR_SRC"physics/collision.c",
     DIR_SRC"physics/physics.c",
-    DIR_SRC"process/process.c",
     DIR_SRC"process/process_"FSL_PLATFORM".c",
     DIR_SRC"shaders/shaders.c",
     DIR_SRC"shaders/shader_pre_processor.c",
@@ -60,8 +59,7 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"time/time_"FSL_PLATFORM".c",
     DIR_SRC"ui/ui.c",
     DIR_SRC"ui/ui_element.c",
-    DIR_SRC"ui/ui_event.c",
-    DIR_SRC"platform_"FSL_PLATFORM".c"
+    DIR_SRC"ui/ui_event.c"
 };
 
 static str str_files_plugins[][CMD_SIZE] =
@@ -229,7 +227,6 @@ int main(int argc, char **argv)
     if (
             copy_dir(DIR_SRC"common/",      DIR_DST DIR_DEPS DIR_DST, FALSE) != ERR_SUCCESS ||
             copy_dir(DIR_SRC"external/buildtool/", DIR_DST DIR_DEPS DIR_DST"external/", FALSE) != ERR_SUCCESS ||
-            copy_dir(DIR_SRC"h/",           DIR_DST DIR_DEPS DIR_DST, FALSE) != ERR_SUCCESS ||
             copy_file("LICENSE",            DIR_DST DIR_DEPS DIR_DST) != ERR_SUCCESS ||
             copy_file("version.txt",        DIR_DST DIR_DEPS DIR_DST) != ERR_SUCCESS ||
 
