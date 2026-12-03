@@ -46,6 +46,8 @@
 #include <stdio.h>
 #include <string.h>
 
+fsl_mem_arena mem_arena_assets_internal = {0};
+
 /**
  *  @brief standard vertex buffer for a unit quad as an engine default and as a
  *  solid fallback option.
@@ -96,6 +98,7 @@ u32 fsl_asset_metadata_set(fsl_asset *asset, fsl_asset_type type,
         if (fsl_mem_arena_push(&mem_arena_name_internal, &asset->name, FSL_ID_CAP,
                     "fsl_asset_metadata_set().asset->name") != FSL_ERR_SUCCESS)
             goto cleanup;
+
         name_p = fsl_mem_handle_get(asset->name),
         snprintf(name_p, FSL_ID_CAP, "%s", name);
     }
@@ -105,6 +108,7 @@ u32 fsl_asset_metadata_set(fsl_asset *asset, fsl_asset_type type,
         if (fsl_mem_arena_push(&mem_arena_name_id_internal, &asset->name_id, FSL_ID_CAP,
                     "fsl_asset_metadata_set().asset->name_id") != FSL_ERR_SUCCESS)
             goto cleanup;
+
         name_id_p = fsl_mem_handle_get(asset->name_id);
         snprintf(name_id_p, FSL_ID_CAP, "%s", name_id);
     }
@@ -114,6 +118,7 @@ u32 fsl_asset_metadata_set(fsl_asset *asset, fsl_asset_type type,
         if (fsl_mem_arena_push(&mem_arena_file_internal, &asset->file, FSL_ID_CAP,
                     "fsl_asset_metadata_set().asset->file") != FSL_ERR_SUCCESS)
             goto cleanup;
+
         file_p = fsl_mem_handle_get(asset->file);
         snprintf(file_p, FSL_ID_CAP, "%s", file);
     }
@@ -123,6 +128,7 @@ u32 fsl_asset_metadata_set(fsl_asset *asset, fsl_asset_type type,
         if (fsl_mem_arena_push(&mem_arena_path_internal, &asset->path, FSL_ID_CAP,
                     "fsl_asset_metadata_set().asset->path") != FSL_ERR_SUCCESS)
             goto cleanup;
+
         path_p = fsl_mem_handle_get(asset->path);
         snprintf(path_p, FSL_ID_CAP, "%s", path);
         fsl_slash_check(path_p);
@@ -571,7 +577,7 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
     if (file_contents == NULL)
         return fsl_err;
 
-    if (fsl_mem_arena_push(&mem_arena_internal, &font->info, sizeof(stbtt_fontinfo),
+    if (fsl_mem_arena_push(&mem_arena_assets_internal, &font->info, sizeof(stbtt_fontinfo),
                 "fsl_font_init().font->info") != FSL_ERR_SUCCESS)
         goto cleanup;
     info = fsl_mem_handle_get(font->info);

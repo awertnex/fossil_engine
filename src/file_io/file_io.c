@@ -26,10 +26,11 @@
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
 #include "../memory/memory.h"
-
-#include "../h/process.h"
+#include "../process/process.h"
+#include "../process/process_internal.h"
 
 #include "file_io.h"
+#include "file_io_internal.h"
 
 #include <stdio.h>
 #include <string.h>

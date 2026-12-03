@@ -40,7 +40,6 @@ struct fsl_mem_arena_handle
     u64 size;       /* handle's allocated size */
 }; /* fsl_mem_arena_handle */
 
-fsl_mem_arena mem_arena_internal = {0};
 fsl_mem_arena mem_arena_sub_data_internal = {0};
 fsl_mem_arena mem_arena_name_internal = {0};
 fsl_mem_arena mem_arena_name_id_internal = {0};
@@ -701,7 +700,7 @@ void *fsl_mem_handle_get_func(fsl_mem_handle handle)
 
 void fsl_mem_handle_cache_func(fsl_mem_handle *handle)
 {
-    if (handle && handle->arena && handle->offset != FSL_OFFSET_INVALID)
+    if (handle && handle->arena)
         handle->p = (void*)((u8*)handle->arena->buf + handle->offset);
 }
 

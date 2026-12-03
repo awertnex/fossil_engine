@@ -15,9 +15,8 @@
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/shaders/shader_types.h"
 #include "deps/fossil/string/string.h"
+#include "deps/fossil/time/time.h"
 #include "deps/fossil/ui/ui.h"
-
-#include "deps/fossil/h/time.h"
 
 #include "h/main.h"
 
@@ -248,7 +247,6 @@ static void skybox_draw(void)
     m4f32 rotation_pitch = {0};
     fsl_fbo *fbo_p = fsl_mem_handle_get(hhc_fbo_buf);
     fsl_texture *texture_p = fsl_mem_handle_get(hhc_texture_buf);
-    fsl_mesh *fsl_mesh_p = fsl_mem_handle_get(fsl_mesh_buf);
     fsl_shader_program *shader_p = fsl_mem_handle_get(hhc_shader_buf);
 
     skybox_data.time = fmodf((f32)world.tick / SET_DAY_TICKS_MAX, 1.0f);
@@ -318,8 +316,8 @@ static void skybox_draw(void)
     glBindTexture(GL_TEXTURE_2D, texture_p[TEXTURE_SKYBOX_HORIZON].asset.id);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D, texture_p[TEXTURE_SKYBOX_STARS].asset.id);
-    glBindVertexArray(fsl_mesh_p[FSL_MESH_INDEX_SKYBOX].vao);
-    glDrawElements(GL_TRIANGLES, fsl_mesh_p[FSL_MESH_INDEX_SKYBOX].index_buf.len,
+    glBindVertexArray(fsl_mesh_buf[FSL_MESH_INDEX_SKYBOX].vao);
+    glDrawElements(GL_TRIANGLES, fsl_mesh_buf[FSL_MESH_INDEX_SKYBOX].index_buf.len,
             GL_UNSIGNED_INT, 0);
 
     /* ---- draw sun -------------------------------------------------------- */

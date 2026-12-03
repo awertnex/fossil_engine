@@ -42,21 +42,24 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"engine/engine.c",
     DIR_SRC"engine/engine_assets.c",
     DIR_SRC"file_io/file_io.c",
+    DIR_SRC"file_io/file_io_"FSL_PLATFORM".c",
     DIR_SRC"input/input.c",
     DIR_SRC"logger/logger.c",
     DIR_SRC"math/math.c",
     DIR_SRC"math/perlin_noise.c",
     DIR_SRC"memory/memory.c",
+    DIR_SRC"memory/memory_"FSL_PLATFORM".c",
     DIR_SRC"physics/collision.c",
     DIR_SRC"physics/physics.c",
+    DIR_SRC"process/process_"FSL_PLATFORM".c",
     DIR_SRC"shaders/shaders.c",
     DIR_SRC"shaders/shader_pre_processor.c",
     DIR_SRC"string/string.c",
+    DIR_SRC"time/time.c",
+    DIR_SRC"time/time_"FSL_PLATFORM".c",
     DIR_SRC"ui/ui.c",
     DIR_SRC"ui/ui_element.c",
-    DIR_SRC"ui/ui_event.c",
-    DIR_SRC FSL_FILE_NAME_PLATFORM,
-    DIR_SRC"time.c"
+    DIR_SRC"ui/ui_event.c"
 };
 
 static str str_files_plugins[][CMD_SIZE] =
@@ -83,8 +86,10 @@ static str str_make_dir[][CMD_SIZE] =
     DIR_DST DIR_DEPS DIR_DST"math/",
     DIR_DST DIR_DEPS DIR_DST"memory/",
     DIR_DST DIR_DEPS DIR_DST"physics/",
+    DIR_DST DIR_DEPS DIR_DST"process/",
     DIR_DST DIR_DEPS DIR_DST"shaders/",
     DIR_DST DIR_DEPS DIR_DST"string/",
+    DIR_DST DIR_DEPS DIR_DST"time/",
     DIR_DST DIR_DEPS DIR_DST"ui/",
 
     DIR_DST DIR_DST,
@@ -130,9 +135,11 @@ static str *str_copy_operations[][48] =
     {DIR_SRC"physics/collision.h",          DIR_DST DIR_DEPS DIR_DST"physics/"},
     {DIR_SRC"physics/transform.h",          DIR_DST DIR_DEPS DIR_DST"physics/"},
     {DIR_SRC"physics/physics_types.h",      DIR_DST DIR_DEPS DIR_DST"physics/"},
+    {DIR_SRC"process/process.h",            DIR_DST DIR_DEPS DIR_DST"process/"},
     {DIR_SRC"shaders/shader_types.h",       DIR_DST DIR_DEPS DIR_DST"shaders/"},
     {DIR_SRC"shaders/shaders.h",            DIR_DST DIR_DEPS DIR_DST"shaders/"},
     {DIR_SRC"string/string.h",              DIR_DST DIR_DEPS DIR_DST"string/"},
+    {DIR_SRC"time/time.h",                  DIR_DST DIR_DEPS DIR_DST"time/"},
     {DIR_SRC"ui/ui.h",                      DIR_DST DIR_DEPS DIR_DST"ui/"},
     {DIR_SRC"ui/ui_config.h",               DIR_DST DIR_DEPS DIR_DST"ui/"},
     {DIR_SRC"ui/ui_element.h",              DIR_DST DIR_DEPS DIR_DST"ui/"},
@@ -220,7 +227,6 @@ int main(int argc, char **argv)
     if (
             copy_dir(DIR_SRC"common/",      DIR_DST DIR_DEPS DIR_DST, FALSE) != ERR_SUCCESS ||
             copy_dir(DIR_SRC"external/buildtool/", DIR_DST DIR_DEPS DIR_DST"external/", FALSE) != ERR_SUCCESS ||
-            copy_dir(DIR_SRC"h/",           DIR_DST DIR_DEPS DIR_DST, FALSE) != ERR_SUCCESS ||
             copy_file("LICENSE",            DIR_DST DIR_DEPS DIR_DST) != ERR_SUCCESS ||
             copy_file("version.txt",        DIR_DST DIR_DEPS DIR_DST) != ERR_SUCCESS ||
 

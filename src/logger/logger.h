@@ -142,8 +142,6 @@ enum fsl_log_level
 
 /**
  *  @brief global logger buffer, raw log data.
- *
- *  @remark buffer mapped onto @ref mem_arena_internal.
  */
 struct fsl_logger_core
 {
@@ -153,8 +151,8 @@ struct fsl_logger_core
     } flag;
 
     str log_dir[FSL_PATH_CAP];
-    fsl_mem_handle buf;     /* logger strings */
     fsl_mem_arena arena;    /* logger's memory arena */
+    fsl_mem_handle buf;     /* logger strings */
     i32 cursor;             /* current position in `buf` */
 }; /* fsl_logger_core */
 

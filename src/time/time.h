@@ -17,7 +17,8 @@
 /**
  *  @file time.h
  *
- *  @brief get time, limit framerate, set timer and get time window.
+ *  @brief get time (many formats available), limit framerate, set timer and get
+ *  time window.
  */
 
 #ifndef FSL_TIME_H
@@ -35,17 +36,22 @@
 
 /**
  *  @brief get elapsed nanoseconds since the unix epoch, 1970-01-01 00:00:00 UTC.
+ *
+ *  implemented in `time_<PLATFORM>.c`.
  */
 FSLAPI u64 fsl_time_raw_nsec_get(void);
 
 /**
  *  @brief get elapsed milliseconds since the unix epoch, 1970-01-01 00:00:00 UTC.
  *
+ *  implemented in `time_<PLATFORM>.c`.
  */
 FSLAPI u64 fsl_time_raw_usec_get(void);
 
 /**
  *  @brief get elapsed nanoseconds since this function's first call in the process.
+ *
+ *  implemented in `time_<PLATFORM>.c`.
  *
  *  @remark called from @ref fsl_engine_init() to automatically initialize time.
  *
@@ -57,12 +63,16 @@ FSLAPI u64 fsl_time_nsec_get(void);
 /**
  *  @brief get elapsed seconds.nanoseconds since this function's first call in the process.
  *
+ *  implemented in `time_<PLATFORM>.c`.
+ *
  *  @remark called from @ref fsl_engine_init() to automatically initialize time.
  */
 FSLAPI f64 fsl_time_nsecf_get(void);
 
 /**
  *  @brief get elapsed nanoseconds since this function's last call in the process.
+ *
+ *  implemented in `time_<PLATFORM>.c`.
  *
  *  @remark the macro @ref FSL_NSEC2SEC can be used to convert from nanoseconds to
  *  seconds when multiplied by output.
@@ -72,11 +82,15 @@ FSLAPI u64 fsl_time_delta_nsec_get(void);
 /**
  *  @brief get time string with max length of @ref FSL_TIME_STRING_MAX as per `format`
  *  and write into `dst`.
+ *
+ *  implemented in `time_<PLATFORM>.c`.
  */
 FSLAPI void fsl_time_str_get(str *dst, const str *format);
 
 /**
  *  @brief sleep for `nsec` nanoseconds.
+ *
+ *  implemented in `time_<PLATFORM>.c`.
  *
  *  @remark the macro @ref FSL_SEC2NSEC can be used to convert from seconds to
  *  nanoseconds when multiplied by specified value.

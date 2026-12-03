@@ -41,11 +41,10 @@
 #include "memory/memory.h"
 #include "physics/collision.h"
 #include "physics/physics_types.h"
+#include "process/process.h"
 #include "shaders/shaders.h"
 #include "string/string.h"
+#include "time/time.h"
 #include "ui/ui.h"
-
-#include "h/process.h"
-#include "h/time.h"
 
 #endif /* FSL_FOSSIL_ENGINE_H */

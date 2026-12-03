@@ -269,7 +269,6 @@ void fsl_mesh_draw(const fsl_mesh *mesh, const fsl_camera *camera,
         f32 roll, f32 pitch, f32 yaw,
         f32 scale_x, f32 scale_y, f32 scale_z)
 {
-    fsl_shader_program *shader = fsl_mem_handle_get(fsl_shader_buf);
     f32 SROL = 0.0f, CROL = 0.0f, SPCH = 0.0f, CPCH = 0.0f, SYAW = 0.0f, CYAW = 0.0f;
     m4f32 transform = {0};
     m4f32 location = {0};
@@ -328,7 +327,7 @@ void fsl_mesh_draw(const fsl_mesh *mesh, const fsl_camera *camera,
     glBufferData(GL_ARRAY_BUFFER, sizeof(m4f32), &transform, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glUseProgram(shader[FSL_SHADER_INDEX_OBJECT].asset.id);
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_OBJECT].asset.id);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_id);
     glBindVertexArray(mesh->vao);

@@ -27,7 +27,7 @@
 #include "../common/types.h"
 
 #include "../assets/mesh/mesh.h"
-#include "../memory/memory_types.h"
+#include "../shaders/shader_types.h"
 
 enum fsl_shader_index
 {
@@ -73,7 +73,7 @@ enum fsl_mesh_index
  *  @remark read-only, declared and initialized internally in
  *  @ref engine_assets_init_internal().
  */
-FSLAPI fsl_mem_handle fsl_texture_buf;
+FSLAPI fsl_texture *fsl_texture_buf;
 
 /**
  *  @brief engine's default shaders.
@@ -81,7 +81,7 @@ FSLAPI fsl_mem_handle fsl_texture_buf;
  *  @remark read-only, declared and initialized internally in
  *  @ref engine_assets_init_internal().
  */
-FSLAPI fsl_mem_handle fsl_shader_buf;
+FSLAPI fsl_shader_program *fsl_shader_buf;
 
 /**
  *  @brief engine's default fonts.
@@ -89,7 +89,7 @@ FSLAPI fsl_mem_handle fsl_shader_buf;
  *  @remark read-only, declared and initialized internally in
  *  @ref engine_assets_init_internal().
  */
-FSLAPI fsl_mem_handle fsl_font_buf;
+FSLAPI fsl_font *fsl_font_buf;
 
 /**
  *  @brief engine's default meshes.
@@ -97,7 +97,7 @@ FSLAPI fsl_mem_handle fsl_font_buf;
  *  @remark read-only, declared and initialized internally in
  *  @ref engine_assets_init_internal().
  */
-FSLAPI fsl_mem_handle fsl_mesh_buf;
+FSLAPI fsl_mesh *fsl_mesh_buf;
 
 /**
  *  @brief engine's default unit quad, with texture coordinates.

@@ -17,6 +17,31 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.22.0-beta] - 2026-12-03
+
+#### changed
+- rename global platform string `FSL_PLATFORM` for windows: `win` -> `windows`.
+- change global memory handles to buffers, handles are now managed internally:
+    - `fsl_texture_buf`.
+    - `fsl_shader_buf`.
+    - `fsl_font_buf`.
+    - `fsl_mesh_buf`.
+- rename memory arena `mem_arena_internal` -> `mem_arena_engine_assets_internal`
+  and move intialization and freeing from engine module to assets module.
+- move file 'src/time/' and its header into a new module 'time/'.
+- logger buffer is now managed internally and its pointer cache is refreshed
+  when needed.
+- move linux and windows memory function implementations from
+  'src/platform_linux.c' and 'src/platform_windows.c' to the 'memory/' module.
+- move linux and windows file_io function implementations from
+  'src/platform_linux.c' and 'src/platform_windows.c' to the 'file_io/' module.
+- move linux and windows process function implementations from
+  'src/platform_linux.c' and 'src/platform_windows.c' to the new 'process/'
+  module.
+
+#### removed
+- remove global platform string `FSL_FILE_NAME_PLATFORM`, use `FSL_PLATFORM`.
+
 ## [0.21.1-beta] - 2026-12-03
 
 #### fixed

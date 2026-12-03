@@ -208,7 +208,6 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
 void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
 {
     fsl_ui_element_type type_cache = element->type;
-    fsl_texture *texture_p = fsl_mem_handle_get(fsl_texture_buf);
 
     element->type = type;
 
@@ -248,20 +247,20 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
         case FSL_UI_ELEMENT_TYPE_PANEL:
             ui_element_transform_defaults_set_internal(&element->transform);
             fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
-            fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
+            fsl_ui_element_texture_set(element, &fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
             fsl_ui_element_uv_set(element, 0, 0,
-                    texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE].size.x,
-                    texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE].size.y);
+                    fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE].size.x,
+                    fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE].size.y);
             fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 
         case FSL_UI_ELEMENT_TYPE_BUTTON:
             ui_element_transform_defaults_set_internal(&element->transform);
             fsl_ui_element_corner_size_set(element, FSL_UI_SLICE_SIZE_DEFAULT);
-            fsl_ui_element_texture_set(element, &texture_p[FSL_TEXTURE_INDEX_BUTTON_INACTIVE]);
+            fsl_ui_element_texture_set(element, &fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE]);
             fsl_ui_element_uv_set(element, 0, 0,
-                    texture_p[FSL_TEXTURE_INDEX_BUTTON_INACTIVE].size.x,
-                    texture_p[FSL_TEXTURE_INDEX_BUTTON_INACTIVE].size.y);
+                    fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE].size.x,
+                    fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE].size.y);
             fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 

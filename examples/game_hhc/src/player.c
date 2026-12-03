@@ -6,8 +6,7 @@
 #include "deps/fossil/memory/memory.h"
 #include "deps/fossil/physics/collision.h"
 #include "deps/fossil/physics/transform.h"
-
-#include "deps/fossil/h/time.h"
+#include "deps/fossil/time/time.h"
 
 #include "chunking/chunking.h"
 #include "gui/gui.h"
