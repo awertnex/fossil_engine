@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_LOGGER_H
 #define BUILDTOOL_LOGGER_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -113,11 +111,13 @@ static str *esc_code_color[LOGLEVEL_COUNT] =
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  */
 extern void log_output_internal(u32 error_code, b8 verbose, const str *file, u64 line, u8 level, const str *message);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  */
 extern void get_log_str_internal(const str *str_in, str *str_out, b8 verbose,
         u8 level, u32 error_code, const str *file, u64 line);

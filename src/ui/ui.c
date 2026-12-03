@@ -20,6 +20,7 @@
  *  @brief initializing UI module and drawing things on screen.
  */
 
+#include "../common/common.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
 #include "../common/limits.h"
@@ -85,7 +86,6 @@ static struct text_core
 static struct ui_core
 {
     GLuint vao;
-    GLuint vertex_data_unit_quad;
     GLuint vertex_data_curr_quad;
     b8 vao_loaded;
 
@@ -137,8 +137,8 @@ static void (*ui_element_bake_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
     ui_element_rectangle_bake_func,
     ui_element_sprite_bake_func,
     ui_element_panel_bake_func,
-    ui_element_none_bake_func,      /* TODO: make function `ui_element_label_bake_func()` */
     ui_element_button_bake_func,
+    ui_element_label_bake_func,
     ui_element_custom_bake_func
 };
 
@@ -153,8 +153,8 @@ static void (*ui_element_draw_func_internal[FSL_UI_ELEMENT_TYPE_COUNT])(
     ui_element_rectangle_draw_func,
     ui_element_sprite_draw_func,
     ui_element_panel_draw_func,
-    ui_element_none_draw_func,      /* TODO: make function `ui_element_label_draw_func()` */
     ui_element_button_draw_func,
+    ui_element_label_draw_func,
     ui_element_custom_draw_func
 };
 
@@ -192,21 +192,6 @@ static u32 ui_text_init_internal(void)
         glGenVertexArrays(1, &text_core.vao);
         glBindVertexArray(text_core.vao);
 
-        /* ---- unit quad --------------------------------------------------- */
-
-        glGenBuffers(1, &text_core.vertex_data_unit_quad);
-        glBindBuffer(GL_ARRAY_BUFFER, text_core.vertex_data_unit_quad);
-        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad_internal) * sizeof(f32),
-                &vertex_buf_ui_unit_quad_internal, GL_STATIC_DRAW);
-
-        glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
-                4 * sizeof(GLfloat), (void*)0);
-
-        glEnableVertexAttribArray(1);
-        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE,
-                4 * sizeof(GLfloat), (void*)(2 * sizeof(GLfloat)));
-
         /* ---- text data --------------------------------------------------- */
 
         glGenBuffers(1, &text_core.vbo_text_data);
@@ -214,20 +199,20 @@ static u32 ui_text_init_internal(void)
         glBufferData(GL_ARRAY_BUFFER, text_core.buf_len * sizeof(fsl_glyph_render_data),
                 NULL, GL_DYNAMIC_DRAW);
 
-        glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE,
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
                 sizeof(fsl_glyph_render_data), (void*)0);
-        glVertexAttribDivisor(2, 1);
+        glVertexAttribDivisor(0, 1);
 
-        glEnableVertexAttribArray(3);
-        glVertexAttribIPointer(3, 1, GL_UNSIGNED_INT,
+        glEnableVertexAttribArray(1);
+        glVertexAttribIPointer(1, 1, GL_UNSIGNED_INT,
                 sizeof(fsl_glyph_render_data), (void*)(2 * sizeof(f32)));
-        glVertexAttribDivisor(3, 1);
+        glVertexAttribDivisor(1, 1);
 
-        glEnableVertexAttribArray(4);
-        glVertexAttribIPointer(4, 1, GL_UNSIGNED_INT,
+        glEnableVertexAttribArray(2);
+        glVertexAttribIPointer(2, 1, GL_UNSIGNED_INT,
                 sizeof(fsl_glyph_render_data), (void*)(2 * sizeof(f32) + sizeof(u32)));
-        glVertexAttribDivisor(4, 1);
+        glVertexAttribDivisor(2, 1);
 
         glBindVertexArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -286,7 +271,6 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
             render_size.x != render_internal.size.x || render_size.y != render_internal.size.y)
     {
         render_size = render_internal.size;
-        glViewport(0, 0, render_size.x, render_size.y);
 
         text_core.font = font;
         text_core.font_size = size;
@@ -552,45 +536,30 @@ u32 fsl_ui_init(void)
         glGenVertexArrays(1, &ui_core.vao);
         glBindVertexArray(ui_core.vao);
 
-        /* ---- unit quad --------------------------------------------------- */
-
-        glGenBuffers(1, &ui_core.vertex_data_unit_quad);
-        glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_unit_quad);
-        glBufferData(GL_ARRAY_BUFFER, fsl_arr_len(vertex_buf_ui_unit_quad_internal) * sizeof(f32),
-                &vertex_buf_ui_unit_quad_internal, GL_STATIC_DRAW);
-
-        glEnableVertexAttribArray(0);
-        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
-                4 * sizeof(GLfloat), (void*)0);
-
-        glEnableVertexAttribArray(1);
-        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE,
-                4 * sizeof(GLfloat), (void*)(2 * sizeof(GLfloat)));
-
         glGenBuffers(1, &ui_core.vertex_data_curr_quad);
         glBindBuffer(GL_ARRAY_BUFFER, ui_core.vertex_data_curr_quad);
         glBufferData(GL_ARRAY_BUFFER, 8 * sizeof(GLfloat),
                 NULL, GL_DYNAMIC_DRAW);
 
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
+                8 * sizeof(GLfloat), (void*)0);
+        glVertexAttribDivisor(0, 1);
+
+        glEnableVertexAttribArray(1);
+        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE,
+                8 * sizeof(GLfloat), (void*)(2 * sizeof(GLfloat)));
+        glVertexAttribDivisor(1, 1);
+
         glEnableVertexAttribArray(2);
         glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE,
-                8 * sizeof(GLfloat), (void*)0);
+                8 * sizeof(GLfloat), (void*)(4 * sizeof(GLfloat)));
         glVertexAttribDivisor(2, 1);
 
         glEnableVertexAttribArray(3);
         glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE,
-                8 * sizeof(GLfloat), (void*)(2 * sizeof(GLfloat)));
-        glVertexAttribDivisor(3, 1);
-
-        glEnableVertexAttribArray(4);
-        glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE,
-                8 * sizeof(GLfloat), (void*)(4 * sizeof(GLfloat)));
-        glVertexAttribDivisor(4, 1);
-
-        glEnableVertexAttribArray(5);
-        glVertexAttribPointer(5, 2, GL_FLOAT, GL_FALSE,
                 8 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
-        glVertexAttribDivisor(5, 1);
+        glVertexAttribDivisor(3, 1);
 
         glBindVertexArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -639,6 +608,10 @@ void fsl_ui_stop(void)
 
 void fsl_ui_free(void)
 {
+    fsl_mem_arena *label_buf = &ui_core.element_buf[FSL_UI_ELEMENT_TYPE_LABEL];
+    u64 label_buf_entry_count = label_buf->entry_count;
+    fsl_ui_element_label *label = label_buf->buf;
+    fsl_ui_element_label nolabel = {0};
     u32 i = 0;
 
     if (text_core.vao_loaded)
@@ -653,6 +626,20 @@ void fsl_ui_free(void)
     fsl_mem_unmap((void*)&text_core.buf, text_core.buf_len * sizeof(fsl_glyph_render_data),
             "fsl_ui_free().text_core.buf");
 
+    if (label_buf->entry_count)
+    {
+        for (i = 0; i < label_buf->entry_count && label_buf_entry_count; ++i, ++label) /* TODO: deal with memory arena fragmentation */
+        {
+            if (label->vao_initialized)
+            {
+                glDeleteVertexArrays(1, &label->vao);
+                glDeleteBuffers(1, &label->vbo);
+                *label = nolabel;
+                --label_buf_entry_count;
+            }
+        }
+    }
+
     for (i = 0; i < FSL_UI_ELEMENT_TYPE_COUNT; ++i)
         fsl_mem_arena_free(&ui_core.element_buf[i],
                 fsl_logger_stringf("fsl_ui_free().ui_core.element_buf[%u]", i));
@@ -660,7 +647,6 @@ void fsl_ui_free(void)
     if (ui_core.vao_loaded)
     {
         glDeleteVertexArrays(1, &ui_core.vao);
-        glDeleteBuffers(1, &ui_core.vertex_data_unit_quad);
         glDeleteBuffers(1, &ui_core.vertex_data_curr_quad);
     }
 }
@@ -768,6 +754,94 @@ void ui_element_button_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_button *button = (fsl_ui_element_button*)element->body.p;
     ui_element_quad_9_slice_make_internal(element, &button->quad, button->texture->size);
+}
+
+void ui_element_label_bake_func(fsl_ui_element *element)
+{
+    fsl_ui_element_label *label = (fsl_ui_element_label*)element->body.p;
+    u32 len = strlen(label->text);
+    u32 i = 0;
+    u32 cursor = 0;
+    struct glyphf glyphs[FSL_GLYPH_MAX];
+    struct glyphf *g = NULL;
+    f32 scale = label->font_size / label->font->fheight;
+    f32 descent = 0.0f;
+    f32 advance = 0.0f;
+    f32 line_height = 0.0f;
+    i32 indent_alignment = 0;
+    v2f32 pos = {0};
+    void (*align_x_func)(const str *, i64, f32) = ui_text_align_x_none_func;
+    void (*align_y_func)(u64, f32) = ui_text_align_y_none_func;
+
+    if (!len || len > FSL_UI_LABEL_TEXT_CAP || !label->font || !label->font_size)
+        return;
+
+    label->scale.x = scale * render_internal.ndc_scale.x;
+    label->scale.y = scale * render_internal.ndc_scale.y;
+
+    for (; i < FSL_GLYPH_MAX; ++i)
+    {
+        if (!label->font->glyph[i].loaded)
+            continue;
+
+        g = &glyphs[i];
+
+        g->bearing.x = label->font->glyph[i].bearing.x * label->scale.x;
+        g->bearing.y = label->font->glyph[i].bearing.y * label->scale.y;
+        g->advance = label->font->glyph[i].advance * label->scale.x;
+        g->loaded = TRUE;
+    }
+
+    pos.x = element->transform.baked.pos.x;
+    pos.y = element->transform.baked.pos.y + (f32)label->font->scale.y * label->scale.y;
+
+    descent = label->font->descent * label->scale.y;
+    line_height = label->font->line_height * label->scale.y;
+
+    for (i = 0; i < len; ++i)
+    {
+        g = &glyphs[(u32)label->text[i]];
+
+        if (label->text[i] == '\n')
+        {
+            align_x_func(label->text, (i32)i, advance);
+            advance = 0.0f;
+            continue;
+        }
+        else if (label->text[i] == '\r')
+        {
+            align_x_func(label->text, (i32)i, advance);
+            advance = 0.0f;
+            continue;
+        }
+        else if (label->text[i] == '\t')
+        {
+            indent_alignment = FSL_TEXT_TAB_SIZE - (i % FSL_TEXT_TAB_SIZE);
+            advance += glyphs[' '].advance * (f32)indent_alignment;
+            continue;
+        }
+
+        label->buf[cursor].pos.x =
+            pos.x + advance + g->bearing.x;
+
+        label->buf[cursor].pos.y =
+            -pos.y - descent - line_height - g->bearing.y;
+
+        label->buf[cursor].char_index = (u32)label->text[i];
+        label->buf[cursor].color = fsl_color_v4_to_hex(label->tint.x,
+                label->tint.y, label->tint.z, label->tint.w);
+
+        ++cursor;
+
+        advance += g->advance;
+    }
+
+    align_y_func(cursor, line_height);
+
+    glBindBuffer(GL_ARRAY_BUFFER, label->vbo);
+    glBufferData(GL_ARRAY_BUFFER, len * sizeof(fsl_glyph_render_data), label->buf,
+            GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void ui_element_custom_bake_func(fsl_ui_element *element)
@@ -1062,6 +1136,44 @@ void ui_element_button_draw_func(fsl_ui_element *element)
         glBindTexture(GL_TEXTURE_2D, button->texture->asset.id);
         glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, instance_count);
     }
+}
+
+void ui_element_label_draw_func(fsl_ui_element *element)
+{
+    fsl_ui_element_label *label = (fsl_ui_element_label*)element->body.p;
+    u32 len = strlen(label->text);
+
+    if (!len)
+    {
+        LOGERROR(FSL_ERR_BUFFER_EMPTY,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_REASON_ERROR("Draw Label", "`label->buf` Empty"));
+        return;
+    }
+
+    glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id);
+    glUniform2f(ui_core.uniform.text.font_size,
+            label->font_size * render_internal.ndc_scale.x,
+            label->font_size * render_internal.ndc_scale.y);
+    glBindTexture(GL_TEXTURE_2D, label->font->asset.id);
+    glBindVertexArray(label->vao);
+
+    if (label->use_shadow)
+    {
+        glUniform1i(ui_core.uniform.text.draw_shadow, TRUE);
+        glUniform4f(ui_core.uniform.text.shadow_color,
+                (f32)((FSL_TEXT_COLOR_SHADOW >> 0x18) & 0xff) / 0xff,
+                (f32)((FSL_TEXT_COLOR_SHADOW >> 0x10) & 0xff) / 0xff,
+                (f32)((FSL_TEXT_COLOR_SHADOW >> 0x08) & 0xff) / 0xff,
+                (f32)((FSL_TEXT_COLOR_SHADOW >> 0x00) & 0xff) / 0xff);
+        glUniform2f(ui_core.uniform.text.shadow_offset,
+                FSL_TEXT_OFFSET_SHADOW * element->transform.scale.x * render_internal.ndc_scale.x,
+                FSL_TEXT_OFFSET_SHADOW * element->transform.scale.y * render_internal.ndc_scale.y);
+        glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, len);
+    }
+
+    glUniform1i(ui_core.uniform.text.draw_shadow, FALSE);
+    glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, len);
 }
 
 void ui_element_custom_draw_func(fsl_ui_element *element)

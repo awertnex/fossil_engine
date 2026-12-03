@@ -269,7 +269,7 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
         render_internal.mouse_delta.y = 0.0;
     }
 
-    input_key_states_update_internal();
+    input_events_update_internal();
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     return TRUE;

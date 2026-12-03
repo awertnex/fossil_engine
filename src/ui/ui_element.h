@@ -75,8 +75,8 @@
     fsl_ui_element_tint_set_func((fsl_ui_element*)(element), \
             (tint_r), (tint_g), (tint_b), (tint_a))
 
-#define fsl_ui_element_callback_set(element, event_type, func, data) \
-    fsl_ui_element_callback_set_func((fsl_ui_element*)(element), (event_type), \
+#define fsl_ui_element_event_callback_set(element, event_type, func, data) \
+    fsl_ui_element_event_callback_set_func((fsl_ui_element*)(element), (event_type), \
             func, (void*)(data))
 
 #define fsl_ui_element_draw_callback_set(element, func, data) \
@@ -124,8 +124,8 @@ typedef enum fsl_ui_element_type
     FSL_UI_ELEMENT_TYPE_RECTANGLE,
     FSL_UI_ELEMENT_TYPE_SPRITE,
     FSL_UI_ELEMENT_TYPE_PANEL,
-    FSL_UI_ELEMENT_TYPE_LABEL,
     FSL_UI_ELEMENT_TYPE_BUTTON,
+    FSL_UI_ELEMENT_TYPE_LABEL,
     FSL_UI_ELEMENT_TYPE_CUSTOM, /* custom drawables (e.g., debug visuals) */
     FSL_UI_ELEMENT_TYPE_COUNT
 } fsl_ui_element_type;
@@ -191,12 +191,16 @@ struct fsl_ui_element_button
 
 struct fsl_ui_element_label
 {
-    fsl_ui_quad_1_slice quad;
+    fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
     str text[FSL_UI_LABEL_TEXT_CAP];
     fsl_font *font;
     f32 font_size;
-    f32 scale; /* `font_size`, in normalized coordinates */
-    fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
+    v2f32 scale; /* `font_size`, in normalized coordinates */
+    v4f32 tint;
+    GLuint vao;
+    GLuint vbo;
+    b8 vao_initialized;
+    b8 use_shadow;
 }; /* fsl_ui_element_label */
 
 struct fsl_ui_element_custom
@@ -331,7 +335,7 @@ FSLAPI void fsl_ui_element_tint_set_func(fsl_ui_element *element,
  *  @param func function to call on `event_type` trigger.
  *  @param data data to pass in to `func` on `event_type` trigger.
  */
-FSLAPI void fsl_ui_element_callback_set_func(fsl_ui_element *element,
+FSLAPI void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         fsl_ui_event_type event_type, fsl_ui_event_func func, void *data);
 
 /**

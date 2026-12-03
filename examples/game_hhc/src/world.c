@@ -227,9 +227,11 @@ void world_update(hhc_player *p)
     if (MODE_INTERNAL_LOAD_CHUNKS &&
             fsl_dir_is_exists(fsl_stringf("%s"GAME_DIR_WORLD_NAME_CHUNKS,
                     world.path), TRUE) == FSL_ERR_SUCCESS)
+    {
         chunking_update(p->ch, &p->ch_delta, p->hit);
+    }
     player_target_update(p);
 
-    fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection, FALSE);
-    fsl_projection_perspective_update(p->camera_ui, &p->camera_ui.projection, FALSE);
+    fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection);
+    fsl_projection_perspective_update(p->camera_ui, &p->camera_ui.projection);
 }

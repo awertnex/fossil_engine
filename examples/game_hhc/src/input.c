@@ -75,9 +75,9 @@ void input_init(void)
 
     /* ---- gameplay -------------------------------------------------------- */
 
-    bind_attack_or_destroy = fsl_key_bind_init(GLFW_MOUSE_BUTTON_LEFT, 0, 0, 0, 0);
-    bind_sample_block = fsl_key_bind_init(GLFW_MOUSE_BUTTON_MIDDLE, 0, 0, 0, 0);
-    bind_build_or_use = fsl_key_bind_init(GLFW_MOUSE_BUTTON_RIGHT, 0, 0, 0, 0);
+    bind_attack_or_destroy = fsl_key_bind_init(FSL_MOUSE_BUTTON_LEFT, 0, 0, 0, 0);
+    bind_sample_block = fsl_key_bind_init(FSL_MOUSE_BUTTON_MIDDLE, 0, 0, 0, 0);
+    bind_build_or_use = fsl_key_bind_init(FSL_MOUSE_BUTTON_RIGHT, 0, 0, 0, 0);
 
     /* ---- inventory ------------------------------------------------------- */
 

@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_COMMON_H
 #define BUILDTOOL_COMMON_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -37,10 +35,10 @@
 #   define SLASH_NATIVE '\\'
 #   define SLASH_NON_NATIVE '/'
 
-#   define bt_mkdir(name) _mkdir(name)
-#   define bt_chdir(name) _chdir(name)
+#   define bt_mkdir(name) mkdir(name)
+#   define bt_chdir(name) chdir(name)
 #   define bt_stat(name, st) _lstat(name, st)
-#   define bt_chmod(name, n) _chmod(name, n)
+#   define bt_chmod(name, n) _lchmod(name, n)
 #elif defined(__linux__) || defined(__linux)
 #   define _GNU_SOURCE
 #   include <sys/time.h>
@@ -75,6 +73,7 @@
 #include <stdarg.h>
 #include <inttypes.h>
 #include <fcntl.h>
+#include <dirent.h>
 #include <sys/stat.h>
 #include <time.h>
 
@@ -118,12 +117,12 @@ typedef struct bt_buf
 
 /* ---- section: definitions ------------------------------------------------ */
 
+#define ID_CAP          256
+#define PATH_CAP        4096
 #define STRING_MAX      1024
 #define OUT_STRING_MAX  (STRING_MAX + 256)
 #define TIME_STRING_MAX 256
 #define STRINGF_BUFFERS_MAX 8
-#define ID_CAP          256
-#define PATH_CAP        4096
 
 enum file_type_index
 {
@@ -138,7 +137,8 @@ enum file_type_index
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! @brief write temporary formatted string.
+/**
+ *  @brief write temporary formatted string.
  *
  *  @remark use temporary static buffers internally.
  *  @remark inspired by Raylib: `github.com/raysan5/raylib`: `raylib/src/rtext.c/TextFormat()`.
@@ -147,13 +147,15 @@ enum file_type_index
  */
 extern str *stringf(const str *format, ...);
 
-/*! @brief compare `arg` to any of `argv` entries.
+/**
+ *  @brief compare `arg` to any of `argv` entries.
  *
  *  @return `argc` of match if found, 0 otherwise.
  */
 extern u64 find_token(str *arg, int argc, str **argv);
 
-/*! @brief get time string with max length of @ref TIME_STRING_MAX as per `format`
+/**
+ *  @brief get time string with max length of @ref TIME_STRING_MAX as per `format`
  *  and load into `dst`.
  */
 extern void get_time_str(str *dst, const str *format);

@@ -355,15 +355,15 @@ void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
 
     if (is_functional)
     {
-        fsl_ui_element_callback_set(element, FSL_UI_EVENT_TYPE_ENTER,
+        fsl_ui_element_event_callback_set(element, FSL_UI_EVENT_TYPE_ENTER,
                 ui_button_enter_func, NULL);
-        fsl_ui_element_callback_set(element, FSL_UI_EVENT_TYPE_LEAVE,
+        fsl_ui_element_event_callback_set(element, FSL_UI_EVENT_TYPE_LEAVE,
                 ui_button_leave_func, NULL);
-        fsl_ui_element_callback_set(element, FSL_UI_EVENT_TYPE_CLICK,
+        fsl_ui_element_event_callback_set(element, FSL_UI_EVENT_TYPE_CLICK,
                 click_func, NULL);
-        fsl_ui_element_callback_set(element, FSL_UI_EVENT_TYPE_HOLD,
+        fsl_ui_element_event_callback_set(element, FSL_UI_EVENT_TYPE_HOLD,
                 ui_button_hold_func, NULL);
-        fsl_ui_element_callback_set(element, FSL_UI_EVENT_TYPE_RELEASE,
+        fsl_ui_element_event_callback_set(element, FSL_UI_EVENT_TYPE_RELEASE,
                 ui_button_release_func, NULL);
     }
     else

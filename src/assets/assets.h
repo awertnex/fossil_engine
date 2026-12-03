@@ -189,7 +189,7 @@ FSLAPI void fsl_camera_lookat_update(fsl_camera *camera,
  *
  *  @param roll enable/disable roll rotation.
  */
-FSLAPI void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection, b8 roll);
+FSLAPI void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection);
 
 /**
  *  @brief draw model using baked transform and texture ID.

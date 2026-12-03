@@ -44,6 +44,7 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"file_io/file_io.c",
     DIR_SRC"file_io/file_io_"FSL_PLATFORM".c",
     DIR_SRC"input/input.c",
+    DIR_SRC"input/input_key_codes.c",
     DIR_SRC"logger/logger.c",
     DIR_SRC"math/math.c",
     DIR_SRC"math/perlin_noise.c",
@@ -159,12 +160,29 @@ static str *str_copy_operations_plugins[][48] =
         DIR_DST DIR_DEPS DIR_DST"plugins/fsl_native/torus_noise/"}
 };
 
+static str str_out[CMD_SIZE] = {0};
+static str str_link_operations[2][2][CMD_SIZE] = {0};
+
 int main(int argc, char **argv)
 {
     u32 i = 0;
 
     /* if error, will fail and exit */
     build_init(argc, argv, "build.c", "build"EXE);
+
+    snprintf(str_out, CMD_SIZE, "lib/"PLATFORM"/"FSL_FILE_NAME_LIB".%u.%u.%u",
+            FSL_ENGINE_VERSION_MAJOR,
+            FSL_ENGINE_VERSION_MINOR,
+            FSL_ENGINE_VERSION_PATCH);
+    snprintf(str_link_operations[0][0], CMD_SIZE, FSL_FILE_NAME_LIB".%u.%u.%u",
+            FSL_ENGINE_VERSION_MAJOR,
+            FSL_ENGINE_VERSION_MINOR,
+            FSL_ENGINE_VERSION_PATCH);
+    snprintf(str_link_operations[0][1], CMD_SIZE, "lib/"PLATFORM"/"FSL_FILE_NAME_LIB".%u",
+            FSL_ENGINE_VERSION_MAJOR);
+    snprintf(str_link_operations[1][0], CMD_SIZE, FSL_FILE_NAME_LIB".%u",
+            FSL_ENGINE_VERSION_MAJOR);
+    snprintf(str_link_operations[1][1], CMD_SIZE, "lib/"PLATFORM"/%s", FSL_FILE_NAME_LIB);
 
     /* ---- building directories -------------------------------------------- */
 
@@ -218,11 +236,14 @@ int main(int argc, char **argv)
         cmd_push(&cmd, fsl_str_libs_internal[i]);
 
     cmd_push(&cmd, "-o");
-    cmd_push(&cmd, "lib/"PLATFORM"/"FSL_FILE_NAME_LIB);
+    cmd_push(&cmd, str_out);
     cmd_ready(&cmd);
 
     if (exec(&cmd, "build().cmd") != ERR_SUCCESS)
         cmd_fail(&cmd);
+
+    for (i = 0; i < arr_len(str_link_operations); ++i)
+        make_symlink(str_link_operations[i][0], str_link_operations[i][1], TRUE);
 
     if (
             copy_dir(DIR_SRC"common/",      DIR_DST DIR_DEPS DIR_DST, FALSE) != ERR_SUCCESS ||

@@ -17,6 +17,28 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## unreleased
+
+#### added
+- add better handling of input key codes between keyboard and mouse codes.
+- add symlinks for engine binary versioning.
+- add UI label rendering.
+
+#### changed
+- change function name `input_key_states_update_internal()` ->
+  `input_state_update_internal()`.
+- change function name `fsl_ui_element_callback_set()` ->
+  `fsl_ui_element_event_callback_set()`.
+
+#### removed
+- remove parameter `roll` from function `fsl_projection_perspective_update()`.
+
+#### fixed
+- fix roll rotation in function `fsl_projection_perspective_update()`.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+
 ## [0.22.0-beta] - 2026-12-03
 
 #### changed

@@ -19,31 +19,30 @@
 - quick examples using the engine are in the directory `examples/`
 
 ## Engine Modules
-- `src/external/`: engine's external dependencies.
-- `src/common/`: most important module, has common definitions, base data types,
+- `common/`: most important module, has common definitions, base data types,
   error codes and API control.
-- `src/file_io/`: file i/o, creating, copying, moving files/directories and
-  path-handling.
-- `src/string/`: string handling, token-searching and basic hashing algorithms.
-- `src/math/`: math functions, perlin noise functions and some RNG stuff.
-- `src/logger/`: engine's logging system, prints to the command line and an
+- `external/`: engine's external dependencies.
+- `file_io/`: file i/o, creating, copying, moving files/directories and
+- `process/`: executing external commands and general process management.
+- `time/`: time functions, get time, delta time, limit framerate.
+- `string/`: string handling, token-searching and basic hashing algorithms.
+- `math/`: math functions, perlin noise functions and some RNG stuff.
+- `logger/`: engine's logging system, prints to the command line and an
   internal history buffer.
-- `src/assets/`: asset handling and pipeline, handles fonts, textures, meshes,
+- `assets/`: asset handling and pipeline, handles fonts, textures, meshes,
   camera and projection and graphics API buffers.
-- `src/engine/`: engine's entry point, main functions and engine's own assets.
-- `src/h/`: old global directory for headers, all headers used to be here.
-  (still used, but should be removed in the future.)
-- `src/input/`: keyboard and mouse input handling.
-- `src/memory/`: memory handling, memory arenas, with some security checks.
-- `src/physics/`: physics-handling, collisions and forces.
-- `src/plugins/`: any external plug-ins that use the engine. (right now plug-ins
+- `engine/`: engine's entry point, main functions and engine's own assets.
+- `input/`: keyboard and mouse input handling.
+- `memory/`: memory handling, memory arenas, with some security checks.
+- `physics/`: physics-handling, collisions and forces.
+- `plugins/`: any external plug-ins that use the engine. (right now plug-ins
   are compiled directly into the engine binary.)
-- `src/shaders/`: pre-processing, hot-reloading and fall-back for the graphics
+- `shaders/`: pre-processing, hot-reloading and fall-back for the graphics
   API's shaders.
-- `src/ui/`: UI library, panels, buttons and interactivity.
+- `ui/`: UI library, panels, buttons, custom drawables and interactivity.
 - `src/buildtool_config.h`: definitions and functions that the linking software
   can use to build with the engine.
-- `src/fossil_engine.h`: header that includes the entire engine.
+- `src/fossil_engine.h`: include the entire engine.
 
 ## Quick Examples
 - a simple window:

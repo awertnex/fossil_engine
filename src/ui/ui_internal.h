@@ -47,8 +47,9 @@ enum ui_element_capability_internal
     FSL_FLAG_UI_CAN_9_SLICE =       (1 << 1),
     FSL_FLAG_UI_CAN_EXPAND_X =      (1 << 2),
     FSL_FLAG_UI_CAN_EXPAND_Y =      (1 << 3),
-    FSL_FLAG_UI_CAN_CUSTOM_DRAW =   (1 << 4),
-    FSL_FLAG_UI_CAN_TINT =          (1 << 5)
+    FSL_FLAG_UI_CAN_TINT =          (1 << 4),
+    FSL_FLAG_UI_CAN_TEXT =          (1 << 5),
+    FSL_FLAG_UI_CAN_CUSTOM_DRAW =   (1 << 6)
 }; /* ui_element_capability_internal */
 
 /**
@@ -154,6 +155,13 @@ void ui_element_panel_bake_func(fsl_ui_element *element);
 void ui_element_button_bake_func(fsl_ui_element *element);
 
 /**
+ *  @brief bake a label.
+ *
+ *  @internal
+ */
+void ui_element_label_bake_func(fsl_ui_element *element);
+
+/**
  *  @brief bake a custom drawable.
  *
  *  @internal
@@ -236,6 +244,15 @@ void ui_element_panel_draw_func(fsl_ui_element *element);
  *  @note called indirectly via a function pointer array.
  */
 void ui_element_button_draw_func(fsl_ui_element *element);
+
+/**
+ *  @brief draw a label.
+ *
+ *  @internal
+ *
+ *  @note called indirectly via a function pointer array.
+ */
+void ui_element_label_draw_func(fsl_ui_element *element);
 
 /**
  *  @brief draw a custom UI element.

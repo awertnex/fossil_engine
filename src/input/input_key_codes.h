@@ -23,11 +23,9 @@
 #ifndef FSL_INPUT_KEY_CODES_H
 #define FSL_INPUT_KEY_CODES_H
 
-#define GLFW_INCLUDE_NONE
-#include "../external/glfw3.h"
-
-typedef enum fsl_keyboard_key
+typedef enum fsl_key_code
 {
+    /* printable keys */
     FSL_KEY_SPACE,
     FSL_KEY_APOSTROPHE,
     FSL_KEY_COMMA,
@@ -79,6 +77,7 @@ typedef enum fsl_keyboard_key
     FSL_KEY_WORLD_1,
     FSL_KEY_WORLD_2,
 
+    /* function keys */
     FSL_KEY_ESCAPE,
     FSL_KEY_ENTER,
     FSL_KEY_TAB,
@@ -148,22 +147,20 @@ typedef enum fsl_keyboard_key
     FSL_KEY_RIGHT_CONTROL,
     FSL_KEY_RIGHT_ALT,
     FSL_KEY_RIGHT_SUPER,
-    FSL_KEY_MENU
-} fsl_keyboard_key;
+    FSL_KEY_MENU,
 
-typedef enum fsl_mouse_button
-{
-    FSL_MOUSE_BUTTON_1 = GLFW_MOUSE_BUTTON_1,
-    FSL_MOUSE_BUTTON_2 = GLFW_MOUSE_BUTTON_2,
-    FSL_MOUSE_BUTTON_3 = GLFW_MOUSE_BUTTON_3,
-    FSL_MOUSE_BUTTON_4 = GLFW_MOUSE_BUTTON_4,
-    FSL_MOUSE_BUTTON_5 = GLFW_MOUSE_BUTTON_5,
-    FSL_MOUSE_BUTTON_6 = GLFW_MOUSE_BUTTON_6,
-    FSL_MOUSE_BUTTON_7 = GLFW_MOUSE_BUTTON_7,
-    FSL_MOUSE_BUTTON_8 = GLFW_MOUSE_BUTTON_8,
-    FSL_MOUSE_BUTTON_LEFT = GLFW_MOUSE_BUTTON_LEFT,
-    FSL_MOUSE_BUTTON_RIGHT = GLFW_MOUSE_BUTTON_RIGHT,
-    FSL_MOUSE_BUTTON_MIDDLE = GLFW_MOUSE_BUTTON_MIDDLE
-} fsl_mouse_button;
+    /* mouse buttons */
+    FSL_MOUSE_BUTTON_1,
+    FSL_MOUSE_BUTTON_2,
+    FSL_MOUSE_BUTTON_3,
+    FSL_MOUSE_BUTTON_4,
+    FSL_MOUSE_BUTTON_5,
+    FSL_MOUSE_BUTTON_6,
+    FSL_MOUSE_BUTTON_7,
+    FSL_MOUSE_BUTTON_8,
+    FSL_MOUSE_BUTTON_LEFT,
+    FSL_MOUSE_BUTTON_RIGHT,
+    FSL_MOUSE_BUTTON_MIDDLE
+} fsl_key_code;
 
 #endif /* FSL_INPUT_KEY_CODES_H */

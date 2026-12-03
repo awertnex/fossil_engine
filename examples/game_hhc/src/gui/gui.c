@@ -34,6 +34,7 @@ struct /* ui_item_data_internal */
 } ui_item_data_internal = {0};
 
 fsl_ui_element ui_element_sprite[UI_ELEMENT_COUNT] = {0};
+fsl_ui_element fuck = {0};
 
 u32 gui_init(v2i32 render_size)
 {
@@ -71,6 +72,13 @@ u32 gui_init(v2i32 render_size)
     ui_item_data_internal.camera_distance = 3.0;
 
     /* ---- GUI elements ---------------------------------------------------- */
+
+    /*element: fuck */
+    fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_FUCK], FSL_UI_ELEMENT_TYPE_LABEL);
+    snprintf(((fsl_ui_element_label*)ui_element_sprite[UI_ELEMENT_FUCK].body.p)->text, FSL_UI_LABEL_TEXT_CAP, "%s", "FUUCK!");
+    ((fsl_ui_element_label*)ui_element_sprite[UI_ELEMENT_FUCK].body.p)->font = hhc_font_buf[FONT_MONO];
+    ((fsl_ui_element_label*)ui_element_sprite[UI_ELEMENT_FUCK].body.p)->font_size = 64.0f;
+    fsl_ui_element_bake(&ui_element_sprite[UI_ELEMENT_FUCK]);
 
     /* element: crosshair */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_CROSSHAIR],

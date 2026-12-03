@@ -599,10 +599,11 @@ void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mous
             break;
     }
 
-    p->camera_hud.pitch.sin = p->camera.pitch.sin;
-    p->camera_hud.pitch.cos = p->camera.pitch.cos;
-    p->camera_hud.yaw.sin = p->camera.yaw.sin;
-    p->camera_hud.yaw.cos = p->camera.yaw.cos;
+    fsl_camera_movement_update(&p->camera_hud,
+            0.0, 0.0, 0.0,
+            p->camera.roll.angle,
+            p->camera.pitch.angle,
+            p->camera.yaw.angle);
 }
 
 void player_target_update(hhc_player *p)

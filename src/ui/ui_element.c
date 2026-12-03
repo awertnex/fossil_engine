@@ -44,8 +44,8 @@ str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP] =
     "rectangle",
     "sprite",
     "panel",
-    "label",
     "button",
+    "label",
     "custom"
 };
 
@@ -82,15 +82,16 @@ static u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
         FSL_FLAG_UI_CAN_EXPAND_Y |
         FSL_FLAG_UI_CAN_TINT,
 
-    /* label */
-    0,
-
     /* button */
     FSL_FLAG_UI_CAN_TEXTURE |
         FSL_FLAG_UI_CAN_9_SLICE |
         FSL_FLAG_UI_CAN_EXPAND_X |
         FSL_FLAG_UI_CAN_EXPAND_Y |
         FSL_FLAG_UI_CAN_TINT,
+
+    /* label */
+    FSL_FLAG_UI_CAN_TINT |
+        FSL_FLAG_UI_CAN_TEXT,
 
     /* custom */
     FSL_FLAG_UI_CAN_EXPAND_X |
@@ -111,6 +112,11 @@ static u64 element_id_curr_internal = 0;
  *  @internal
  */
 static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transform);
+
+/**
+ *  @internal
+ */
+static void ui_element_label_init_internal(fsl_ui_element *element);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -205,6 +211,40 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
     transform->align.y = -1;
 }
 
+static void ui_element_label_init_internal(fsl_ui_element *element)
+{
+    fsl_ui_element_label *label = (fsl_ui_element_label*)element->body.p;
+
+    if (!label->vao_initialized)
+    {
+        label->vao_initialized = TRUE;
+
+        glGenVertexArrays(1, &label->vao);
+        glBindVertexArray(label->vao);
+
+        glGenBuffers(1, &label->vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, label->vbo);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
+                sizeof(fsl_glyph_render_data), (void*)0);
+        glVertexAttribDivisor(0, 1);
+
+        glEnableVertexAttribArray(1);
+        glVertexAttribIPointer(1, 1, GL_UNSIGNED_INT,
+                sizeof(fsl_glyph_render_data), (void*)(2 * sizeof(f32)));
+        glVertexAttribDivisor(1, 1);
+
+        glEnableVertexAttribArray(2);
+        glVertexAttribIPointer(2, 1, GL_UNSIGNED_INT,
+                sizeof(fsl_glyph_render_data), (void*)(2 * sizeof(f32) + sizeof(u32)));
+        glVertexAttribDivisor(2, 1);
+
+        glBindVertexArray(0);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    }
+}
+
 void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
 {
     fsl_ui_element_type type_cache = element->type;
@@ -262,6 +302,12 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
                     fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE].size.x,
                     fsl_texture_buf[FSL_TEXTURE_INDEX_BUTTON_INACTIVE].size.y);
             fsl_ui_element_tint_hex_set(element, 0xffffffff);
+            break;
+
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            ui_element_transform_defaults_set_internal(&element->transform);
+            fsl_ui_element_tint_hex_set(element, 0xffffffff);
+            ui_element_label_init_internal(element);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
@@ -490,7 +536,7 @@ void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size
     }
 }
 
-void fsl_ui_element_callback_set_func(fsl_ui_element *element,
+void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         fsl_ui_event_type event_type, fsl_ui_event_func func, void *data)
 {
     if (!ui_element_is_valid_internal(element))
@@ -584,6 +630,10 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
             ((fsl_ui_element_button*)element->body.p)->tint = tint;
             break;
 
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            ((fsl_ui_element_label*)element->body.p)->tint = tint;
+            break;
+
         default:
             break;
     }
@@ -591,12 +641,19 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
 
 void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
 {
-    if (!parent || !ui_element_is_valid_internal(parent) ||
-            !child || !ui_element_is_valid_internal(child))
+    if (!parent || !ui_element_is_valid_internal(parent))
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Attach UI Element"));
+                MSG_ACTION_REASON_ERROR("Attach UI Element", "Parent Element Not Initialized"));
+        return;
+    }
+
+    if (!child || !ui_element_is_valid_internal(child))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_REASON_ERROR("Attach UI Element", "Child Element Not Initialized"));
         return;
     }
 

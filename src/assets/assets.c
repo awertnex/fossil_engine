@@ -707,7 +707,7 @@ void fsl_camera_movement_update(fsl_camera *camera,
     camera->yaw.sin = sin(camera->yaw.angle * FSL_DEG2RAD);
     camera->yaw.cos = cos(camera->yaw.angle * FSL_DEG2RAD);
 
-    fsl_projection_perspective_update(*camera, &camera->projection, FALSE);
+    fsl_projection_perspective_update(*camera, &camera->projection);
 }
 
 void fsl_camera_lookat_update(fsl_camera *camera,
@@ -745,10 +745,10 @@ void fsl_camera_lookat_update(fsl_camera *camera,
     camera->yaw.sin = sin(camera->yaw.angle * FSL_DEG2RAD);
     camera->yaw.cos = cos(camera->yaw.angle * FSL_DEG2RAD);
 
-    fsl_projection_perspective_update(*camera, &camera->projection, FALSE);
+    fsl_projection_perspective_update(*camera, &camera->projection);
 }
 
-void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection, b8 roll)
+void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection)
 {
     fsl_projection noprojection = {0};
 
@@ -819,18 +819,14 @@ void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projec
 
     /* ---- rotation: roll -------------------------------------------------- */
 
-    /* TODO: try to fix 'roll' rotation in camera projection matrix */
-    if (roll)
-    {
-        rotation_roll.a11 = 1.0f;
-        rotation_roll.a22 = CROL;
-        rotation_roll.a23 = SROL;
-        rotation_roll.a32 = -SROL;
-        rotation_roll.a33 = CROL;
-        rotation_roll.a44 = 1.0f;
+    rotation_roll.a11 = 1.0f;
+    rotation_roll.a22 = CROL;
+    rotation_roll.a23 = SROL;
+    rotation_roll.a32 = -SROL;
+    rotation_roll.a33 = CROL;
+    rotation_roll.a44 = 1.0f;
 
-        projection->rotation = fsl_multiply_m4f32(projection->rotation, rotation_roll);
-    }
+    projection->rotation = fsl_multiply_m4f32(rotation_roll, projection->rotation);
 
     /* ---- orientation: z-up ----------------------------------------------- */
 
