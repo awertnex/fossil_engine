@@ -4,10 +4,8 @@
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/memory/memory.h"
 
-#include "../gui/gui.h"
-#include "../super_debugger/super_debugger.h"
-
 #include "../h/common.h"
+#include "../h/container.h"
 #include "../h/diagnostics.h"
 #include "../h/player.h"
 
@@ -63,7 +61,7 @@ u32 settings_init(void)
 
     settings.lerp_speed = SET_LERP_SPEED_DEFAULT;
 
-    settings_render_distance_set(16);
+    settings_render_distance_set(0);
     settings.frame_budget = CHUNK_WORK_BUDGET_DEFAULT;
     settings.reach_distance = PLAYER_REACH_DISTANCE_MAX;
     settings_mouse_sensitivity_set(0);
@@ -72,7 +70,6 @@ u32 settings_init(void)
     settings.fov = SET_FOV_DEFAULT;
     settings.anti_aliasing = FALSE;
     settings.line_width = 1.0f;
-
     settings_gui_scale_set(SET_GUI_SCALE_DEFAULT);
 
     fsl_mem_free((void*)&file_contents_out, SETTINGS_FILE_SIZE_MAX,
@@ -94,21 +91,38 @@ cleanup:
     return *GAME_ERR;
 }
 
-void settings_gui_scale_set(f32 scale)
+void settings_update(void)
+{
+    settings.flag.render_distance_dirty = FALSE;
+    settings.flag.gui_scale_dirty = FALSE;
+}
+
+void settings_gui_scale_set(u32 scale)
 {
     settings.flag.gui_scale_dirty = TRUE;
 
-    if (scale == 0)
+    if (scale == 0.0f)
         scale = SET_GUI_SCALE_DEFAULT;
 
     settings.gui_scale = scale;
+}
 
-    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], scale, scale);
-    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], scale, scale);
-    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED], scale, scale);
-    fsl_ui_element_scale_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL], scale, scale);
+void settings_gui_scale_advance(void)
+{
+    f32 scale = settings.gui_scale;
 
-    super_debugger_gui_scale_set(scale);
+    if (scale == SET_GUI_SCALE_0)
+        scale = SET_GUI_SCALE_1;
+    else if (scale == SET_GUI_SCALE_1)
+        scale = SET_GUI_SCALE_2;
+    else if (scale == SET_GUI_SCALE_2)
+        scale = SET_GUI_SCALE_3;
+    else if (scale == SET_GUI_SCALE_3)
+        scale = SET_GUI_SCALE_4;
+    else if (scale == SET_GUI_SCALE_4)
+        scale = SET_GUI_SCALE_0;
+
+    settings_gui_scale_set(scale);
 }
 
 void settings_render_distance_set(u32 distance)
@@ -118,6 +132,8 @@ void settings_render_distance_set(u32 distance)
     u32 layer = 0;
     u32 volume = 0;
 
+    settings.flag.render_distance_dirty = TRUE;
+
     if (distance == 0)
         distance = SET_RENDER_DISTANCE_DEFAULT;
 
@@ -126,7 +142,6 @@ void settings_render_distance_set(u32 distance)
     layer = diameter * diameter;
     volume = layer * diameter;
 
-    settings.flag.render_distance_dirty = TRUE;
     settings.render_distance = radius;
     settings.chunk_buf_radius = radius;
     settings.chunk_buf_diameter = diameter;
@@ -142,4 +157,21 @@ void settings_mouse_sensitivity_set(u32 sensitivity)
 
     settings.mouse_sensitivity = (f32)fsl_clamp_u32(sensitivity,
             SET_MOUSE_SENSITIVITY_MIN, SET_MOUSE_SENSITIVITY_MAX) * SET_MOUSE_SENSITIVITY_RATE;
+}
+
+void settings_hotbar_slot_selected_set(u32 slot)
+{
+    settings.hotbar_slot_selected = slot;
+}
+
+void settings_hotbar_slot_selected_advance(i32 delta)
+{
+    i32 index = settings.hotbar_slot_selected + delta;
+
+    if (index >= CONTAINER_HOTBAR_SLOTS_MAX)
+        index = 0;
+    else if (index < 0)
+        index = CONTAINER_HOTBAR_SLOTS_MAX - 1;
+
+    settings_hotbar_slot_selected_set(index);
 }

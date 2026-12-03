@@ -2,6 +2,7 @@
 #define HHC_CHUNKING_H
 
 #include "deps/fossil/common/types.h"
+
 #include "deps/fossil/math/vector.h"
 
 #include "../h/assets.h"
@@ -373,6 +374,11 @@ u32 chunking_init(v3i32 *player_chunk_delta);
 void chunking_update(v3i32 player_chunk, v3i32 *player_chunk_delta, block_hit hit);
 
 void chunking_free(void);
+
+/**
+ *  @brief draw all world chunks to a framebuffer of choice.
+ */
+void chunk_draw_render(void);
 
 /**
  *  @brief get chunk relative to position.

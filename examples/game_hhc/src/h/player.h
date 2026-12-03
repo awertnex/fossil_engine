@@ -93,17 +93,6 @@ typedef enum hhc_player_death_reason
     PLAYER_DEATH_REASON_COUNT
 } hhc_player_death_reason;
 
-typedef enum hhc_player_menu_state
-{
-    STATE_PLAYER_MENU_NONE,
-    STATE_PLAYER_MENU_CHEST,
-    STATE_PLAYER_MENU_CRAFTING_TABLE,
-    STATE_PLAYER_MENU_FURNACE,
-    STATE_PLAYER_MENU_INVENTORY_SURVIVAL,
-    STATE_PLAYER_MENU_INVENTORY_SANDBOX,
-    STATE_PLAYER_MENU_COUNT
-} hhc_player_menu_state;
-
 enum entity_kinematics_index
 {
     ENTITY_KINEMATICS_CONTROL,
@@ -154,9 +143,7 @@ typedef struct hhc_player
     block_hit hit;                  /* information about the currently targeted block */
 
     v3i64 spawn;                    /* spawn point */
-    hhc_player_menu_state menu_state;
 
-    u32 hotbar_slot_selected;
     hhc_container_slot hotbar_slots[CONTAINER_HOTBAR_SLOTS_MAX];
     hhc_container_slot inventory_slots[CONTAINER_INVENTORY_SLOTS_MAX];
 
@@ -192,8 +179,6 @@ u32 player_init(hhc_player *p, const str *name);
  */
 void player_update(hhc_player *p, f64 dt);
 
-void player_hotbar_selected_set(hhc_player *p, u32 index);
-void player_hotbar_selected_advance(hhc_player *p, i32 offset);
 void player_collision_update(hhc_player *p, f64 dt);
 void player_bounding_box_update(hhc_player *p);
 

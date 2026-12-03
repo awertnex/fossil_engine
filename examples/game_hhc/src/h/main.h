@@ -7,13 +7,10 @@
 
 struct hhc_core
 {
-    struct /* flag */
+    struct /* request */
     {
         b8 menu_back;
         b8 world_load;
-        b8 menu_title_enter;
-        b8 menu_settings_enter;
-        b8 menu_worlds_enter;
     } request;
 
     struct /* flag */
@@ -23,7 +20,6 @@ struct hhc_core
         b8 debug;
         b8 super_debug;
         b8 fullscreen;
-        b8 menu_open;
         b8 fps_cap;
         b8 world_loaded;
         b8 chunks_initialized;
@@ -36,7 +32,9 @@ struct hhc_core
         b8 bounding_boxes;
         b8 chunk_bounds;
         b8 chunk_gizmo;
+        b8 chunk_gizmo_legend;
         b8 chunk_scheduler_visualizer;
+        u32 chunk_draw_version;
     } debug;
 
 }; /* hhc_core */
@@ -72,7 +70,7 @@ struct hhc_uniform
 
     struct /* gizmo */
     {
-        GLint color;
+        GLint ndc_scale;
     } gizmo;
 
     struct /* gizmo_chunk */

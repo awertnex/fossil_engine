@@ -26,8 +26,7 @@ int main(int argc, char **argv)
     bind_enter = fsl_key_bind_init(FSL_KEY_ENTER, 0, 0, 0, 0);
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    font = fsl_mem_handle_get(fsl_font_buf);
-    font = &font[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
+    font = &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO];
 
     glfwSetScrollCallback(render->window, callback_scroll);
 

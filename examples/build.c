@@ -12,10 +12,6 @@
 #define DIR_SRC_TEXT_RENDERING  DIR_TEXT_RENDERING"src/"
 #define DIR_OUT_TEXT_RENDERING  DIR_TEXT_RENDERING"out/"
 
-#define DIR_NINE_SLICE          "nine_slice/"
-#define DIR_SRC_NINE_SLICE      DIR_NINE_SLICE"src/"
-#define DIR_OUT_NINE_SLICE      DIR_NINE_SLICE"out/"
-
 #define DIR_COMPOSABLE_UI       "composable_ui/"
 #define DIR_SRC_COMPOSABLE_UI   DIR_COMPOSABLE_UI"src/"
 #define DIR_OUT_COMPOSABLE_UI   DIR_COMPOSABLE_UI"out/"
@@ -34,7 +30,6 @@ bt_buf cmd = {0}; /* build cmd */
 
 u32 build_game(int argc, char **argv);
 u32 build_text_rendering(int argc, char **argv);
-u32 build_nine_slice(int argc, char **argv);
 u32 build_composable_ui(int argc, char **argv);
 
 fsl_test_info test_list[] =
@@ -42,7 +37,6 @@ fsl_test_info test_list[] =
     /* name             abbreviation    build function */
     {"game_hhc",        "hhc",          build_game},
     {"text_rendering",  "txt",          build_text_rendering},
-    {"nine_slice",      "9s",           build_nine_slice},
     {"composable_ui",   "ui",           build_composable_ui}
 };
 
@@ -127,13 +121,14 @@ u32 build_game(int argc, char **argv)
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_draw.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunk_work.c");
     cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking.c");
-    cmd_push(&cmd, DIR_SRC_GAME"chunking/chunking_debug_tools.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui_callbacks.c");
     cmd_push(&cmd, DIR_SRC_GAME"gui/gui_menus.c");
+    cmd_push(&cmd, DIR_SRC_GAME"plugins/chunking_debug_tools/chunk_gizmo.c");
+    cmd_push(&cmd, DIR_SRC_GAME"plugins/chunking_debug_tools/chunking_debug_tools.c");
+    cmd_push(&cmd, DIR_SRC_GAME"plugins/super_debugger/super_debugger.c");
+    cmd_push(&cmd, DIR_SRC_GAME"plugins/super_debugger/super_debugger_callbacks.c");
     cmd_push(&cmd, DIR_SRC_GAME"settings/settings.c");
-    cmd_push(&cmd, DIR_SRC_GAME"super_debugger/super_debugger.c");
-    cmd_push(&cmd, DIR_SRC_GAME"super_debugger/super_debugger_callbacks.c");
     cmd_push(&cmd, DIR_SRC_GAME"terrain/biome.c");
     cmd_push(&cmd, DIR_SRC_GAME"terrain/terrain.c");
     cmd_push(&cmd, DIR_SRC_GAME"assets.c");
@@ -190,41 +185,6 @@ u32 build_text_rendering(int argc, char **argv)
         cmd_fail(&cmd);
 
     if (copy_dir(DIR_ROOT"fossil/fossil/", DIR_OUT_TEXT_RENDERING, TRUE) != ERR_SUCCESS)
-        cmd_fail(&cmd);
-
-    build_err = ERR_SUCCESS;
-    return build_err;
-}
-
-u32 build_nine_slice(int argc, char **argv)
-{
-    if (is_dir_exists(DIR_SRC_NINE_SLICE, TRUE) != ERR_SUCCESS)
-        return build_err;
-
-    make_dir(DIR_OUT_NINE_SLICE);
-
-    cmd_push(&cmd, COMPILER);
-    cmd_push(&cmd, "-Wall");
-    cmd_push(&cmd, "-Wextra");
-    cmd_push(&cmd, "-Wformat-truncation=0");
-    cmd_push(&cmd, "-Wpedantic");
-    cmd_push(&cmd, "-ggdb");
-    cmd_push(&cmd, DIR_SRC_NINE_SLICE"main.c");
-    cmd_push(&cmd, "-std=c89");
-    cmd_push(&cmd, "-Ofast");
-    cmd_push(&cmd, "-L"DIR_ROOT"lib/"PLATFORM);
-    fsl_engine_libs_link(&cmd);
-    fsl_engine_runtime_path_set(&cmd);
-    cmd_push(&cmd, "-o");
-    cmd_push(&cmd, DIR_OUT_NINE_SLICE"9s");
-    cmd_ready(&cmd);
-
-    if (exec(&cmd, "build_nine_slice().cmd") != ERR_SUCCESS)
-        cmd_fail(&cmd);
-
-    if (
-            copy_dir(DIR_ROOT"fossil/fossil/", DIR_OUT_NINE_SLICE, TRUE) != ERR_SUCCESS ||
-            copy_dir(DIR_NINE_SLICE"shaders/", DIR_OUT_NINE_SLICE, TRUE) != ERR_SUCCESS)
         cmd_fail(&cmd);
 
     build_err = ERR_SUCCESS;

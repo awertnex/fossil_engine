@@ -2,9 +2,12 @@
 #define HHC_ASSETS_H
 
 #include "deps/fossil/common/types.h"
+
 #include "deps/fossil/assets/asset_types.h"
+#include "deps/fossil/assets/mesh/mesh.h"
 #include "deps/fossil/memory/memory_types.h"
 #include "deps/fossil/physics/physics_types.h"
+#include "deps/fossil/shaders/shader_types.h"
 
 #include "common.h"
 
@@ -107,21 +110,21 @@ typedef struct hhc_block
 /* ---- section: declarations ----------------------------------------------- */
 
 /**
- *  @internal
- *
  *  @brief global memory arena, manages all asset data for the game.
+ *
+ *  @internal
  *
  *  initialized once in @ref assets_init().
  */
 extern fsl_mem_arena memory_arena_assets_internal;
 
-extern fsl_mem_handle hhc_texture_buf;
-extern fsl_mem_handle hhc_fbo_buf;
-extern hhc_g_buffer g_buf;
-extern fsl_mem_handle hhc_mesh_buf;
-extern fsl_mem_handle hhc_shader_buf;
-extern fsl_mem_handle hhc_blocks_buf;
+extern fsl_fbo *hhc_fbo_buf;
+extern fsl_texture *hhc_texture_buf;
+extern fsl_mesh *hhc_mesh_buf;
+extern fsl_shader_program *hhc_shader_buf;
 extern fsl_font *hhc_font_buf[FONT_COUNT];
+extern hhc_block *hhc_block_buf;
+extern hhc_g_buffer g_buf;
 
 /* ---- section: signatures ------------------------------------------------- */
 

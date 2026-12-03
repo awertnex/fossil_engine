@@ -1,4 +1,5 @@
 #include "deps/fossil/ui/ui_element.h"
+#include "deps/fossil/ui/ui_event.h"
 
 #include "gui.h"
 #include "gui_callbacks.h"
