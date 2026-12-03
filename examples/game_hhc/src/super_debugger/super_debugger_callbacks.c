@@ -25,6 +25,16 @@ void super_debugger_panel_leave_func(fsl_ui_event event, void *data)
     fsl_ui_element_texture_set(event.caller, &fsl_texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
 }
 
+void super_debugger_panel_hold_func(fsl_ui_event event, void *data)
+{
+    (void)data;
+    fsl_ui_element_position_set(event.caller,
+            (i32)(event.mouse_pos.x - event.mouse_click_pos_diff.x),
+            (i32)(event.mouse_pos.y - event.mouse_click_pos_diff.y),
+            0, 0, 0, 0);
+    super_debugger_update(render->size);
+}
+
 void super_debugger_button_enter_func(fsl_ui_event event, void *data)
 {
     fsl_texture *fsl_texture_p = fsl_mem_handle_get(fsl_texture_buf);

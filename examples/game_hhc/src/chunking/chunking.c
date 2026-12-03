@@ -54,6 +54,8 @@ static chunk_work_func (*chunk_work_func_internal[STATUS_CHUNK_COUNT])(hhc_chunk
     chunk_work_idle_func
 };
 
+static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *data);
+
 /* ---- section: implementation: chunk -------------------------------------- */
 
 u32 chunking_init(v3i32 *player_chunk_delta)
@@ -73,9 +75,16 @@ u32 chunking_init(v3i32 *player_chunk_delta)
         chunk_order.chunks_max = chunk_order.len[settings.render_distance];
     }
 
-    if (fsl_mem_arena_init(&memory_arena_chunking_internal,
+    if (
+            fsl_mem_arena_init(&memory_arena_chunking_internal,
                 "chunking_init().memory_arena_chunking_internal") != FSL_ERR_SUCCESS ||
 
+            fsl_mem_arena_callback_remap_set(&memory_arena_chunking_internal,
+                chunking_memory_arena_callback_remap_func, NULL,
+                "chunking_init().chunking_memory_arena_callback_remap_func") != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    if (
             fsl_mem_arena_push(&memory_arena_chunking_internal, &chunk_sched.handle_p,
                 chunk_order.len[SET_RENDER_DISTANCE_MAX] * sizeof(hhc_chunk*),
                 "chunking_init().chunk_sched.handle_p") != FSL_ERR_SUCCESS ||
@@ -110,13 +119,6 @@ u32 chunking_init(v3i32 *player_chunk_delta)
     if (chunk_order_init_internal() != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    chunk_order.inv = fsl_mem_handle_get(chunk_order.handle_inv);
-    chunk_order.p = fsl_mem_handle_get(chunk_order.handle_p);
-    chunk_tab.p = fsl_mem_handle_get(chunk_tab.handle);
-    chunk_buf.p = fsl_mem_handle_get(chunk_buf.handle);
-    chunk_sched.bucket = fsl_mem_handle_get(chunk_sched.handle_bucket);
-    chunk_sched.p = fsl_mem_handle_get(chunk_sched.handle_p);
-
     if (chunk_bucket_load_internal() != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -145,6 +147,18 @@ cleanup:
 
     chunking_free();
     return *GAME_ERR;
+}
+
+static void chunking_memory_arena_callback_remap_func(fsl_mem_arena *x, void *data)
+{
+    (void)x;
+    (void)data;
+    chunk_sched.p = fsl_mem_handle_get(chunk_sched.handle_p);
+    chunk_sched.bucket = fsl_mem_handle_get(chunk_sched.handle_bucket);
+    chunk_order.p = fsl_mem_handle_get(chunk_order.handle_p);
+    chunk_order.inv = fsl_mem_handle_get(chunk_order.handle_inv);
+    chunk_tab.p = fsl_mem_handle_get(chunk_tab.handle);
+    chunk_buf.p = fsl_mem_handle_get(chunk_buf.handle);
 }
 
 u32 chunks_max_init_internal(void)
@@ -223,12 +237,6 @@ u32 chunk_order_init_internal(void)
     fsl_fs_path path[FSL_PATH_CAP] = {0};
 
     snprintf(path, FSL_PATH_CAP, "%s%s", GAME_DIR_NAME_LOOKUPS, GAME_FILE_NAME_LOOKUP_CHUNK_ORDER);
-
-    chunk_order.p = fsl_mem_handle_get(chunk_order.handle_p);
-    chunk_order.inv = fsl_mem_handle_get(chunk_order.handle_inv);
-    chunk_tab.p = fsl_mem_handle_get(chunk_tab.handle);
-    chunk_sched.p = fsl_mem_handle_get(chunk_sched.handle_p);
-    chunk_sched.bucket = fsl_mem_handle_get(chunk_sched.handle_bucket);
 
     if (!chunk_tab.p || !chunk_sched.p || !chunk_sched.bucket)
     {

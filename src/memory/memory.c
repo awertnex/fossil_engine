@@ -483,7 +483,7 @@ u32 fsl_mem_arena_init_func(fsl_mem_arena *x,
     return fsl_err;
 }
 
-u32 fsl_mem_arena_remap_callback_set_func(fsl_mem_arena *x,
+u32 fsl_mem_arena_callback_remap_set_func(fsl_mem_arena *x,
         fsl_mem_arena_remap_func func, void *data, const str *name,
         const str *src_file, u64 src_line)
 {
@@ -497,6 +497,10 @@ u32 fsl_mem_arena_remap_callback_set_func(fsl_mem_arena *x,
 
     x->remap_func.func = func;
     x->remap_func.data = data;
+
+    LOGTRACEEX(0,
+            src_file, src_line,
+            MSG_MEM_ARENA_CALLBACK_REMAP_SET(name, func, data));
 
     fsl_err = FSL_ERR_SUCCESS;
     return fsl_err;

@@ -272,8 +272,7 @@ void fsl_text_start(fsl_font *font, f32 size, u64 length, b8 clear)
         length = FSL_STRING_MAX;
     else if (length > text_core.buf_len)
     {
-        if (
-                fsl_mem_remap((void*)&text_core.buf,
+        if (fsl_mem_remap((void*)&text_core.buf,
                     text_core.buf_len * sizeof(fsl_glyph_render_data),
                     length * sizeof(fsl_glyph_render_data),
                     "fsl_text_start().text_core.buf") != FSL_ERR_SUCCESS)
