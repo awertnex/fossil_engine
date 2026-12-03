@@ -37,8 +37,10 @@ enum ui_element_flag_internal
     FSL_FLAG_UI_DIRTY_TRANSFORM =   (1 << 1),
     FSL_FLAG_UI_DIRTY_PARENT =      (1 << 2),
     FSL_FLAG_UI_DIRTY_CHILDREN =    (1 << 3),
-    FSL_FLAG_UI_EXPAND_X =          (1 << 4),
-    FSL_FLAG_UI_EXPAND_Y =          (1 << 5)
+    FSL_FLAG_UI_DIRTY_TEXT =        (1 << 4),
+    FSL_FLAG_UI_DIRTY_FONT =        (1 << 5),
+    FSL_FLAG_UI_EXPAND_X =          (1 << 6),
+    FSL_FLAG_UI_EXPAND_Y =          (1 << 7)
 }; /* fsl_ui_element_flag */
 
 enum ui_element_capability_internal

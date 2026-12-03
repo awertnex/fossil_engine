@@ -22,6 +22,8 @@
  */
 
 
+#include "../common/config.h"
+
 #include "../engine/engine_assets.h"
 #include "../logger/logger.h"
 #include "../logger/logger_messages_internal.h"
@@ -243,6 +245,11 @@ static void ui_element_label_init_internal(fsl_ui_element *element)
         glBindVertexArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
+
+    fsl_ui_element_text_font_set(element, &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO]);
+    fsl_ui_element_text_font_size_set(element, FSL_FONT_SIZE_DEFAULT);
+    fsl_ui_element_text_shadow_set(element, TRUE, FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW);
+    fsl_ui_element_text_shadow_tint_hex_set(element, FSL_TEXT_COLOR_SHADOW);
 }
 
 void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
@@ -255,7 +262,7 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Set UI Element Type"));
+                MSG_ACTION_ERROR("Initialize UI Element"));
         element->type = type_cache;
         return;
     }
@@ -306,8 +313,8 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
 
         case FSL_UI_ELEMENT_TYPE_LABEL:
             ui_element_transform_defaults_set_internal(&element->transform);
-            fsl_ui_element_tint_hex_set(element, 0xffffffff);
             ui_element_label_init_internal(element);
+            fsl_ui_element_tint_hex_set(element, 0xffffffff);
             break;
 
         case FSL_UI_ELEMENT_TYPE_CUSTOM:
@@ -536,54 +543,6 @@ void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size
     }
 }
 
-void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
-        fsl_ui_event_type event_type, fsl_ui_event_func func, void *data)
-{
-    if (!ui_element_is_valid_internal(element))
-    {
-        LOGERROR(fsl_err,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Set UI Element Event Callback"));
-        return;
-    }
-
-    element->event_func[event_type].func = func;
-    element->event_func[event_type].data = data;
-}
-
-void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
-        fsl_ui_draw_func func, void *data)
-{
-    if (!ui_element_is_valid_internal(element))
-    {
-        LOGERROR(fsl_err,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_ACTION_ERROR("Set UI Element Draw Callback"));
-        return;
-    }
-
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
-    {
-        LOGERROR(FSL_ERR_TYPE_MISMATCH,
-                FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Draw Callback", str_element_type_name_internal[element->type], element->id, "Custom Draw"));
-        return;
-    }
-
-    fsl_mem_handle_cache(&element->body);
-
-    switch (element->type)
-    {
-        case FSL_UI_ELEMENT_TYPE_CUSTOM:
-            ((fsl_ui_element_custom*)element->body.p)->draw_func.func = func;
-            ((fsl_ui_element_custom*)element->body.p)->draw_func.data = data;
-            break;
-
-        default:
-            break;
-    }
-}
-
 void fsl_ui_element_tint_set_func(fsl_ui_element *element,
         f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a)
 {
@@ -631,7 +590,241 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
             break;
 
         case FSL_UI_ELEMENT_TYPE_LABEL:
+            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
             ((fsl_ui_element_label*)element->body.p)->tint = tint;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Font"));
+        return;
+    }
+
+    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_SET_ERROR("Font", str_element_type_name_internal[element->type], element->id, "Text"));
+        return;
+    }
+
+    element->flag |=
+        FSL_FLAG_UI_DIRTY_TRANSFORM |
+        FSL_FLAG_UI_DIRTY_TEXT |
+        FSL_FLAG_UI_DIRTY_FONT;
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            ((fsl_ui_element_label*)element->body.p)->font = font;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Font Size"));
+        return;
+    }
+
+    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_SET_ERROR("Font Size", str_element_type_name_internal[element->type], element->id, "Text"));
+        return;
+    }
+
+    element->flag |=
+        FSL_FLAG_UI_DIRTY_TRANSFORM |
+        FSL_FLAG_UI_DIRTY_TEXT |
+        FSL_FLAG_UI_DIRTY_FONT;
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            ((fsl_ui_element_label*)element->body.p)->font_size = size;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element,
+        b8 use_shadow, f32 shadow_distance_x, f32 shadow_distance_y)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Text Shadow"));
+        return;
+    }
+
+    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_SET_ERROR("Text Shadow", str_element_type_name_internal[element->type], element->id, "Text"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            ((fsl_ui_element_label*)element->body.p)->shadow.use = use_shadow;
+            ((fsl_ui_element_label*)element->body.p)->shadow.distance.x = shadow_distance_x;
+            ((fsl_ui_element_label*)element->body.p)->shadow.distance.y = shadow_distance_y;
+            break;
+
+        default:
+            break;
+    }
+}
+
+void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
+        f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a)
+{
+    v4f32 tint = {0};
+
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Text Shadow Tint"));
+        return;
+    }
+
+    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_SET_ERROR("Text Shadow Tint", str_element_type_name_internal[element->type], element->id, "Text"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+
+    tint.x = tint_r;
+    tint.y = tint_g;
+    tint.z = tint_b;
+    tint.w = tint_a;
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            ((fsl_ui_element_label*)element->body.p)->shadow.tint = tint;
+            break;
+
+        default:
+            break;
+    }
+}
+
+i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *string)
+{
+    i32 len = 0;
+
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Text String"));
+        return 0;
+    }
+
+    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_SET_ERROR("Text String", str_element_type_name_internal[element->type], element->id, "Text"));
+        return 0;
+    }
+
+    element->flag |=
+        FSL_FLAG_UI_DIRTY_TRANSFORM |
+        FSL_FLAG_UI_DIRTY_TEXT;
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            len = snprintf(((fsl_ui_element_label*)element->body.p)->text, FSL_UI_LABEL_TEXT_CAP,
+                    "%s", string);
+            break;
+
+        default:
+            break;
+    }
+
+    return len;
+}
+
+void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
+        fsl_ui_event_type event_type, fsl_ui_event_func func, void *data)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Event Callback"));
+        return;
+    }
+
+    element->event_func[event_type].func = func;
+    element->event_func[event_type].data = data;
+}
+
+void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
+        fsl_ui_draw_func func, void *data)
+{
+    if (!ui_element_is_valid_internal(element))
+    {
+        LOGERROR(fsl_err,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_ERROR("Set UI Element Draw Callback"));
+        return;
+    }
+
+    if (!(element->capabilities & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_UI_ELEMENT_SET_ERROR("Draw Callback", str_element_type_name_internal[element->type], element->id, "Custom Draw"));
+        return;
+    }
+
+    fsl_mem_handle_cache(&element->body);
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_CUSTOM:
+            ((fsl_ui_element_custom*)element->body.p)->draw_func.func = func;
+            ((fsl_ui_element_custom*)element->body.p)->draw_func.data = data;
             break;
 
         default:

@@ -36,64 +36,83 @@
 #define FSL_UI_LABEL_TEXT_CAP 512
 
 #define fsl_ui_element_init(element, type) \
-    fsl_ui_element_init_func((fsl_ui_element*)(element), (type))
+    fsl_ui_element_init_func((element), (type))
 
 #define fsl_ui_element_texture_set(element, texture) \
-    fsl_ui_element_texture_set_func((fsl_ui_element*)(element), (texture))
+    fsl_ui_element_texture_set_func((element), (texture))
 
 #define fsl_ui_element_uv_set(element, pos_x, pos_y, size_x, size_y) \
-    fsl_ui_element_uv_set_func((fsl_ui_element*)(element), (pos_x), (pos_y), \
-            (size_x), (size_y))
+    fsl_ui_element_uv_set_func((element), (pos_x), (pos_y), (size_x), (size_y))
 
 #define fsl_ui_element_position_set(element, pos_x, pos_y, offset_x, offset_y, \
         offset_scaled_x, offset_scaled_y) \
-        fsl_ui_element_position_set_func((fsl_ui_element*)(element), \
-                (pos_x), (pos_y), (offset_x), (offset_y), \
-                (offset_scaled_x), (offset_scaled_y))
+        fsl_ui_element_position_set_func((element), (pos_x), (pos_y), \
+                (offset_x), (offset_y), (offset_scaled_x), (offset_scaled_y))
 
 #define fsl_ui_element_size_set(element, size_x, size_y, size_scaled_x, size_scaled_y) \
-    fsl_ui_element_size_set_func((fsl_ui_element*)(element), \
-            (size_x), (size_y), (size_scaled_x), (size_scaled_y))
+    fsl_ui_element_size_set_func((element), (size_x), (size_y), \
+            (size_scaled_x), (size_scaled_y))
 
 #define fsl_ui_element_scale_set(element, scale_x, scale_y) \
-    fsl_ui_element_scale_set_func((fsl_ui_element*)(element), (scale_x), (scale_y))
+    fsl_ui_element_scale_set_func((element), (scale_x), (scale_y))
 
 #define fsl_ui_element_alignment_set(element, align_x, align_y) \
-    fsl_ui_element_alignment_set_func((fsl_ui_element*)(element), (align_x), (align_y))
+    fsl_ui_element_alignment_set_func((element), (align_x), (align_y))
 
 #define fsl_ui_element_corner_size_set(element, slice_size) \
-    fsl_ui_element_corner_size_set_func((fsl_ui_element*)(element), (slice_size))
+    fsl_ui_element_corner_size_set_func((element), (slice_size))
 
 #define fsl_ui_element_tint_hex_set(element, tint) \
-    fsl_ui_element_tint_set_func((fsl_ui_element*)(element), \
+    fsl_ui_element_tint_set_func((element), \
             (f32)(((tint) >> 0x18) & 0xff) / 0xff, \
             (f32)(((tint) >> 0x10) & 0xff) / 0xff, \
             (f32)(((tint) >> 0x08) & 0xff) / 0xff, \
             (f32)(((tint) >> 0x00) & 0xff) / 0xff)
 
 #define fsl_ui_element_tint_rgba_set(element, tint_r, tint_g, tint_b, tint_a) \
-    fsl_ui_element_tint_set_func((fsl_ui_element*)(element), \
-            (tint_r), (tint_g), (tint_b), (tint_a))
+    fsl_ui_element_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
+
+#define fsl_ui_element_text_font_set(element, font) \
+    fsl_ui_element_text_font_set_func((element), (font))
+
+#define fsl_ui_element_text_font_size_set(element, size) \
+    fsl_ui_element_text_font_size_set_func((element), (size))
+
+#define fsl_ui_element_text_shadow_set(element, use_shadow, \
+        shadow_distance_x, shadow_distance_y) \
+        fsl_ui_element_text_shadow_set_func((element), (use_shadow), \
+                (shadow_distance_x), (shadow_distance_y))
+
+#define fsl_ui_element_text_shadow_tint_hex_set(element, tint) \
+    fsl_ui_element_text_shadow_tint_set_func((element), \
+            (f32)(((tint) >> 0x18) & 0xff) / 0xff, \
+            (f32)(((tint) >> 0x10) & 0xff) / 0xff, \
+            (f32)(((tint) >> 0x08) & 0xff) / 0xff, \
+            (f32)(((tint) >> 0x00) & 0xff) / 0xff)
+
+#define fsl_ui_element_text_shadow_tint_rgba_set(element, tint_r, tint_g, tint_b, tint_a) \
+    fsl_ui_element_text_shadow_tint_set_func((element), (tint_r), (tint_g), (tint_b), (tint_a))
+
+#define fsl_ui_element_text_string_set(element, string) \
+    fsl_ui_element_text_string_set_func((element), (string))
 
 #define fsl_ui_element_event_callback_set(element, event_type, func, data) \
-    fsl_ui_element_event_callback_set_func((fsl_ui_element*)(element), (event_type), \
-            func, (void*)(data))
+    fsl_ui_element_event_callback_set_func((element), (event_type), func, (void*)(data))
 
 #define fsl_ui_element_draw_callback_set(element, func, data) \
-    fsl_ui_element_draw_callback_set_func((fsl_ui_element*)(element), func, \
-            (void*)(data))
+    fsl_ui_element_draw_callback_set_func((element), func, (void*)(data))
 
 #define fsl_ui_element_attach(parent, child) \
-    fsl_ui_element_attach_func((fsl_ui_element*)(parent), (fsl_ui_element*)(child))
+    fsl_ui_element_attach_func((parent), (child))
 
 #define fsl_ui_element_detach(child) \
-    fsl_ui_element_detach_func((fsl_ui_element*)(child))
+    fsl_ui_element_detach_func((child))
 
 #define fsl_ui_element_bake(element) \
-    fsl_ui_element_bake_func((fsl_ui_element*)(element))
+    fsl_ui_element_bake_func((element))
 
 #define fsl_ui_element_draw(element) \
-    fsl_ui_element_draw_func((fsl_ui_element*)(element))
+    fsl_ui_element_draw_func((element))
 
 typedef struct fsl_ui_draw_callback             fsl_ui_draw_callback;
 typedef struct fsl_ui_element_container         fsl_ui_element_container;
@@ -191,6 +210,7 @@ struct fsl_ui_element_button
 
 struct fsl_ui_element_label
 {
+    fsl_glyph_baked glyph[FSL_GLYPH_MAX];
     fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
     str text[FSL_UI_LABEL_TEXT_CAP];
     fsl_font *font;
@@ -200,7 +220,14 @@ struct fsl_ui_element_label
     GLuint vao;
     GLuint vbo;
     b8 vao_initialized;
-    b8 use_shadow;
+
+    struct /* shadow */
+    {
+        b8 use;
+        v2f32 distance;
+        v4f32 tint;
+    } shadow;
+
 }; /* fsl_ui_element_label */
 
 struct fsl_ui_element_custom
@@ -323,6 +350,48 @@ FSLAPI void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 sli
  */
 FSLAPI void fsl_ui_element_tint_set_func(fsl_ui_element *element,
         f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
+
+/**
+ *  @brief set font to use while drawing a text-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font);
+
+/**
+ *  @brief set font size for a text-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size);
+
+/**
+ *  @brief enable/disable text-based element drop shadows and set shadow
+ *  distance.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element,
+        b8 use_shadow, f32 shadow_distance_x, f32 shadow_distance_y);
+
+/**
+ *  @brief set drop shadow color for a text-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ */
+FSLAPI void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
+        f32 tint_r, f32 tint_g, f32 tint_b, f32 tint_a);
+
+/**
+ *  @brief set text for a text-based element.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @remark currently only supports latin-1 character set.
+ *
+ *  @return length written.
+ */
+FSLAPI i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *string);
 
 /**
  *  @brief set an event action callback for `element`. (e.g., button press,

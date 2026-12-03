@@ -29,6 +29,7 @@ typedef struct fsl_ui_quad              fsl_ui_quad;
 typedef struct fsl_ui_quad_1_slice      fsl_ui_quad_1_slice;
 typedef struct fsl_ui_quad_9_slice      fsl_ui_quad_9_slice;
 typedef struct fsl_ui_transform         fsl_ui_transform;
+typedef struct fsl_glyph_baked          fsl_glyph_baked;
 typedef struct fsl_glyph_render_data    fsl_glyph_render_data;
 typedef struct fsl_ui_element           fsl_ui_element;
 
@@ -111,6 +112,13 @@ struct fsl_ui_transform
     fsl_ui_quad baked;
 
 }; /* fsl_ui_transform */
+
+struct fsl_glyph_baked
+{
+    v2f32 scale;
+    v2f32 bearing;
+    f32 advance;
+}; /* fsl_glyph_baked */
 
 struct fsl_glyph_render_data
 {
