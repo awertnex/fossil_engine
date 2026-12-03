@@ -40,7 +40,7 @@ and this project adheres to
   module.
 
 #### removed
-- removed global platform string `FSL_FILE_NAME_PLATFORM`, use `FSL_PLATFORM`.
+- remove global platform string `FSL_FILE_NAME_PLATFORM`, use `FSL_PLATFORM`.
 
 ## [0.21.1-beta] - 2026-12-03
 
