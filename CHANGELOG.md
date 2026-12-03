@@ -17,7 +17,7 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
-## unreleased
+## [0.22.0-beta] - 2026-12-03
 
 #### changed
 - rename global platform string `FSL_PLATFORM` for windows: `win` -> `windows`.
