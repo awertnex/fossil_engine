@@ -21,7 +21,6 @@ enum ui_element_index
     UI_ELEMENT_HOTBAR,
     UI_ELEMENT_HOTBAR_SELECTED,
     UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL,
-    UI_ELEMENT_FUCK,
     UI_ELEMENT_COUNT
 }; /* ui_element_index */
 

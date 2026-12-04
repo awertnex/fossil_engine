@@ -23,6 +23,15 @@ and this project adheres to
 - add better handling of input key codes between keyboard and mouse codes.
 - add symlinks for engine binary versioning.
 - add UI label rendering.
+- add functions:
+    - `fsl_ui_element_text_font_set()`: set font to use for a label.
+    - `fsl_ui_element_text_shadow_set()`: enable/disable drop-shadow for
+      a label and specify shadow distance.
+    - `fsl_ui_element_text_shadow_tint_hex_set()`: set label tint in HEX
+      format.
+    - `fsl_ui_element_text_shadow_tint_rgba_set()`: set label tint in
+      RGBA format.
+    - `fsl_ui_element_text_string_set()`: set label string.
 
 #### changed
 - change function name `input_key_states_update_internal()` ->

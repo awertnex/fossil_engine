@@ -920,10 +920,6 @@ static void draw_everything(void)
 
     draw_menus();
 
-    fsl_ui_start(TRUE);
-    fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_FUCK]);
-    fsl_fbo_blit(hhc_fbo_buf[FBO_HUD].fbo);
-
     /* ---- post-processing ------------------------------------------------- */
 
     glDisable(GL_DEPTH_TEST);

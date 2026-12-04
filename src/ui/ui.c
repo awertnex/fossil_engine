@@ -103,17 +103,6 @@ static struct ui_core
 
 } ui_core = {0};
 
-/**
- *  @internal
- */
-static f32 vertex_buf_ui_unit_quad_internal[] =
-{
-    0.0f, -1.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 1.0f, 0.0f,
-    1.0f, -1.0f, 1.0f, 1.0f
-};
-
 fsl_texture ui_texture_blank_internal = {0};
 
 /**
@@ -748,31 +737,43 @@ void ui_element_button_bake_func(fsl_ui_element *element)
 void ui_element_label_bake_func(fsl_ui_element *element)
 {
     fsl_ui_element_label *label = (fsl_ui_element_label*)element->body.p;
+    fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP] = {0};
     u32 len = strlen(label->text);
     u32 i = 0;
     u32 cursor = 0;
     fsl_glyph_baked *g = NULL;
-    f32 scale = 0.0f;
-    f32 descent = 0.0f;
+    v2f32 scale = {0};
     f32 advance = 0.0f;
     f32 line_height = 0.0f;
     i32 indent_alignment = 0;
     v2f32 pos = {0};
     void (*align_x_func)(const str *, i64, f32) = ui_text_align_x_none_func;
-    void (*align_y_func)(u64, f32) = ui_text_align_y_none_func;
+    void (*align_y_func)(u64, f32) = ui_text_align_y_center_func;
+    v2i32 texture_size = {1, 1};
+
+    ui_element_quad_1_slice_make_internal(element, &label->quad, texture_size);
 
     element->flag &= ~FSL_FLAG_UI_DIRTY_TEXT;
 
-    if (!len || len > FSL_UI_LABEL_TEXT_CAP || !label->font || !label->font_size)
+    if (!len || len > FSL_UI_LABEL_TEXT_CAP || !label->font)
         return;
+
+    label->font_size_baked.x = label->font_size + label->font_size_scaled *
+        element->transform.scale.x;
+    label->font_size_baked.y = label->font_size + label->font_size_scaled *
+        element->transform.scale.y;
+    scale.x = (label->font_size_baked.x / label->font->fheight) * render_internal.ndc_scale.x;
+    scale.y = (label->font_size_baked.y / label->font->fheight) * render_internal.ndc_scale.y;
+
+    line_height = label->font->line_height * scale.y;
+
+    pos.x = element->transform.baked.pos.x * render_internal.ndc_scale.x;
+    pos.y = element->transform.baked.pos.y * render_internal.ndc_scale.y;
+    pos.y += (f32)label->font->scale.y * scale.y;
 
     if (element->flag & FSL_FLAG_UI_DIRTY_FONT)
     {
         element->flag &= ~FSL_FLAG_UI_DIRTY_FONT;
-
-        scale = label->font_size / label->font->fheight;
-        label->scale.x = scale * render_internal.ndc_scale.x;
-        label->scale.y = scale * render_internal.ndc_scale.y;
 
         for (; i < FSL_GLYPH_MAX; ++i)
         {
@@ -780,16 +781,12 @@ void ui_element_label_bake_func(fsl_ui_element *element)
                 continue;
 
             g = &label->glyph[i];
-            g->bearing.x = label->font->glyph[i].bearing.x * label->scale.x;
-            g->bearing.y = label->font->glyph[i].bearing.y * label->scale.y;
-            g->advance = label->font->glyph[i].advance * label->scale.x;
+            g->bearing.x = label->font->glyph[i].bearing.x * scale.x;
+            g->bearing.y = label->font->glyph[i].bearing.y * scale.y;
+            g->advance = label->font->glyph[i].advance * scale.x;
         }
     }
 
-    pos.x = element->transform.baked.pos.x;
-    pos.y = element->transform.baked.pos.y + (f32)label->font->scale.y * label->scale.y;
-    descent = label->font->descent * label->scale.y;
-    line_height = label->font->line_height * label->scale.y;
     for (i = 0; i < len; ++i)
     {
         g = &label->glyph[(u32)label->text[i]];
@@ -813,10 +810,10 @@ void ui_element_label_bake_func(fsl_ui_element *element)
             continue;
         }
 
-        label->buf[cursor].pos.x = pos.x + advance + g->bearing.x;
-        label->buf[cursor].pos.y = -pos.y - descent - line_height - g->bearing.y;
-        label->buf[cursor].char_index = (u32)label->text[i];
-        label->buf[cursor].color = fsl_color_v4_to_hex(
+        buf[cursor].pos.x = pos.x + advance + g->bearing.x;
+        buf[cursor].pos.y = -pos.y - g->bearing.y;
+        buf[cursor].char_index = (u32)label->text[i];
+        buf[cursor].color = fsl_color_v4_to_hex(
                 label->tint.x, label->tint.y, label->tint.z, label->tint.w);
         ++cursor;
         advance += g->advance;
@@ -825,8 +822,8 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     align_y_func(cursor, line_height);
 
     glBindBuffer(GL_ARRAY_BUFFER, label->vbo);
-    glBufferData(GL_ARRAY_BUFFER, len * sizeof(fsl_glyph_render_data),
-            label->buf, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, cursor * sizeof(fsl_glyph_render_data),
+            buf, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
@@ -1141,8 +1138,8 @@ void ui_element_label_draw_func(fsl_ui_element *element)
 
     glUseProgram(fsl_shader_buf[FSL_SHADER_INDEX_TEXT].asset.id);
     glUniform2f(ui_core.uniform.text.font_size,
-            label->font_size * render_internal.ndc_scale.x,
-            label->font_size * render_internal.ndc_scale.y);
+            label->font_size_baked.x * render_internal.ndc_scale.x,
+            label->font_size_baked.y * render_internal.ndc_scale.y);
     glBindTexture(GL_TEXTURE_2D, label->font->asset.id);
     glBindVertexArray(label->vao);
 
@@ -1151,8 +1148,10 @@ void ui_element_label_draw_func(fsl_ui_element *element)
         glUniform1i(ui_core.uniform.text.draw_shadow, TRUE);
         glUniform4fv(ui_core.uniform.text.shadow_color, 1, (GLfloat*)&label->shadow.tint);
         glUniform2f(ui_core.uniform.text.shadow_offset,
-                label->shadow.distance.x * element->transform.scale.x * render_internal.ndc_scale.x,
-                label->shadow.distance.y * element->transform.scale.y * render_internal.ndc_scale.y);
+                (label->shadow.distance.x + label->shadow.distance_scaled.x *
+                 element->transform.scale.x) * render_internal.ndc_scale.x,
+                (label->shadow.distance.y + label->shadow.distance_scaled.x *
+                 element->transform.scale.y) * render_internal.ndc_scale.y);
         glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, len);
         glUniform1i(ui_core.uniform.text.draw_shadow, FALSE);
     }

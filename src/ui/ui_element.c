@@ -247,7 +247,7 @@ static void ui_element_label_init_internal(fsl_ui_element *element)
     }
 
     fsl_ui_element_text_font_set(element, &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO]);
-    fsl_ui_element_text_font_size_set(element, FSL_FONT_SIZE_DEFAULT);
+    fsl_ui_element_text_font_size_set(element, FSL_FONT_SIZE_DEFAULT, 0.0f);
     fsl_ui_element_text_shadow_set(element, TRUE, FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW);
     fsl_ui_element_text_shadow_tint_hex_set(element, FSL_TEXT_COLOR_SHADOW);
 }
@@ -480,6 +480,18 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
 
     element->transform.scale.x = scale_x;
     element->transform.scale.y = scale_y;
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            element->flag |=
+                FSL_FLAG_UI_DIRTY_TEXT |
+                FSL_FLAG_UI_DIRTY_FONT;
+            break;
+
+        default:
+            break;
+    }
 }
 
 void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
@@ -635,7 +647,8 @@ void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
     }
 }
 
-void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size)
+void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size,
+        f32 size_scaled)
 {
     if (!ui_element_is_valid_internal(element))
     {
@@ -664,6 +677,7 @@ void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size)
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
             ((fsl_ui_element_label*)element->body.p)->font_size = size;
+            ((fsl_ui_element_label*)element->body.p)->font_size_scaled = size_scaled;
             break;
 
         default:
