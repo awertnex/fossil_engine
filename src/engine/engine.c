@@ -47,11 +47,7 @@
 #include "engine.h"
 #include "engine_assets.h"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
-#   define STB_IMAGE_WRITE_IMPLEMENTATION
-#   include "../external/stb_image_write.h"
-#pragma GCC diagnostic pop /* ignored "-Wpedantic" */
+#include "../external/stb_image_write.h"
 
 #include <stdio.h>
 #include <sys/stat.h>

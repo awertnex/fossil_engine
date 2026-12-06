@@ -434,29 +434,7 @@ skip_hud_draw:
     /* ---- draw GUI menus -------------------------------------------------- */
 
     fsl_ui_start(FALSE);
-
-    switch (gui_menu_id_get())
-    {
-        case MENU_ID_TITLE:
-            gui_menu_title_draw();
-            break;
-
-        case MENU_ID_SETTINGS:
-            gui_menu_settings_draw();
-            break;
-
-        case MENU_ID_PAUSE:
-            gui_menu_pause_draw();
-            break;
-
-        case MENU_ID_INVENTORY:
-            if (core.flag.hud)
-                fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL]);
-            break;
-
-        default:
-            break;
-    }
+    gui_menus_draw();
 }
 
 static void draw_world(void)

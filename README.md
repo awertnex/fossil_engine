@@ -80,7 +80,7 @@ cleanup:
 ## Dependencies (already bundled)
 
 - [buildtool](https://github.com/awertnex/buildtool) (v1.8.7): build tool used
-  to build the engine
+  to build the engine (optional, you can use make instead)
 - [glfw](https://github.com/glfw/glfw) (v3.4): platform-independent windowing
   (headers modified)
     - modifications: remove `__cplusplus` guard, since the engine is C-only
@@ -109,6 +109,9 @@ cleanup:
         - (subset: U+0000-U+00ff): dejavu_sans_mono_latin_1.ttf
 
 ## Build From Source
+
+a Makefile has been added alongside `buildtool`, both produce the same result,
+but make is more efficient.
 
 >**NOTES:**
 >- for release build, run `./build release`.
@@ -173,6 +176,6 @@ additional build arguments:
 
 ## Contributing:
 contributions will open by project version `1.0.0`, if you'd like to contribute,
-be mindful of the contributing rules and guidelines at
+read the contributing rules and guidelines at
 [CONTRIBUTING.md](https://github.com/awertnex/fossil_engine/blob/main/CONTRIBUTING.md),
 have fun programming.

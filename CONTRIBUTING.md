@@ -10,6 +10,12 @@ This file describes the rules for contributing to this project.
 the use of generative AI to modify this project (whether that's modifying
 assets, text files or source code) is completely prohibited.
 
+the main contribution rule is to just follow code-base conventions as you read
+the code, but this file documents those conventions more clearly.
+
+in the case a PR is a single feature/fix that's big and couldn't be smaller,
+open a new branch and submit it as a PR, follow branch-naming conventions.
+
 ### 1.2 language
 this code-base is programmed in the `C89` language, and `GLSL 4.30 (core)` for
 shaders.

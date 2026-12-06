@@ -79,9 +79,9 @@
     fsl_ui_element_text_font_size_set_func((element), (size), (size_scaled))
 
 #define fsl_ui_element_text_shadow_set(element, use_shadow, \
-        shadow_distance_x, shadow_distance_y) \
+        distance_x, distance_y, distance_scaled_x, distance_scaled_y) \
         fsl_ui_element_text_shadow_set_func((element), (use_shadow), \
-                (shadow_distance_x), (shadow_distance_y))
+                (distance_x), (distance_y), (distance_scaled_x), (distance_scaled_y))
 
 #define fsl_ui_element_text_shadow_tint_hex_set(element, tint) \
     fsl_ui_element_text_shadow_tint_set_func((element), \
@@ -214,16 +214,18 @@ struct fsl_ui_element_label
     v4f32 tint;
 
     fsl_glyph_baked glyph[FSL_GLYPH_MAX];
+    fsl_glyph_render_data buf[FSL_UI_LABEL_TEXT_CAP];
     str text[FSL_UI_LABEL_TEXT_CAP];
     fsl_font *font;
-    f32 font_size; /* size on screen, in pixels */
+    i32 font_size; /* size on screen, in pixels */
 
     /**
      *  @brief size on screen, in pixels. (scales with a `transform.scale`)
      */
-    f32 font_size_scaled;
+    i32 font_size_scaled;
 
     v2f32 font_size_baked; /* size on screen, in normalized coordinates */
+    v2i32 label_size; /* size of entire label on screen, in pixels */
     GLuint vao;
     GLuint vbo;
     b8 vao_initialized;
@@ -231,13 +233,14 @@ struct fsl_ui_element_label
     struct /* shadow */
     {
         b8 use;
-        v2f32 distance; /* distance from text, in pixels */
+        v2i32 distance; /* distance from text, in pixels */
 
         /**
          *  @brief distance from text, in pixels. (scales with a `transform.scale`)
          */
-        v2f32 distance_scaled;
+        v2i32 distance_scaled;
 
+        v2f32 distance_baked; /* baked distance from text, in normalized coordinates */
         v4f32 tint;
     } shadow;
 
@@ -376,8 +379,8 @@ FSLAPI void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font 
  *
  *  @note called indirectly via a macro-wrapper.
  */
-FSLAPI void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size,
-        f32 size_scaled);
+FSLAPI void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
+        i32 size_scaled);
 
 /**
  *  @brief enable/disable text-based element drop shadows and set shadow
@@ -385,8 +388,8 @@ FSLAPI void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 
  *
  *  @note called indirectly via a macro-wrapper.
  */
-FSLAPI void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element,
-        b8 use_shadow, f32 shadow_distance_x, f32 shadow_distance_y);
+FSLAPI void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
+        i32 distance_x, i32 distance_y, i32 distance_scaled_x, i32 distance_scaled_y);
 
 /**
  *  @brief set drop shadow color for a text-based element.

@@ -35,16 +35,12 @@
 
 #include "assets.h"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
-#   define STB_TRUETYPE_IMPLEMENTATION
-#   include "../external/stb_truetype.h"
-#   define STB_IMAGE_IMPLEMENTATION
-#   include "../external/stb_image.h"
-#pragma GCC diagnostic pop /* ignored "-Wpedantic" */
+#include "../external/stb_truetype.h"
+#include "../external/stb_image.h"
 
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 
 fsl_mem_arena mem_arena_assets_internal = {0};
 
@@ -594,10 +590,8 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
                 "fsl_font_init().bitmap") != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    /* this line, stolen from 'stb_truetype.h' v1.26, function `stbtt_ScaleForPixelHeight()` */
-    font->fheight = ttSHORT(info->data + info->hhea + 4) - ttSHORT(info->data + info->hhea + 6);
-
     stbtt_GetFontVMetrics(info, &font->ascent, &font->descent, &font->line_gap);
+    font->fheight = font->ascent - font->descent;
     font->resolution = resolution;
     font->line_height = font->ascent - font->descent + font->line_gap;
     font->size = resolution;
@@ -612,10 +606,9 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
         g = &font->glyph[i];
 
         stbtt_GetGlyphHMetrics(info, glyph_index, &g->advance, &g->bearing.x);
-        stbtt_GetGlyphBitmapBoxSubpixel(info, glyph_index,
-                1.0f, 1.0f, 0.0f, 0.0f, &x0, &y0, &x1, &y1);
+        stbtt_GetGlyphBitmapBox(info, glyph_index, 1.0f, 1.0f, &x0, &y0, &x1, &y1);
 
-        g->bearing.y = y0;
+        g->bearing.y = -y0;
         g->scale.x = x1 - x0;
         g->scale.y = y1 - y0;
         g->scale.x > font->scale.x ? font->scale.x = g->scale.x : 0;
@@ -623,8 +616,10 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
         g->loaded = TRUE;
 
         if (!stbtt_IsGlyphEmpty(info, glyph_index))
+        {
             stbtt_MakeGlyphBitmapSubpixel(info, bitmap + i * resolution * resolution,
                     resolution, resolution, resolution, scale, scale, 0.0f, 0.0f, glyph_index);
+        }
     }
 
     /* ---- generate texture array ------------------------------------------ */

@@ -181,6 +181,17 @@ void ui_element_quad_1_slice_make_internal(fsl_ui_element *element,
         fsl_ui_quad_1_slice *quad, v2i32 texture_size);
 
 /**
+ *  @brief make a 1-slice quad for a text box.
+ *
+ *  @internal
+ *
+ *  makes a render-ready quad from an element's baked transform using the final
+ *  text label dimensions.
+ */
+void ui_element_text_quad_1_slice_make_internal(fsl_ui_element *element,
+        fsl_ui_quad_1_slice *quad);
+
+/**
  *  @brief make a 9-slice quad.
  *
  *  @internal

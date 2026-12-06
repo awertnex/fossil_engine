@@ -41,6 +41,7 @@ static str str_files[][CMD_SIZE] =
     DIR_SRC"assets/mesh/mesh_loader_obj.c",
     DIR_SRC"engine/engine.c",
     DIR_SRC"engine/engine_assets.c",
+    DIR_SRC"engine/engine_deps_implementation.c",
     DIR_SRC"file_io/file_io.c",
     DIR_SRC"file_io/file_io_"FSL_PLATFORM".c",
     DIR_SRC"input/input.c",

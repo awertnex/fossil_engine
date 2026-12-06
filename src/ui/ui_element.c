@@ -247,8 +247,9 @@ static void ui_element_label_init_internal(fsl_ui_element *element)
     }
 
     fsl_ui_element_text_font_set(element, &fsl_font_buf[FSL_FONT_INDEX_DEJAVU_SANS_MONO]);
-    fsl_ui_element_text_font_size_set(element, FSL_FONT_SIZE_DEFAULT, 0.0f);
-    fsl_ui_element_text_shadow_set(element, TRUE, FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW);
+    fsl_ui_element_text_font_size_set(element, FSL_FONT_SIZE_DEFAULT, 0);
+    fsl_ui_element_text_shadow_set(element, TRUE,
+            FSL_TEXT_OFFSET_SHADOW, FSL_TEXT_OFFSET_SHADOW, 0, 0);
     fsl_ui_element_text_shadow_tint_hex_set(element, FSL_TEXT_COLOR_SHADOW);
 }
 
@@ -458,6 +459,16 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
     element->transform.size.y = size_y;
     element->transform.size_scaled.x = size_scaled_x;
     element->transform.size_scaled.y = size_scaled_y;
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
+            break;
+
+        default:
+            break;
+    }
 }
 
 void fsl_ui_element_scale_set_func(fsl_ui_element *element,
@@ -484,9 +495,7 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
     switch (element->type)
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
-            element->flag |=
-                FSL_FLAG_UI_DIRTY_TEXT |
-                FSL_FLAG_UI_DIRTY_FONT;
+            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
             break;
 
         default:
@@ -514,6 +523,16 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
 
     element->transform.align.x = align_x;
     element->transform.align.y = align_y;
+
+    switch (element->type)
+    {
+        case FSL_UI_ELEMENT_TYPE_LABEL:
+            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
+            break;
+
+        default:
+            break;
+    }
 }
 
 void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size)
@@ -631,8 +650,7 @@ void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
 
     element->flag |=
         FSL_FLAG_UI_DIRTY_TRANSFORM |
-        FSL_FLAG_UI_DIRTY_TEXT |
-        FSL_FLAG_UI_DIRTY_FONT;
+        FSL_FLAG_UI_DIRTY_TEXT;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -647,8 +665,8 @@ void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
     }
 }
 
-void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size,
-        f32 size_scaled)
+void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
+        i32 size_scaled)
 {
     if (!ui_element_is_valid_internal(element))
     {
@@ -668,8 +686,7 @@ void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size,
 
     element->flag |=
         FSL_FLAG_UI_DIRTY_TRANSFORM |
-        FSL_FLAG_UI_DIRTY_TEXT |
-        FSL_FLAG_UI_DIRTY_FONT;
+        FSL_FLAG_UI_DIRTY_TEXT;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -685,8 +702,8 @@ void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, f32 size,
     }
 }
 
-void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element,
-        b8 use_shadow, f32 shadow_distance_x, f32 shadow_distance_y)
+void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
+        i32 distance_x, i32 distance_y, i32 distance_scaled_x, i32 distance_scaled_y)
 {
     if (!ui_element_is_valid_internal(element))
     {
@@ -710,8 +727,10 @@ void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element,
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
             ((fsl_ui_element_label*)element->body.p)->shadow.use = use_shadow;
-            ((fsl_ui_element_label*)element->body.p)->shadow.distance.x = shadow_distance_x;
-            ((fsl_ui_element_label*)element->body.p)->shadow.distance.y = shadow_distance_y;
+            ((fsl_ui_element_label*)element->body.p)->shadow.distance.x = distance_x;
+            ((fsl_ui_element_label*)element->body.p)->shadow.distance.y = distance_y;
+            ((fsl_ui_element_label*)element->body.p)->shadow.distance_scaled.x = distance_scaled_x;
+            ((fsl_ui_element_label*)element->body.p)->shadow.distance_scaled.y = distance_scaled_y;
             break;
 
         default:

@@ -33,6 +33,11 @@ void ui_button_init(fsl_ui_element *element, fsl_ui_element *parent,
 void ui_button_update(fsl_ui_element *element, i32 pos_x, i32 pos_y,
         i32 size_x, i32 size_y, i32 align_x, i32 align_y);
 
+void ui_button_label_init(fsl_ui_element *element, fsl_ui_element *button,
+        const str *string, i32 align_x, i32 align_y);
+
+void ui_button_label_update(fsl_ui_element *element);
+
 void gui_cursor_enable(void);
 void gui_cursor_disable(void);
 void gui_cursor_center(void);
@@ -41,7 +46,7 @@ void gui_menu_title_update(void);
 void gui_menu_settings_update(void);
 void gui_menu_pause_update(void);
 
-void gui_menu_title_draw(void);
+void gui_menus_draw(void);
 void gui_menu_settings_draw(void);
 void gui_menu_pause_draw(void);
 
