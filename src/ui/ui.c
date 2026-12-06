@@ -844,6 +844,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     u64 i = 0;
     ui_text_align_func align_x_func = ui_text_align_x_none_func;
     ui_text_align_func align_y_func = ui_text_align_y_none_func;
+    b8 aligned_x = FALSE;
 
     element->flag &= ~FSL_FLAG_UI_DIRTY_TEXT;
 
@@ -877,6 +878,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
 
     for (i = 0; i < len; ++i)
     {
+        aligned_x = FALSE;
         g = &label->glyph[(u32)text[i]];
 
         if (text[i] == '\t')
@@ -887,6 +889,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         }
         else if (text[i] == '\n')
         {
+            aligned_x = TRUE;
             align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
             line_height_total += line_height;
 #ifndef FSL_PLATFORM_WIN
@@ -896,6 +899,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
         }
         else if (text[i] == '\r')
         {
+            aligned_x = TRUE;
             align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
             advance = 0.0f;
             continue;
@@ -913,11 +917,14 @@ void ui_element_label_bake_func(fsl_ui_element *element)
             advance_best = advance;
     }
 
-    align_y_func(NULL, label->buf, 0, cursor, 0.0f, line_height_total);
+    line_height_total += (f32)font->fheight * scale.y;
+
+    if (!aligned_x)
+        align_x_func(text, label->buf, (i64)i, cursor, advance, 0.0f);
+    align_y_func(NULL, label->buf, (i64)i, cursor, 0.0f, line_height_total);
 
     label->label_size.x = label->font_size_baked.x * (advance_best / scale.x / font->fheight);
-    label->label_size.y = label->font_size_baked.y;
-
+    label->label_size.y = line_height_total;
     ui_element_transform_apply_text_internal(element, label->label_size, pos_new);
     ui_element_quad_1_slice_make_internal(element, &label->quad, texture_size);
 
