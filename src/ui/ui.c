@@ -727,7 +727,7 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
 }
 
 void ui_element_transform_apply_text_internal(fsl_ui_element *element,
-        v2i32 text_dimensions, v2f32 pos_aligned)
+        v2i32 text_dimensions)
 {
     fsl_ui_transform *t = &element->transform;
     v2f32 size = {0};
@@ -740,8 +740,8 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
     pos.x = t->pos.x + t->offset.x + t->offset_scaled.x * t->scale.x;
     pos.y = t->pos.y + t->offset.y + t->offset_scaled.y * t->scale.y;
 
-    t->pos_local.x = pos.x + pos_aligned.x;
-    t->pos_local.y = pos.y + pos_aligned.y;
+    t->pos_local.x = pos.x;
+    t->pos_local.y = pos.y;
     t->baked.pos.x = t->pos_local.x;
     t->baked.pos.y = t->pos_local.y;
     t->baked.size.x = size.x;
@@ -838,7 +838,6 @@ void ui_element_label_bake_func(fsl_ui_element *element)
     f32 line_height_total = 0.0f;
     i32 indent_alignment = 0;
     v2f32 pos = {0};
-    v2f32 pos_new = {0};
     i64 cursor = 0;
     v2i32 texture_size = {0};
     u64 i = 0;
@@ -925,7 +924,7 @@ void ui_element_label_bake_func(fsl_ui_element *element)
 
     label->label_size.x = label->font_size_baked.x * (advance_best / scale.x / font->fheight);
     label->label_size.y = line_height_total;
-    ui_element_transform_apply_text_internal(element, label->label_size, pos_new);
+    ui_element_transform_apply_text_internal(element, label->label_size);
     ui_element_quad_1_slice_make_internal(element, &label->quad, texture_size);
 
     if (label->shadow.use)

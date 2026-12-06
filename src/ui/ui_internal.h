@@ -137,12 +137,11 @@ void ui_element_transform_apply_internal(fsl_ui_element *element);
  *  @internal
  *
  *  @param text_dimensions outer bounding box of text contents.
- *  @param pos_aligned new position returned from a text alignment function.
  *
  *  @remark called automatically from @ref fsl_ui_element_bake().
  */
 void ui_element_transform_apply_text_internal(fsl_ui_element *element,
-        v2i32 text_dimensions, v2f32 pos_aligned);
+        v2i32 text_dimensions);
 
 /**
  *  @brief convert glyph metrics from 'em' to normalized coordinates based on
