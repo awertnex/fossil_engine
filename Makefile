@@ -1,0 +1,158 @@
+CC := cc
+
+OUT0 := libfossil.so
+OUT1 := libfossil.so.0
+OUT2 := libfossil.so.0.22.0
+OUTDIR := lib/linux/
+DST := objects
+
+CFLAGS_DEBUG := -Wall \
+				-Wextra \
+				-Wpedantic \
+				-Wformat-truncation=0 \
+				-ggdb
+
+CFLAGS := -DGLAD_API_CALL_EXPORT \
+		  -DGLAD_API_CALL_EXPORT_BUILD \
+		  -ffile-prefix-map=$(CURDIR)= \
+		  -fPIC \
+		  -fvisibility=hidden \
+		  -std=c89 \
+		  -D_GNU_SOURCE \
+		  -DGLAD_GLAPI_EXPORT \
+		  -DGLAD_GLAPI_EXPORT_BUILD \
+		  -Ofast \
+		  -MMD \
+		  -MP
+
+LDFLAGS := -shared \
+		   -Wl,-rpath,'$$ORIGIN' \
+		   -L$(OUTDIR)
+
+LDLIBS := -lm \
+		  -lmvec \
+		  -lglfw
+
+SRC := src/external/glad/gl.c \
+	   src/assets/assets.c \
+	   src/assets/model.c \
+	   src/assets/mesh/mesh.c \
+	   src/assets/mesh/mesh_loader_fmesh.c \
+	   src/assets/mesh/mesh_loader_gltf.c \
+	   src/assets/mesh/mesh_loader_obj.c \
+	   src/engine/engine.c \
+	   src/engine/engine_assets.c \
+	   src/engine/engine_deps_implementation.c \
+	   src/file_io/file_io.c \
+	   src/file_io/file_io_linux.c \
+	   src/input/input.c \
+	   src/input/input_key_codes.c \
+	   src/logger/logger.c \
+	   src/math/math.c \
+	   src/math/perlin_noise.c \
+	   src/memory/memory.c \
+	   src/memory/memory_linux.c \
+	   src/physics/collision.c \
+	   src/physics/physics.c \
+	   src/process/process_linux.c \
+	   src/shaders/shaders.c \
+	   src/shaders/shader_pre_processor.c \
+	   src/string/string.c \
+	   src/time/time.c \
+	   src/time/time_linux.c \
+	   src/ui/ui.c \
+	   src/ui/ui_element.c \
+	   src/ui/ui_event.c \
+	   src/plugins/fsl_native/big_num_separator/big_num_separator.c \
+	   src/plugins/fsl_native/torus_noise/torus_noise.c \
+	   src/plugins/fsl_native/torus_noise/torus_sample.c
+
+OBJ := $(patsubst src/%.c,$(DST)/%.o,$(SRC))
+DEPS := $(OBJECTS:.o=.d)
+
+$(OUT2): $(OBJ)
+	$(CC) $(LDFLAGS) -o $(OUTDIR)$@ $^ $(LDLIBS)
+	@ln -sf $(OUT2) $(OUTDIR)$(OUT1)
+	@ln -sf $(OUT1) $(OUTDIR)$(OUT0)
+	@mkdir -p \
+		fossil/deps/fossil/assets/mesh/ \
+		fossil/deps/fossil/common/ \
+		fossil/deps/fossil/engine/ \
+		fossil/deps/fossil/file_io/ \
+		fossil/deps/fossil/input/ \
+		fossil/deps/fossil/external/glad/ \
+		fossil/deps/fossil/logger/ \
+		fossil/deps/fossil/math/ \
+		fossil/deps/fossil/memory/ \
+		fossil/deps/fossil/physics/ \
+		fossil/deps/fossil/process/ \
+		fossil/deps/fossil/shaders/ \
+		fossil/deps/fossil/string/ \
+		fossil/deps/fossil/time/ \
+		fossil/deps/fossil/ui/ \
+		fossil/fossil/fossil/logs/ \
+		fossil/deps/fossil/plugins/fsl_native/big_num_separator/ \
+		fossil/deps/fossil/plugins/fsl_native/torus_noise/ \
+		fossil/lib/linux/
+	@cp -rp src/common/						fossil/deps/fossil/
+	@cp -rp src/external/buildtool/			fossil/deps/fossil/external/
+	@cp -p src/external/glfw3.h				fossil/deps/fossil/external/
+	@cp -p src/external/glad/gl.h			fossil/deps/fossil/external/glad/
+	@cp -p src/external/glad/khrplatform.h	fossil/deps/fossil/external/glad/
+	@cp -p src/assets/asset_types.h			fossil/deps/fossil/assets/
+	@cp -p src/assets/assets.h				fossil/deps/fossil/assets/
+	@cp -p src/assets/mesh/mesh.h			fossil/deps/fossil/assets/mesh/
+	@cp -p src/engine/engine.h				fossil/deps/fossil/engine/
+	@cp -p src/engine/engine_assets.h		fossil/deps/fossil/engine/
+	@cp -p src/file_io/file_io.h			fossil/deps/fossil/file_io/
+	@cp -p src/input/input.h				fossil/deps/fossil/input/
+	@cp -p src/input/input_key_codes.h		fossil/deps/fossil/input/
+	@cp -p src/logger/logger.h				fossil/deps/fossil/logger/
+	@cp -p src/math/math.h \
+		src/math/matrix.h \
+		src/math/noise.h \
+		src/math/trigonometry.h \
+		src/math/vector.h \
+		fossil/deps/fossil/math/
+	@cp -p src/memory/memory.h				fossil/deps/fossil/memory/
+	@cp -p src/memory/memory_types.h		fossil/deps/fossil/memory/
+	@cp -p src/physics/collision.h			fossil/deps/fossil/physics/
+	@cp -p src/physics/transform.h			fossil/deps/fossil/physics/
+	@cp -p src/physics/physics_types.h		fossil/deps/fossil/physics/
+	@cp -p src/process/process.h			fossil/deps/fossil/process/
+	@cp -p src/shaders/shader_types.h		fossil/deps/fossil/shaders/
+	@cp -p src/shaders/shaders.h			fossil/deps/fossil/shaders/
+	@cp -p src/string/string.h				fossil/deps/fossil/string/
+	@cp -p src/time/time.h					fossil/deps/fossil/time/
+	@cp -p src/ui/ui.h \
+		src/ui/ui_config.h \
+		src/ui/ui_element.h \
+		src/ui/ui_event.h \
+		src/ui/ui_types.h \
+		fossil/deps/fossil/ui/
+	@cp -p src/buildtool_config.h			fossil/deps/fossil/
+	@cp -p src/fossil_engine.h				fossil/deps/fossil/
+	@cp -p src/plugins/fsl_native/big_num_separator/big_num_separator.h \
+		fossil/deps/fossil/plugins/fsl_native/big_num_separator/
+	@cp -p src/plugins/fsl_native/torus_noise/torus_noise.h \
+		fossil/deps/fossil/plugins/fsl_native/torus_noise/
+	@cp -p src/plugins/fsl_native/torus_noise/torus_sample.h \
+		fossil/deps/fossil/plugins/fsl_native/torus_noise/
+	@cp -p LICENSE version.txt				fossil/deps/fossil/
+	@cp -rp LICENSE version.txt assets/		fossil/fossil/fossil/
+	@cp -rp lib/linux/*						fossil/lib/linux/
+	@cp -rp lib/linux/*						fossil/fossil/
+
+$(DST)/%.o: src/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_DEBUG) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
+
+-include $(DEPS)
+
+all: $(OUT2)
+
+clean:
+	rm -r $(DST) $(OUTDIR)$(OUT0)* fossil
+
+
+.PHONY: all clean
