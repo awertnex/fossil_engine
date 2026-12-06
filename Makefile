@@ -1,79 +1,84 @@
-CC := cc
+CC = cc
+OPT = -Ofast
 
-OUT0 := libfossil.so
-OUT1 := libfossil.so.0
-OUT2 := libfossil.so.0.22.0
-OUTDIR := lib/linux/
-DST := objects
+NAME = fossil
+FSL_ENGINE_VERSION_MAJOR = 0
+FSL_ENGINE_VERSION_MINOR = 22
+FSL_ENGINE_VERSION_PATCH = 0
 
-CFLAGS_DEBUG := -Wall \
-				-Wextra \
-				-Wpedantic \
-				-Wformat-truncation=0 \
-				-ggdb
+OUT0 = lib$(NAME).so
+OUT1 = lib$(NAME).so.$(FSL_ENGINE_VERSION_MAJOR)
+OUT2 = lib$(NAME).so.$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)
+BIN = lib/linux/
+DST = objects
 
-CFLAGS := -DGLAD_API_CALL_EXPORT \
-		  -DGLAD_API_CALL_EXPORT_BUILD \
-		  -ffile-prefix-map=$(CURDIR)= \
-		  -fPIC \
-		  -fvisibility=hidden \
-		  -std=c89 \
-		  -D_GNU_SOURCE \
-		  -DGLAD_GLAPI_EXPORT \
-		  -DGLAD_GLAPI_EXPORT_BUILD \
-		  -Ofast \
-		  -MMD \
-		  -MP
+CFLAGS_DEBUG = -Wall \
+			   -Wextra \
+			   -Wpedantic \
+			   -Wformat-truncation=0 \
+			   -ggdb
 
-LDFLAGS := -shared \
-		   -Wl,-rpath,'$$ORIGIN' \
-		   -L$(OUTDIR)
+CFLAGS = -DGLAD_API_CALL_EXPORT \
+		 -DGLAD_API_CALL_EXPORT_BUILD \
+		 -ffile-prefix-map=$(CURDIR)= \
+		 -fPIC \
+		 -fvisibility=hidden \
+		 -std=c89 \
+		 -D_GNU_SOURCE \
+		 -DGLAD_GLAPI_EXPORT \
+		 -DGLAD_GLAPI_EXPORT_BUILD \
+		 -MP \
+		 -MMD
 
-LDLIBS := -lm \
-		  -lmvec \
-		  -lglfw
+LDFLAGS = -shared \
+		  -Wl,-rpath,'$$ORIGIN' \
+		  -L$(BIN)
 
-SRC := src/external/glad/gl.c \
-	   src/assets/assets.c \
-	   src/assets/model.c \
-	   src/assets/mesh/mesh.c \
-	   src/assets/mesh/mesh_loader_fmesh.c \
-	   src/assets/mesh/mesh_loader_gltf.c \
-	   src/assets/mesh/mesh_loader_obj.c \
-	   src/engine/engine.c \
-	   src/engine/engine_assets.c \
-	   src/engine/engine_deps_implementation.c \
-	   src/file_io/file_io.c \
-	   src/file_io/file_io_linux.c \
-	   src/input/input.c \
-	   src/input/input_key_codes.c \
-	   src/logger/logger.c \
-	   src/math/math.c \
-	   src/math/perlin_noise.c \
-	   src/memory/memory.c \
-	   src/memory/memory_linux.c \
-	   src/physics/collision.c \
-	   src/physics/physics.c \
-	   src/process/process_linux.c \
-	   src/shaders/shaders.c \
-	   src/shaders/shader_pre_processor.c \
-	   src/string/string.c \
-	   src/time/time.c \
-	   src/time/time_linux.c \
-	   src/ui/ui.c \
-	   src/ui/ui_element.c \
-	   src/ui/ui_event.c \
-	   src/plugins/fsl_native/big_num_separator/big_num_separator.c \
-	   src/plugins/fsl_native/torus_noise/torus_noise.c \
-	   src/plugins/fsl_native/torus_noise/torus_sample.c
+LDLIBS = -lm \
+		 -lmvec \
+		 -lglfw
 
-OBJ := $(patsubst src/%.c,$(DST)/%.o,$(SRC))
-DEPS := $(OBJECTS:.o=.d)
+SRC = src/external/glad/gl.c \
+	  src/assets/assets.c \
+	  src/assets/model.c \
+	  src/assets/mesh/mesh.c \
+	  src/assets/mesh/mesh_loader_fmesh.c \
+	  src/assets/mesh/mesh_loader_gltf.c \
+	  src/assets/mesh/mesh_loader_obj.c \
+	  src/engine/engine.c \
+	  src/engine/engine_assets.c \
+	  src/engine/engine_deps_implementation.c \
+	  src/file_io/file_io.c \
+	  src/file_io/file_io_linux.c \
+	  src/input/input.c \
+	  src/input/input_key_codes.c \
+	  src/logger/logger.c \
+	  src/math/math.c \
+	  src/math/perlin_noise.c \
+	  src/memory/memory.c \
+	  src/memory/memory_linux.c \
+	  src/physics/collision.c \
+	  src/physics/physics.c \
+	  src/process/process_linux.c \
+	  src/shaders/shaders.c \
+	  src/shaders/shader_pre_processor.c \
+	  src/string/string.c \
+	  src/time/time.c \
+	  src/time/time_linux.c \
+	  src/ui/ui.c \
+	  src/ui/ui_element.c \
+	  src/ui/ui_event.c \
+	  src/plugins/fsl_native/big_num_separator/big_num_separator.c \
+	  src/plugins/fsl_native/torus_noise/torus_noise.c \
+	  src/plugins/fsl_native/torus_noise/torus_sample.c
+
+OBJ = $(patsubst src/%.c,$(DST)/%.o,$(SRC))
+DEPS = $(OBJECTS:.o=.d)
 
 $(OUT2): $(OBJ)
-	$(CC) $(LDFLAGS) -o $(OUTDIR)$@ $^ $(LDLIBS)
-	@ln -sf $(OUT2) $(OUTDIR)$(OUT1)
-	@ln -sf $(OUT1) $(OUTDIR)$(OUT0)
+	$(CC) $(LDFLAGS) $^ -o $(BIN)$@ $(LDLIBS)
+	@ln -sf $(OUT2) $(BIN)$(OUT1)
+	@ln -sf $(OUT1) $(BIN)$(OUT0)
 	@mkdir -p \
 		fossil/deps/fossil/assets/mesh/ \
 		fossil/deps/fossil/common/ \
@@ -143,16 +148,15 @@ $(OUT2): $(OBJ)
 	@cp -rp lib/linux/*						fossil/lib/linux/
 	@cp -rp lib/linux/*						fossil/fossil/
 
+.PHONY: all clean
+
 $(DST)/%.o: src/%.c
 	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS_DEBUG) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
+	$(CC) $(OPT) $(CFLAGS_DEBUG) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
 
 -include $(DEPS)
 
 all: $(OUT2)
 
 clean:
-	rm -r $(DST) $(OUTDIR)$(OUT0)* fossil
-
-
-.PHONY: all clean
+	rm -r $(DST) $(BIN)$(OUT0)* fossil
