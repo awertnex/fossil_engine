@@ -45,6 +45,7 @@
 - `src/fossil_engine.h`: include the entire engine.
 
 ## Quick Examples
+
 - a simple window:
 ```c
 #include "fossil/fossil_engine.h" /* or wherever it's located */
@@ -58,7 +59,7 @@ int main(int argc, char **argv)
 
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    while (fsl_engine_running(NULL)) /* main loop function */
+    while (fsl_engine_is_running(NULL)) /* main loop function */
     {
         glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 
@@ -69,6 +70,40 @@ int main(int argc, char **argv)
 cleanup:
 
     fsl_engine_close(); /* engine cleanup */
+    return 0;
+}
+```
+
+- a simple UI panel:
+```c
+#include "fossil/fossil_engine.h"
+
+fsl_key_bind bind_quit = {0};
+
+int main(int argc, char **argv)
+{
+    if (fsl_engine_init(argc, argv, NULL, 800, 800, 0) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
+
+    fsl_ui_element_init(&element_parent, FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_bake(&element_parent);
+
+    while (fsl_engine_is_running(NULL))
+    {
+        if (fsl_is_key_press(bind_quit))
+            fsl_request_engine_close();
+
+        fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
+        fsl_ui_element_draw(&element_parent);
+        fsl_ui_stop();
+        fsl_fbo_blit(0);
+    }
+
+cleanup:
+
+    fsl_engine_close();
     return 0;
 }
 ```
