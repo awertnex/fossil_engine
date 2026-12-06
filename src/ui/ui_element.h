@@ -224,7 +224,7 @@ struct fsl_ui_element_label
      */
     i32 font_size_scaled;
 
-    v2f32 font_size_baked; /* size on screen, in normalized coordinates */
+    v2f32 font_size_baked; /* baked size on screen, in pixels */
     v2i32 label_size; /* size of entire label on screen, in pixels */
     GLuint vao;
     GLuint vbo;

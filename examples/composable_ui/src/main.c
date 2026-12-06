@@ -137,10 +137,10 @@ int main(int argc, char **argv)
     fsl_ui_element_size_set(&element_child, 0, 0, texture.size.x, texture.size.y);
     fsl_ui_element_scale_set(&element_child, 1.0f, 1.0f);
     fsl_ui_element_alignment_set(&element_child, -1, -1);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_ENTER, &resize, NULL);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_HOVER, &move, NULL);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_LEAVE, &reset, NULL);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_CLICK, &fuck, &render->mouse_pos);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_ENTER, &resize, NULL);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_HOVER, &move, NULL);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_LEAVE, &reset, NULL);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_CLICK, &fuck, &render->mouse_pos);
 
     /* element: panel */
     fsl_ui_element_init(&element_panel, FSL_UI_ELEMENT_TYPE_PANEL);
@@ -151,8 +151,8 @@ int main(int argc, char **argv)
     fsl_ui_element_scale_set(&element_panel, 1.0f, 1.0f);
     fsl_ui_element_alignment_set(&element_panel, -1, -1);
     fsl_ui_element_corner_size_set(&element_panel, 8);
-    fsl_ui_element_callback_set(&element_panel, FSL_UI_EVENT_TYPE_ENTER, &enter, NULL);
-    fsl_ui_element_callback_set(&element_panel, FSL_UI_EVENT_TYPE_LEAVE, &leave, NULL);
+    fsl_ui_element_event_callback_set(&element_panel, FSL_UI_EVENT_TYPE_ENTER, &enter, NULL);
+    fsl_ui_element_event_callback_set(&element_panel, FSL_UI_EVENT_TYPE_LEAVE, &leave, NULL);
 
 workspace_1:
 

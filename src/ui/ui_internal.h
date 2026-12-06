@@ -31,6 +31,22 @@
 #include "ui_element.h"
 #include "ui_types.h"
 
+/**
+ *  @brief align text relative to accumulated width/height of text at any given
+ *  point of parsing glyph metrics.
+ *
+ *  @param text raw text string.
+ *  @param buf buffer of glyphs to adjust positions.
+ *  @param i current parsing position in `text`.
+ *  @param cursor current parsing position in `buf`.
+ *  @param size_x accumulated text advance at time of invocation.
+ *  @param size_y accumulated text height at time of invocation.
+ *
+ *  @internal
+ */
+typedef void (*ui_text_align_func)(const str *text, fsl_glyph_render_data *buf,
+        i64 i, i64 cursor, f32 size_x, f32 size_y);
+
 enum ui_element_flag_internal
 {
     FSL_FLAG_UI_INACTIVE =          (1 << 0),
@@ -38,9 +54,8 @@ enum ui_element_flag_internal
     FSL_FLAG_UI_DIRTY_PARENT =      (1 << 2),
     FSL_FLAG_UI_DIRTY_CHILDREN =    (1 << 3),
     FSL_FLAG_UI_DIRTY_TEXT =        (1 << 4),
-    FSL_FLAG_UI_DIRTY_FONT =        (1 << 5),
-    FSL_FLAG_UI_EXPAND_X =          (1 << 6),
-    FSL_FLAG_UI_EXPAND_Y =          (1 << 7)
+    FSL_FLAG_UI_EXPAND_X =          (1 << 5),
+    FSL_FLAG_UI_EXPAND_Y =          (1 << 6)
 }; /* fsl_ui_element_flag */
 
 enum ui_element_capability_internal
@@ -105,6 +120,38 @@ u32 ui_element_push_internal(fsl_ui_element *element);
  */
 void ui_element_listen_internal(fsl_ui_element *element, v2f64 mouse_pos,
         v2f64 mouse_delta);
+
+/**
+ *  @brief apply element transforms to `element->transform.baked`.
+ *
+ *  @internal
+ *
+ *  @remark called automatically from @ref fsl_ui_element_bake().
+ */
+void ui_element_transform_apply_internal(fsl_ui_element *element);
+
+/**
+ *  @brief apply element transforms to `element->transform.baked`, but for
+ *  text-based elements.
+ *
+ *  @internal
+ *
+ *  @param text_dimensions outer bounding box of text contents.
+ *  @param pos_aligned new position returned from a text alignment function.
+ *
+ *  @remark called automatically from @ref fsl_ui_element_bake().
+ */
+void ui_element_transform_apply_text_internal(fsl_ui_element *element,
+        v2i32 text_dimensions, v2f32 pos_aligned);
+
+/**
+ *  @brief convert glyph metrics from 'em' to normalized coordinates based on
+ *  scale.
+ *
+ *  @internal
+ */
+void ui_glyph_metrics_bake_internal(const fsl_glyph *src, fsl_glyph_baked *dst,
+        u64 count, f32 scale_x, f32 scale_y);
 
 /**
  *  @brief bake nothing, placeholder for non-bake-able element types.
@@ -179,17 +226,6 @@ void ui_element_custom_bake_func(fsl_ui_element *element);
  */
 void ui_element_quad_1_slice_make_internal(fsl_ui_element *element,
         fsl_ui_quad_1_slice *quad, v2i32 texture_size);
-
-/**
- *  @brief make a 1-slice quad for a text box.
- *
- *  @internal
- *
- *  makes a render-ready quad from an element's baked transform using the final
- *  text label dimensions.
- */
-void ui_element_text_quad_1_slice_make_internal(fsl_ui_element *element,
-        fsl_ui_quad_1_slice *quad);
 
 /**
  *  @brief make a 9-slice quad.

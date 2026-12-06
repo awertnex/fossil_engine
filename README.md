@@ -40,9 +40,9 @@
 - `shaders/`: pre-processing, hot-reloading and fall-back for the graphics
   API's shaders.
 - `ui/`: UI library, panels, buttons, custom drawables and interactivity.
-- `src/buildtool_config.h`: definitions and functions that the linking software
+- `buildtool_config.h`: definitions and functions that the linking software
   can use to build with the engine.
-- `src/fossil_engine.h`: include the entire engine.
+- `fossil_engine.h`: include the entire engine.
 
 ## Quick Examples
 
@@ -87,8 +87,9 @@ int main(int argc, char **argv)
 
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    fsl_ui_element_init(&element_parent, FSL_UI_ELEMENT_TYPE_PANEL);
-    fsl_ui_element_bake(&element_parent);
+    fsl_ui_element_init(&element_parent, /* initialize, with engine defaults */
+            FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_bake(&element_parent); /* ready panel for rendering */
 
     while (fsl_engine_is_running(NULL))
     {
