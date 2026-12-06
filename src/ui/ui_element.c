@@ -34,11 +34,6 @@
 #include "ui_internal.h"
 #include "ui_types.h"
 
-#include <stddef.h>
-
-/**
- *  @internal
- */
 str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP] =
 {
     "none",
@@ -49,6 +44,18 @@ str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP] =
     "button",
     "label",
     "custom"
+};
+
+u64 ui_element_memory_size_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
+{
+    0,
+    sizeof(fsl_ui_element_container),
+    sizeof(fsl_ui_element_rectangle),
+    sizeof(fsl_ui_element_sprite),
+    sizeof(fsl_ui_element_panel),
+    sizeof(fsl_ui_element_button),
+    sizeof(fsl_ui_element_label),
+    sizeof(fsl_ui_element_custom)
 };
 
 /**
@@ -121,46 +128,6 @@ static void ui_element_transform_defaults_set_internal(fsl_ui_transform *transfo
 static void ui_element_label_init_internal(fsl_ui_element *element);
 
 /* ---- section: implementation --------------------------------------------- */
-
-u64 ui_element_memory_size_get_internal(fsl_ui_element_type type)
-{
-    u64 size = 0;
-
-    switch (type)
-    {
-        case FSL_UI_ELEMENT_TYPE_CONTAINER:
-            size = sizeof(fsl_ui_element_container);
-            break;
-        case FSL_UI_ELEMENT_TYPE_RECTANGLE:
-            size = sizeof(fsl_ui_element_rectangle);
-            break;
-
-        case FSL_UI_ELEMENT_TYPE_SPRITE:
-            size = sizeof(fsl_ui_element_sprite);
-            break;
-
-        case FSL_UI_ELEMENT_TYPE_PANEL:
-            size = sizeof(fsl_ui_element_panel);
-            break;
-
-        case FSL_UI_ELEMENT_TYPE_LABEL:
-            size = sizeof(fsl_ui_element_label);
-            break;
-
-        case FSL_UI_ELEMENT_TYPE_BUTTON:
-            size = sizeof(fsl_ui_element_button);
-            break;
-
-        case FSL_UI_ELEMENT_TYPE_CUSTOM:
-            size = sizeof(fsl_ui_element_custom);
-            break;
-
-        default:
-            break;
-    }
-
-    return size;
-}
 
 b8 ui_element_is_valid_internal(fsl_ui_element *element)
 {
@@ -887,7 +854,6 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
     child->flag |= FSL_FLAG_UI_DIRTY_PARENT;
     child->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
     child->parent = parent;
-
     parent->children = parent->children_buf.buf;
 }
 

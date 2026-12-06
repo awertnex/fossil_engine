@@ -676,7 +676,7 @@ u32 ui_element_push_internal(fsl_ui_element *element)
     }
 
     if (fsl_mem_arena_push(&ui_core.element_buf[element->type],
-            &element->body, ui_element_memory_size_get_internal(element->type),
+            &element->body, ui_element_memory_size_internal[element->type],
             "ui_element_push_internal().element->body") != FSL_ERR_SUCCESS)
     {
         LOGERROR(fsl_err,
