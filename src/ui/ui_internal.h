@@ -109,6 +109,14 @@ u64 ui_element_memory_size_get_internal(fsl_ui_element_type type);
 b8 ui_element_is_valid_internal(fsl_ui_element *element);
 
 /**
+ *  @brief like @ref ui_element_is_valid_internal(), but only for the UI element
+ *  initialization function.
+ *
+ *  @internal
+ */
+b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_type type);
+
+/**
  *  @brief push a UI element's body onto an internal memory arena.
  *
  *  @internal

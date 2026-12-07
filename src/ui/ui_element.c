@@ -139,6 +139,22 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element)
         return FALSE;
     }
 
+    if (!element->id)
+    {
+        LOGERROR(FSL_ERR_IDENTIFIER_INVALID,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                "UI Element ID Not Valid\n");
+        return FALSE;
+    }
+
+    if (element->type == FSL_UI_ELEMENT_TYPE_NONE)
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                "UI Element Not Initialized\n");
+        return FALSE;
+    }
+
     if (
             element->type < FSL_UI_ELEMENT_TYPE_NONE ||
             element->type >= FSL_UI_ELEMENT_TYPE_COUNT)
@@ -149,11 +165,34 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element)
         return FALSE;
     }
 
-    if (element->type == FSL_UI_ELEMENT_TYPE_NONE)
+    return TRUE;
+}
+
+b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_type type)
+{
+    if (!element)
+    {
+        LOGERROR(FSL_ERR_POINTER_NULL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_POINTER_NULL_ACTION("Validate UI Element Type"));
+        return FALSE;
+    }
+
+    if (type == FSL_UI_ELEMENT_TYPE_NONE)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
                 "UI Element Not Initialized\n");
+        return FALSE;
+    }
+
+    if (
+            type < FSL_UI_ELEMENT_TYPE_NONE ||
+            type >= FSL_UI_ELEMENT_TYPE_COUNT)
+    {
+        LOGERROR(FSL_ERR_TYPE_MISMATCH,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                "UI Element Type Invalid\n");
         return FALSE;
     }
 
@@ -222,23 +261,33 @@ static void ui_element_label_init_internal(fsl_ui_element *element)
 
 void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
 {
-    fsl_ui_element_type type_cache = element->type;
+    u64 id = element_id_curr_internal;
+    u64 id_cache = 0;
 
-    element->type = type;
-
-    if (!ui_element_is_valid_internal(element))
+    if (!ui_element_init_is_valid_internal(element, type))
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
                 MSG_ACTION_ERROR("Initialize UI Element"));
-        element->type = type_cache;
         return;
     }
 
+    ++id;
+    if (id == 0)
+        ++id;
+
+    id_cache = element->id;
+    element->id = id;
+    element->type = type;
     element->capabilities = ui_element_capability_def_internal[type];
 
     if (ui_element_push_internal(element) != FSL_ERR_SUCCESS)
+    {
+        element->id = id_cache;
         return;
+    }
+
+    element_id_curr_internal = id;
 
     switch (element->type)
     {
@@ -293,13 +342,6 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
         default:
             break;
     }
-
-    ++element_id_curr_internal;
-
-    if (element_id_curr_internal == 0)
-        ++element_id_curr_internal;
-
-    element->id = element_id_curr_internal;
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
             MSG_UI_ELEMENT_INIT(str_element_type_name_internal[element->type], element->id));

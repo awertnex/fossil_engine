@@ -103,6 +103,7 @@
 #define FSL_ERR_FILE_DATA_CORRUPT           4160
 #define FSL_ERR_DIR_EMPTY                   4161
 #define FSL_ERR_TYPE_MISMATCH               4162
+#define FSL_ERR_IDENTIFIER_INVALID          4163
 
 /**
  *  @brief global variable for engine-specific error codes.

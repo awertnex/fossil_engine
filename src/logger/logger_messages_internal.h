@@ -169,6 +169,6 @@
 #define MSG_UI_ELEMENT_INIT(element_type, id)               fsl_logger_stringf("UI Element Initialized [type: %s][id: %"PRIu64"]\n", element_type, id)
 #define MSG_UI_ELEMENT_SET_ERROR(action, element_type, element_id, subject) fsl_logger_stringf("Failed to Set UI Element %s, Element [type: %s][id: %"PRIu64"] Does Not Support %s\n", action, element_type, element_id, subject)
 #define MSG_UI_ELEMENT_PUSH_ERROR(element_type, element_id) fsl_logger_stringf("Failed to Push UI Element [type: %s][id: %"PRIu64"] Initialize UI First\n", element_type, element_id)
-#define MSG_UI_ELEMENT_TRANSFORM_APPLY(element_type, element_id, pos_x, pos_y, size_x, size_y) fsl_logger_stringf("UI Element Transforms Applied [type: %s][id: %"PRIu64"][pos.x: %.1f, pos.y: %.1f][size.x: %.1f, size.y: %.1f]\n", element_type, pos_x, pos_y, size_x, size_y)
+#define MSG_UI_ELEMENT_TRANSFORM_APPLY(element_type, element_id, pos_x, pos_y, size_x, size_y) fsl_logger_stringf("UI Element Transforms Applied [type: %s][id: %"PRIu64"][pos.x: %.1f, pos.y: %.1f][size.x: %.1f, size.y: %.1f]\n", element_type, element_id, pos_x, pos_y, size_x, size_y)
 
 #endif /* FSL_LOGGER_MESSAGE_H */
