@@ -286,7 +286,7 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     switch (element->hook.type)
     {
@@ -367,7 +367,7 @@ void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *textu
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -408,7 +408,7 @@ void fsl_ui_element_uv_set_func(fsl_ui_element *element,
             element->transform.uv_size.y == uv_size_y)
         return;
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     element->transform.uv_pos.x = uv_pos_x;
     element->transform.uv_pos.y = uv_pos_y;
@@ -437,7 +437,7 @@ void fsl_ui_element_position_set_func(fsl_ui_element *element,
             element->transform.offset_scaled.y == offset_scaled_y)
         return;
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     element->transform.pos.x = pos_x;
     element->transform.pos.y = pos_y;
@@ -465,7 +465,7 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
             element->transform.size_scaled.y == size_scaled_y)
         return;
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     element->transform.size.x = size_x;
     element->transform.size.y = size_y;
@@ -489,7 +489,7 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
             element->transform.scale.y == scale_y)
         return;
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     element->transform.scale.x = scale_x;
     element->transform.scale.y = scale_y;
@@ -511,7 +511,7 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
             element->transform.align.y == align_y)
         return;
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     element->transform.align.x = align_x;
     element->transform.align.y = align_y;
@@ -535,7 +535,7 @@ void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -578,7 +578,7 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -632,7 +632,7 @@ void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -666,7 +666,7 @@ void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -701,7 +701,7 @@ void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -741,7 +741,7 @@ void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -781,7 +781,7 @@ i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *stri
         return 0;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     fsl_mem_handle_cache(&element->body);
 
@@ -810,7 +810,7 @@ void fsl_ui_element_event_callback_set_func(fsl_ui_element *element,
         return;
     }
 
-    element->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++element->hook.child_gen;
 
     element->event_func[event_type].func = func;
     element->event_func[event_type].data = data;
@@ -867,7 +867,7 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
         return;
     }
 
-    child->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++child->hook.child_gen;
 
     fsl_mem_handle_cache(&child->body);
 
@@ -892,7 +892,7 @@ void fsl_ui_element_detach_func(fsl_ui_element *child)
     if (!child->parent)
         return;
 
-    child->hook.flag |= FSL_FLAG_UI_DIRTY;
+    ++child->hook.child_gen;
 
     fsl_mem_handle_cache(&child->body);
 

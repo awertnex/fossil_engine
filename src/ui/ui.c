@@ -691,8 +691,7 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
 
 b8 ui_element_should_bake_internal(fsl_ui_element *element)
 {
-    if (element->hook.flag & FSL_FLAG_UI_DIRTY ||
-            element->render_size_gen != render_internal.size_gen ||
+    if (element->render_size_gen != render_internal.size_gen ||
             (element->parent && element->hook.parent_gen != element->parent->hook.child_gen))
         return TRUE;
     return FALSE;
@@ -705,8 +704,6 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
     v2f32 size_half = {0};
     v2f32 alignment = {0};
     v2f32 pos = {0};
-
-    element->hook.flag &= ~FSL_FLAG_UI_DIRTY;
 
     size.x = t->size.x + t->size_scaled.x * t->scale.x;
     size.y = t->size.y + t->size_scaled.y * t->scale.y;
@@ -770,8 +767,6 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
     fsl_ui_transform *t = &element->transform;
     v2f32 size = {0};
     v2f32 pos = {0};
-
-    element->hook.flag &= ~FSL_FLAG_UI_DIRTY;
 
     size.x = text_dimensions.x;
     size.y = text_dimensions.y;

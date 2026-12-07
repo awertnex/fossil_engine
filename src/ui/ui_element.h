@@ -126,6 +126,13 @@ typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
 
 typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
 
+enum fsl_ui_element_flag
+{
+    FSL_FLAG_UI_INACTIVE = 1 << 0,
+    FSL_FLAG_UI_EXPAND_X = 1 << 1,
+    FSL_FLAG_UI_EXPAND_Y = 1 << 2
+}; /* fsl_ui_element_flag */
+
 /**
  *  @brief UI element types.
  *
@@ -165,7 +172,7 @@ struct fsl_ui_element_hook
     u64 gid; /* group ID (incremental ID by element type) */
     u32 parent_gen; /* generational index to match against parent */
     u32 child_gen; /* generational index matched by children */
-    u32 flag; /* enum @ref ui_element_flag_internal */
+    u32 flag; /* enum @ref fsl_ui_element_flag */
     fsl_ui_element_type type;
 }; /* fsl_ui_element_hook */
 

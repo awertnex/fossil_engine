@@ -50,17 +50,6 @@ typedef void (*ui_text_align_func)(const str *text, fsl_glyph_render_data *buf,
 /**
  *  @internal
  */
-enum ui_element_flag_internal
-{
-    FSL_FLAG_UI_INACTIVE =          (1 << 0),
-    FSL_FLAG_UI_DIRTY =             (1 << 1),
-    FSL_FLAG_UI_EXPAND_X =          (1 << 2),
-    FSL_FLAG_UI_EXPAND_Y =          (1 << 3)
-}; /* ui_element_flag_internal */
-
-/**
- *  @internal
- */
 enum ui_element_capability_internal
 {
     FSL_FLAG_UI_CAN_TEXTURE =       (1 << 0),
