@@ -47,8 +47,6 @@ void gui_menu_settings_update(void);
 void gui_menu_pause_update(void);
 
 void gui_menus_draw(void);
-void gui_menu_settings_draw(void);
-void gui_menu_pause_draw(void);
 
 /* ---- section: signatures: menu state ------------------------------------- */
 

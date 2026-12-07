@@ -115,6 +115,7 @@
     fsl_ui_element_draw_func((element))
 
 typedef struct fsl_ui_draw_callback             fsl_ui_draw_callback;
+typedef struct fsl_ui_element_hook              fsl_ui_element_hook;
 typedef struct fsl_ui_element_container         fsl_ui_element_container;
 typedef struct fsl_ui_element_rectangle         fsl_ui_element_rectangle;
 typedef struct fsl_ui_element_sprite            fsl_ui_element_sprite;
@@ -156,19 +157,28 @@ struct fsl_ui_draw_callback
 }; /* fsl_ui_draw_callback */
 
 /**
+ *  @brief a hook to identify parent-child relationships.
+ */
+struct fsl_ui_element_hook
+{
+    u64 id; /* unique ID */
+    u64 gid; /* group ID (incremental ID by element type) */
+    u32 flag; /* enum @ref fsl_ui_element_flag */
+}; /* fsl_ui_element_hook */
+
+/**
  *  @brief base UI element.
  */
 struct fsl_ui_element
 {
-    u64 id;                     /* unique ID */
+    fsl_mem_handle head;        /* internal mirror allocation of `hook` */
+    fsl_ui_element_hook hook;   /* element identifier */
     fsl_ui_element_type type;
-    u32 flag;                   /* enum @ref fsl_ui_element_flag */
     u32 capabilities;           /* enum @ref fsl_ui_element_capability */
     fsl_ui_transform transform;
 
     fsl_ui_element *parent;
-    fsl_array children_buf;
-    fsl_ui_element **children;  /* cached pointer from `children_buf` */
+    fsl_array children;
 
     fsl_ui_event event;
     fsl_ui_event_callback event_func[FSL_UI_EVENT_TYPE_COUNT];

@@ -21,7 +21,6 @@
  *  elements.
  */
 
-
 #include "../common/config.h"
 
 #include "../engine/engine_assets.h"
@@ -109,11 +108,20 @@ static u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
 };
 
 /**
- *  @brief global UI element ID, used in initialization of UI elements.
+ *  @brief global UI element unique ID, used in initialization of UI elements.
  *
  *  @internal
  */
 static u64 element_id_curr_internal = 0;
+
+/**
+ *  @brief global UI element group ID, used in initialization of UI elements.
+ *
+ *  @internal
+ */
+static u64 element_gid_curr_internal[FSL_UI_ELEMENT_TYPE_COUNT] = {0};
+
+/* ---- section: signatures ------------------------------------------------- */
 
 /**
  *  @brief set default transforms for an element.
@@ -139,11 +147,11 @@ b8 ui_element_is_valid_internal(fsl_ui_element *element)
         return FALSE;
     }
 
-    if (!element->id)
+    if (!element->hook.id || !element->hook.gid)
     {
         LOGERROR(FSL_ERR_IDENTIFIER_INVALID,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                "UI Element ID Not Valid\n");
+                MSG_UI_ELEMENT_ID_ERROR(element->hook.id, element->hook.gid));
         return FALSE;
     }
 
@@ -263,6 +271,8 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
 {
     u64 id = element_id_curr_internal;
     u64 id_cache = 0;
+    u64 gid = 0;
+    u64 gid_cache = 0;
 
     if (!ui_element_init_is_valid_internal(element, type))
     {
@@ -272,22 +282,31 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
         return;
     }
 
+    gid = element_gid_curr_internal[type];
+
     ++id;
     if (id == 0)
         ++id;
+    ++gid;
+    if (gid == 0)
+        ++gid;
 
-    id_cache = element->id;
-    element->id = id;
+    id_cache = element->hook.id;
+    gid_cache = element->hook.gid;
+    element->hook.id = id;
+    element->hook.gid = gid;
     element->type = type;
     element->capabilities = ui_element_capability_def_internal[type];
 
     if (ui_element_push_internal(element) != FSL_ERR_SUCCESS)
     {
-        element->id = id_cache;
+        element->hook.id = id_cache;
+        element->hook.gid = gid_cache;
         return;
     }
 
     element_id_curr_internal = id;
+    element_gid_curr_internal[type] = gid;
 
     switch (element->type)
     {
@@ -344,7 +363,7 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
     }
 
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_UI_ELEMENT_INIT(str_element_type_name_internal[element->type], element->id));
+            MSG_UI_ELEMENT_INIT(str_element_type_name_internal[element->type], element->hook.id, element->hook.gid));
 }
 
 void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *texture)
@@ -361,11 +380,11 @@ void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *textu
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Texture", str_element_type_name_internal[element->type], element->id, "Textures"));
+                MSG_UI_ELEMENT_SET_ERROR("Texture", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Textures"));
         return;
     }
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
     fsl_mem_handle_cache(&element->body);
 
     switch (element->type)
@@ -405,7 +424,7 @@ void fsl_ui_element_uv_set_func(fsl_ui_element *element,
             element->transform.uv_size.y == uv_size_y)
         return;
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.uv_pos.x = uv_pos_x;
     element->transform.uv_pos.y = uv_pos_y;
@@ -434,7 +453,7 @@ void fsl_ui_element_position_set_func(fsl_ui_element *element,
             element->transform.offset_scaled.y == offset_scaled_y)
         return;
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.pos.x = pos_x;
     element->transform.pos.y = pos_y;
@@ -462,7 +481,7 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
             element->transform.size_scaled.y == size_scaled_y)
         return;
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.size.x = size_x;
     element->transform.size.y = size_y;
@@ -472,7 +491,7 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
     switch (element->type)
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
-            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
+            element->hook.flag |= FSL_FLAG_UI_DIRTY_TEXT;
             break;
 
         default:
@@ -496,7 +515,7 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
             element->transform.scale.y == scale_y)
         return;
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.scale.x = scale_x;
     element->transform.scale.y = scale_y;
@@ -504,7 +523,7 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
     switch (element->type)
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
-            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
+            element->hook.flag |= FSL_FLAG_UI_DIRTY_TEXT;
             break;
 
         default:
@@ -528,7 +547,7 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
             element->transform.align.y == align_y)
         return;
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
 
     element->transform.align.x = align_x;
     element->transform.align.y = align_y;
@@ -536,7 +555,7 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
     switch (element->type)
     {
         case FSL_UI_ELEMENT_TYPE_LABEL:
-            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
+            element->hook.flag |= FSL_FLAG_UI_DIRTY_TEXT;
             break;
 
         default:
@@ -558,11 +577,11 @@ void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Corner Size", str_element_type_name_internal[element->type], element->id, "9-Slice"));
+                MSG_UI_ELEMENT_SET_ERROR("Corner Size", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "9-Slice"));
         return;
     }
 
-    element->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    element->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
     fsl_mem_handle_cache(&element->body);
 
     if (slice_size <= 0)
@@ -600,7 +619,7 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Tint", str_element_type_name_internal[element->type], element->id, "Tint"));
+                MSG_UI_ELEMENT_SET_ERROR("Tint", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Tint"));
         return;
     }
 
@@ -630,7 +649,7 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
             break;
 
         case FSL_UI_ELEMENT_TYPE_LABEL:
-            element->flag |= FSL_FLAG_UI_DIRTY_TEXT;
+            element->hook.flag |= FSL_FLAG_UI_DIRTY_TEXT;
             ((fsl_ui_element_label*)element->body.p)->tint = tint;
             break;
 
@@ -653,11 +672,11 @@ void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Font", str_element_type_name_internal[element->type], element->id, "Text"));
+                MSG_UI_ELEMENT_SET_ERROR("Font", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Text"));
         return;
     }
 
-    element->flag |=
+    element->hook.flag |=
         FSL_FLAG_UI_DIRTY_TRANSFORM |
         FSL_FLAG_UI_DIRTY_TEXT;
 
@@ -689,11 +708,11 @@ void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Font Size", str_element_type_name_internal[element->type], element->id, "Text"));
+                MSG_UI_ELEMENT_SET_ERROR("Font Size", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Text"));
         return;
     }
 
-    element->flag |=
+    element->hook.flag |=
         FSL_FLAG_UI_DIRTY_TRANSFORM |
         FSL_FLAG_UI_DIRTY_TEXT;
 
@@ -726,7 +745,7 @@ void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Text Shadow", str_element_type_name_internal[element->type], element->id, "Text"));
+                MSG_UI_ELEMENT_SET_ERROR("Text Shadow", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Text"));
         return;
     }
 
@@ -764,7 +783,7 @@ void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Text Shadow Tint", str_element_type_name_internal[element->type], element->id, "Text"));
+                MSG_UI_ELEMENT_SET_ERROR("Text Shadow Tint", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Text"));
         return;
     }
 
@@ -802,11 +821,11 @@ i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *stri
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Text String", str_element_type_name_internal[element->type], element->id, "Text"));
+                MSG_UI_ELEMENT_SET_ERROR("Text String", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Text"));
         return 0;
     }
 
-    element->flag |=
+    element->hook.flag |=
         FSL_FLAG_UI_DIRTY_TRANSFORM |
         FSL_FLAG_UI_DIRTY_TEXT;
 
@@ -856,7 +875,7 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_SET_ERROR("Draw Callback", str_element_type_name_internal[element->type], element->id, "Custom Draw"));
+                MSG_UI_ELEMENT_SET_ERROR("Draw Callback", str_element_type_name_internal[element->type], element->hook.id, element->hook.gid, "Custom Draw"));
         return;
     }
 
@@ -892,11 +911,15 @@ void fsl_ui_element_attach_func(fsl_ui_element *parent, fsl_ui_element *child)
         return;
     }
 
-    parent->flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
-    child->flag |= FSL_FLAG_UI_DIRTY_PARENT;
-    child->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    parent->hook.flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
+    child->hook.flag |= FSL_FLAG_UI_DIRTY_PARENT;
+    child->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
     child->parent = parent;
-    parent->children = parent->children_buf.buf;
+
+    fsl_mem_array_push(&parent->children, &child->hook, sizeof(fsl_ui_element_hook));
+
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            MSG_UI_ELEMENT_ATTACH(str_element_type_name_internal[child->type], child->hook.id, child->hook.gid, str_element_type_name_internal[parent->type], parent->hook.id, parent->hook.gid));
 }
 
 void fsl_ui_element_detach_func(fsl_ui_element *child)
@@ -910,9 +933,12 @@ void fsl_ui_element_detach_func(fsl_ui_element *child)
     }
 
     if (child->parent)
-        child->parent->flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
+        child->parent->hook.flag |= FSL_FLAG_UI_DIRTY_CHILDREN;
 
-    child->flag |= FSL_FLAG_UI_DIRTY_PARENT;
-    child->flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
+    child->hook.flag |= FSL_FLAG_UI_DIRTY_PARENT;
+    child->hook.flag |= FSL_FLAG_UI_DIRTY_TRANSFORM;
     child->parent = NULL;
+
+    LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
+            MSG_UI_ELEMENT_DETACH(str_element_type_name_internal[child->type], child->hook.id, child->hook.gid, str_element_type_name_internal[child->parent->type], child->parent->hook.id, child->parent->hook.gid));
 }

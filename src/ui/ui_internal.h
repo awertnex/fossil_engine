@@ -128,6 +128,15 @@ b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_typ
 u32 ui_element_push_internal(fsl_ui_element *element);
 
 /**
+ *  @brief check whether an element needs baking and notify its children if so.
+ *
+ *  @internal
+ *
+ *  @return FALSE on failure.
+ */
+b8 ui_element_should_bake_internal(fsl_ui_element *element);
+
+/**
  *  @brief poll event data and parse element's callbacks (e.g., button pressed).
  *
  *  @internal

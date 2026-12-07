@@ -27,8 +27,8 @@ CFLAGS = -DGLAD_API_CALL_EXPORT \
 		 -D_GNU_SOURCE \
 		 -DGLAD_GLAPI_EXPORT \
 		 -DGLAD_GLAPI_EXPORT_BUILD \
-		 -MP \
-		 -MMD
+		 -MMD \
+		 -MP
 
 LDFLAGS = -shared \
 		  -Wl,-rpath,'$$ORIGIN' \
@@ -150,11 +150,11 @@ $(OUT2): $(OBJ)
 
 .PHONY: all clean
 
+-include $(DEPS)
+
 $(DST)/%.o: src/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(OPT) $(CFLAGS_DEBUG) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
-
--include $(DEPS)
 
 all: $(OUT2)
 

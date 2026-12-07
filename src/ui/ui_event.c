@@ -27,25 +27,54 @@
 #include "ui_event.h"
 #include "ui_types.h"
 
+/**
+ *  @internal
+ */
 static fsl_key_bind bind_click_left_internal = {0};
+
+/**
+ *  @internal
+ */
 static fsl_key_bind bind_click_right_internal = {0};
+
+/**
+ *  @internal
+ */
 static fsl_key_bind bind_click_middle_internal = {0};
 
+/**
+ *  @internal
+ */
 static void ui_event_enter_respond_func(fsl_ui_element *element,
         fsl_ui_event_callback *callback);
 
+/**
+ *  @internal
+ */
 static void ui_event_hover_respond_func(fsl_ui_element *element,
         fsl_ui_event_callback *callback);
 
+/**
+ *  @internal
+ */
 static void ui_event_leave_respond_func(fsl_ui_element *element,
         fsl_ui_event_callback *callback);
 
+/**
+ *  @internal
+ */
 static void ui_event_click_respond_func(fsl_ui_element *element,
         fsl_ui_event_callback *callback);
 
+/**
+ *  @internal
+ */
 static void ui_event_hold_respond_func(fsl_ui_element *element,
         fsl_ui_event_callback *callback);
 
+/**
+ *  @internal
+ */
 static void ui_event_release_respond_func(fsl_ui_element *element,
         fsl_ui_event_callback *callback);
 

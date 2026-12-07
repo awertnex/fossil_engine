@@ -22,7 +22,7 @@ and this project adheres to
 #### added
 - add better handling of input key codes between keyboard and mouse codes.
 - add symlinks for engine binary versioning.
-- add UI label rendering.
+- add UI label rendering: `fsl_ui_element_label`.
 - add functions:
     - `fsl_ui_element_text_font_set()`: set font to use for a label.
     - `fsl_ui_element_text_shadow_set()`: enable/disable drop-shadow for
