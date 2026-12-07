@@ -381,6 +381,8 @@ void gui_menus_bake(void)
     {
         fsl_ui_element_scale_set(&ui_element_menu_title[i],
                 settings.gui_scale, settings.gui_scale);
+        if (ui_element_menu_title[i].type == FSL_UI_ELEMENT_TYPE_LABEL)
+            ui_button_label_update(&ui_element_menu_title[i]);
         fsl_ui_element_bake(&ui_element_menu_title[i]);
     }
 
@@ -388,6 +390,8 @@ void gui_menus_bake(void)
     {
         fsl_ui_element_scale_set(&ui_element_menu_settings[i],
                 settings.gui_scale, settings.gui_scale);
+        if (ui_element_menu_settings[i].type == FSL_UI_ELEMENT_TYPE_LABEL)
+            ui_button_label_update(&ui_element_menu_settings[i]);
         fsl_ui_element_bake(&ui_element_menu_settings[i]);
     }
 
@@ -395,6 +399,8 @@ void gui_menus_bake(void)
     {
         fsl_ui_element_scale_set(&ui_element_menu_pause[i],
                 settings.gui_scale, settings.gui_scale);
+        if (ui_element_menu_pause[i].type == FSL_UI_ELEMENT_TYPE_LABEL)
+            ui_button_label_update(&ui_element_menu_pause[i]);
         fsl_ui_element_bake(&ui_element_menu_pause[i]);
     }
 }
