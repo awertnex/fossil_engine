@@ -730,6 +730,36 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
         t->baked.pos.y += element->parent->transform.baked.pos.y;
     }
 
+    if ((element->capabilities & FSL_FLAG_UI_CAN_EXPAND_X) &&
+            (element->hook.flag & FSL_FLAG_UI_EXPAND_X))
+    {
+        if (element->parent)
+        {
+            t->baked.pos.x = element->parent->transform.baked.pos.x;
+            t->baked.size.x = element->parent->transform.baked.size.x;
+        }
+        else
+        {
+            t->baked.pos.x = 0.0f;
+            t->baked.size.x = render_internal.size.x;
+        }
+    }
+
+    if ((element->capabilities & FSL_FLAG_UI_CAN_EXPAND_Y) &&
+            (element->hook.flag & FSL_FLAG_UI_EXPAND_Y))
+    {
+        if (element->parent)
+        {
+            t->baked.pos.y = element->parent->transform.baked.pos.y;
+            t->baked.size.y = element->parent->transform.baked.size.y;
+        }
+        else
+        {
+            t->baked.pos.y = 0.0f;
+            t->baked.size.y = render_internal.size.y;
+        }
+    }
+
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->hook.type], element->hook.id, element->hook.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
 }
