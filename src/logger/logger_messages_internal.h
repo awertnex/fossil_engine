@@ -167,7 +167,6 @@
 /* ---- section: ui --------------------------------------------------------- */
 
 #define MSG_UI_ELEMENT_INIT(type, id, gid)                      fsl_logger_stringf("UI Element Initialized [type: %s][id: %"PRIu64"][gid: %"PRIu64"]\n", type, id, gid)
-#define MSG_UI_ELEMENT_ID_ERROR(id, gid)                        fsl_logger_stringf("UI Element ID Invalid [id: %"PRIu64"][gid: %"PRIu64"]\n", id, gid)
 #define MSG_UI_ELEMENT_SET_ERROR(action, type, id, gid, subject) fsl_logger_stringf("Failed to Set UI Element %s, Element [type: %s][id: %"PRIu64"][gid: %"PRIu64"] Does Not Support %s\n", action, type, id, gid, subject)
 #define MSG_UI_ELEMENT_PUSH_ERROR(type, id, gid)                fsl_logger_stringf("Failed to Push UI Element [type: %s][id: %"PRIu64"][gid: %"PRIu64"] Initialize UI First\n", type, id, gid)
 #define MSG_UI_ELEMENT_ATTACH(child_type, child_id, child_gid, parent_type, parent_id, parent_gid) fsl_logger_stringf("UI Element Attached [child: [type: %s][id: %"PRIu64"][gid: %"PRIu64"]] -> [parent: [type: %s][id: %"PRIu64"][gid: %"PRIu64"]]\n", child_type, child_id, child_gid, parent_type, parent_id, parent_gid)

@@ -161,9 +161,12 @@ struct fsl_ui_draw_callback
  */
 struct fsl_ui_element_hook
 {
-    u64 id; /* unique ID */
+    u64 id; /* unique ID (incremental ID by init order) */
     u64 gid; /* group ID (incremental ID by element type) */
-    u32 flag; /* enum @ref fsl_ui_element_flag */
+    u32 parent_gen; /* generational index to match against parent */
+    u32 child_gen; /* generational index matched by children */
+    u32 flag; /* enum @ref ui_element_flag_internal */
+    fsl_ui_element_type type;
 }; /* fsl_ui_element_hook */
 
 /**
@@ -171,11 +174,10 @@ struct fsl_ui_element_hook
  */
 struct fsl_ui_element
 {
-    fsl_mem_handle head;        /* internal mirror allocation of `hook` */
     fsl_ui_element_hook hook;   /* element identifier */
-    fsl_ui_element_type type;
     u32 capabilities;           /* enum @ref fsl_ui_element_capability */
     fsl_ui_transform transform;
+    u32 render_size_gen; /* generational index for render size */
 
     fsl_ui_element *parent;
     fsl_array children;

@@ -22,6 +22,8 @@ and this project adheres to
 #### added
 - add better handling of input key codes between keyboard and mouse codes.
 - add symlinks for engine binary versioning.
+- add Makefile, currently builds debug version only.
+- add generational index for render size and UI elements.
 - add UI label rendering: `fsl_ui_element_label`.
 - add functions:
     - `fsl_ui_element_text_font_set()`: set font to use for a label.
@@ -34,6 +36,7 @@ and this project adheres to
     - `fsl_ui_element_text_string_set()`: set label string.
 
 #### changed
+- update buildtool version to `v1.9.0`.
 - change function name `input_key_states_update_internal()` ->
   `input_state_update_internal()`.
 - change function name `fsl_ui_element_callback_set()` ->
@@ -44,6 +47,9 @@ and this project adheres to
 
 #### fixed
 - fix roll rotation in function `fsl_projection_perspective_update()`.
+- fix UI element parent-child relationships:
+    - children now do push onto the parents' array.
+    - dirty parent now bakes children.
 
 #### security
 - the function `fsl_projection_perspective_update()` has gimbal lock.

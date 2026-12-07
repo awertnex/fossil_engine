@@ -331,6 +331,17 @@ void gui_menus_init(void)
             &ui_element_menu_settings[UI_ELEMENT_MENU_SETTINGS_BUTTON_CANCEL],
             "Cancel", 0, 0);
 
+    /* menu pause button labels */
+    ui_button_label_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME_LABEL],
+            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_RESUME],
+            "Resume", 0, 0);
+    ui_button_label_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS_LABEL],
+            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_SETTINGS],
+            "Settings", 0, 0);
+    ui_button_label_init(&ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT_LABEL],
+            &ui_element_menu_pause[UI_ELEMENT_MENU_PAUSE_BUTTON_QUIT],
+            "Quit to Title", 0, 0);
+
     /* ---- setup menu levels ----------------------------------------------- */
 
     gui_menu_level_def_internal[MENU_ID_NONE] = 0;

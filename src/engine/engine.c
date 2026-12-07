@@ -273,7 +273,7 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
 
 u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32 size_y))
 {
-    static v2i32 size = {0};
+    v2i32 size = {0};
 
     glfwGetFramebufferSize(render_internal.window, &size.x, &size.y);
 
@@ -281,12 +281,12 @@ u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32
     {
         fsl_request_mouse_delta_skip();
 
+        glViewport(0, 0, size.x, size.y);
         render_internal.size.x = size.x;
         render_internal.size.y = size.y;
-        glViewport(0, 0, size.x, size.y);
-
         render_internal.ndc_scale.x = 2.0f / size.x;
         render_internal.ndc_scale.y = 2.0f / size.y;
+        ++render_internal.size_gen;
 
         if (fsl_mem_realloc((void*)&render_internal.screen_buf, size.x * size.y * FSL_COLOR_CHANNELS_RGB,
                     "fsl_render_settings_update().render_internal.screen_buf") != FSL_ERR_SUCCESS)

@@ -90,9 +90,7 @@ static void callback_framebuffer_size(i32 size_x, i32 size_y)
     fsl_fbo_realloc(&hhc_fbo_buf[FBO_POST_PROCESSING], render->size.x, render->size.y, FALSE, 0);
     g_buffer_init(&g_buf, render->size.x, render->size.y);
 
-    gui_update(render->size);
     gui_bake();
-    super_debugger_update(render->size);
     super_debugger_bake();
     chunk_debug_chunk_gizmo_ui_bake();
 }

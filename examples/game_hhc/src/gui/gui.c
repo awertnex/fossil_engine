@@ -80,7 +80,6 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_uv_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], 0, 0, 16, 16);
     fsl_ui_element_size_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], 0, 0, 8, 8);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_CROSSHAIR], 0, 0);
-    fsl_ui_element_bake(&ui_element_sprite[UI_ELEMENT_CROSSHAIR]);
 
     /* element: hotbar */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_HOTBAR],
@@ -90,7 +89,6 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_uv_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], 0, 0, 169, 16);
     fsl_ui_element_size_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], 0, 0, 169, 16);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_HOTBAR], 0, 1);
-    fsl_ui_element_bake(&ui_element_sprite[UI_ELEMENT_HOTBAR]);
 
     /* element: hotbar selected */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED],
@@ -102,7 +100,6 @@ u32 gui_init(v2i32 render_size)
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED], -1, -1);
     fsl_ui_element_attach(&ui_element_sprite[UI_ELEMENT_HOTBAR],
             &ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED]);
-    fsl_ui_element_bake(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED]);
 
     /* element: container inventory survival */
     fsl_ui_element_init(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
@@ -115,11 +112,9 @@ u32 gui_init(v2i32 render_size)
             0, 0, 177, 177);
     fsl_ui_element_alignment_set(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL],
             0, 0);
-    fsl_ui_element_bake(&ui_element_sprite[UI_ELEMENT_CONTAINER_INVENTORY_SURVIVAL]);
 
     gui_menus_init();
     gui_update(render_size);
-    gui_bake();
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -162,7 +157,6 @@ void gui_bake(void)
     {
         fsl_ui_element_scale_set(&ui_element_sprite[i],
                 settings.gui_scale, settings.gui_scale);
-        fsl_ui_element_bake(&ui_element_sprite[i]);
     }
 
     gui_menus_bake();

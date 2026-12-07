@@ -46,6 +46,12 @@ struct fsl_render
 {
     GLFWwindow *window;
     char title[FSL_ID_CAP];
+
+    /**
+     *  @brief current window size, in pixels.
+     *
+     *  @remark read-only, updated internally in @ref fsl_engine_is_running().
+     */
     v2i32 size;
 
     /**
@@ -54,6 +60,13 @@ struct fsl_render
      *  @remark read-only, updated internally in @ref fsl_engine_is_running().
      */
     v2f32 ndc_scale;
+
+    /**
+     *  @brief generational index, increments when `size` changes.
+     *
+     *  @remark also for `ndc_scale`, since they're both updated together.
+     */
+    u32 size_gen;
 
     GLFWimage icon;
     v2f64 mouse_pos;

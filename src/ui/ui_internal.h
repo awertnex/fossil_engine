@@ -47,17 +47,20 @@
 typedef void (*ui_text_align_func)(const str *text, fsl_glyph_render_data *buf,
         i64 i, i64 cursor, f32 size_x, f32 size_y);
 
+/**
+ *  @internal
+ */
 enum ui_element_flag_internal
 {
     FSL_FLAG_UI_INACTIVE =          (1 << 0),
-    FSL_FLAG_UI_DIRTY_TRANSFORM =   (1 << 1),
-    FSL_FLAG_UI_DIRTY_PARENT =      (1 << 2),
-    FSL_FLAG_UI_DIRTY_CHILDREN =    (1 << 3),
-    FSL_FLAG_UI_DIRTY_TEXT =        (1 << 4),
-    FSL_FLAG_UI_EXPAND_X =          (1 << 5),
-    FSL_FLAG_UI_EXPAND_Y =          (1 << 6)
-}; /* fsl_ui_element_flag */
+    FSL_FLAG_UI_DIRTY =             (1 << 1),
+    FSL_FLAG_UI_EXPAND_X =          (1 << 2),
+    FSL_FLAG_UI_EXPAND_Y =          (1 << 3)
+}; /* ui_element_flag_internal */
 
+/**
+ *  @internal
+ */
 enum ui_element_capability_internal
 {
     FSL_FLAG_UI_CAN_TEXTURE =       (1 << 0),
@@ -125,7 +128,7 @@ b8 ui_element_init_is_valid_internal(fsl_ui_element *element, fsl_ui_element_typ
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-u32 ui_element_push_internal(fsl_ui_element *element);
+u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type);
 
 /**
  *  @brief check whether an element needs baking and notify its children if so.
