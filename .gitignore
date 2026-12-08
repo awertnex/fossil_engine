@@ -2,3 +2,5 @@
 /obj/
 /examples/*/obj/
 /examples/*/out/
+/lib/linux/libfossil*
+/lib/windows/fossil*
