@@ -1,0 +1,45 @@
+CC = cc
+
+FSL_NAME = fossil
+FSL_ENGINE_VERSION_MAJOR = 0
+FSL_ENGINE_VERSION_MINOR = 22
+FSL_ENGINE_VERSION_PATCH = 0
+FSL_ENGINE_VERSION_BUILD = -dev
+FSL_ENGINE_VERSION = v$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)$(FSL_ENGINE_VERSION_BUILD)
+
+UNAME_S =
+UNAME_M =
+ifneq ($(OS),Windows_NT)
+	UNAME_S = $(shell uname -s)
+endif
+
+ifeq ($(OS),Windows_NT) # platform: Windows
+	PLATFORM = windows
+	PLATFORM_FULL = win64
+	RPATH = %CD%
+
+else ifeq ($(UNAME_S),Linux) # platform: Linux
+	UNAME_M = $(shell uname -m)
+	PLATFORM = linux
+	PLATFORM_FULL = $(PLATFORM)_$(UNAME_M)
+	RPATH = $$ORIGIN
+else # unsupported platform
+    $(error Unsupported platform)
+endif # platform
+
+DIR_SRC = src
+DIR_OBJ = obj
+DIR_OUT = out
+FSL_DIR_OUT = lib/$(PLATFORM)
+
+CFLAGS = -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
+LDFLAGS = -Wl,-rpath,'$(RPATH)'
+LDLIBS = -lm -lglfw
+
+FSL_CFLAGS = -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
+FSL_LDFLAGS = -L$(FSL_DIR_OUT) -shared
+FSL_LDLIBS = -lmvec
+
+DEP_CFLAGS = -I../../fossil/
+DEP_LDFLAGS = -L../../$(FSL_DIR_OUT)
+DEP_LDLIBS = -lfossil
