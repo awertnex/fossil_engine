@@ -7,27 +7,21 @@ FSL_ENGINE_VERSION_PATCH = 0
 FSL_ENGINE_VERSION_BUILD = -dev
 FSL_ENGINE_VERSION = v$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)$(FSL_ENGINE_VERSION_BUILD)
 
-LDFLAGS = -shared
-
-LDLIBS = -lm \
-		 -lmvec \
-		 -lglfw
-
 DIR_OBJ = objects
 
-ifneq ($(filter release,$(MAKECMDGOALS)),release)
+ifeq ($(filter release,$(MAKECMDGOALS)),release)
 	BUILD_TYPE = Release
+	DIR_OBJ_BUILD = $(DIR_OBJ)/release
+	CFLAGS += -Ofast \
+			  -DFOSSIL_RELEASE_BUILD
+else
+	BUILD_TYPE = Debug
 	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
 	CFLAGS += -Wall \
 			  -Wextra \
 			  -Wpedantic \
 			  -Wformat-truncation=0 \
 			  -ggdb
-else
-	BUILD_TYPE = Debug
-	DIR_OBJ_BUILD = $(DIR_OBJ)/release
-	CFLAGS += -Ofast \
-			  -DFOSSIL_RELEASE_BUILD
 endif
 
 UNAME_S =
@@ -40,11 +34,9 @@ ifeq ($(OS),Windows_NT) # platform: Windows
 	PLATFORM = windows
 	PLATFORM_FULL = win64
 	DIR_OUT = lib/$(PLATFORM)
+	RPATH = %CD%
 
-	LDFLAGS += -Llib/$(PLATFORM) \
-			   -L$(DIR_OUT) \
-			   -Wl,-rpath,'%CD%' \
-			   -fdeclspec
+	LDFLAGS += -fdeclspec
 
 	LDLIBS += -lgdi32 \
 			  -lwinmm \
@@ -54,10 +46,7 @@ else ifeq ($(UNAME_S),Linux) # platform: Linux
 	PLATFORM = linux
 	PLATFORM_FULL = $(PLATFORM)_$(UNAME_M)
 	DIR_OUT = lib/$(PLATFORM)
-
-	LDFLAGS += -Llib/$(PLATFORM) \
-			   -L$(DIR_OUT) \
-			   -Wl,-rpath,'$ORIGIN'
+	RPATH = $$ORIGIN
 else # unsupported platform
     $(error Unsupported platform)
 endif # platform
@@ -72,10 +61,19 @@ CFLAGS = -ffile-prefix-map=$(CURDIR)= \
 		 -fvisibility=hidden \
 		 -std=c89 \
 		 -D_GNU_SOURCE \
-		 -DGLAD_GLAPI_EXPORT \
-		 -DGLAD_GLAPI_EXPORT_BUILD \
+		 -DGLAD_API_CALL_EXPORT \
+		 -DGLAD_API_CALL_EXPORT_BUILD \
 		 -MMD \
 		 -MP
+
+LDFLAGS += -Llib/$(PLATFORM) \
+		   -L$(DIR_OUT) \
+		   -Wl,-rpath,'$(RPATH)' \
+		   -shared
+
+LDLIBS += -lm \
+		  -lmvec \
+		  -lglfw
 
 SRC = src/external/glad/gl.c \
 	  src/assets/assets.c \
@@ -113,25 +111,25 @@ SRC = src/external/glad/gl.c \
 
 OBJ = $(patsubst src/%.c,$(DIR_OBJ_BUILD)/%.o,$(SRC))
 
-.PHONY: all compile release build-examples package clean
+.PHONY: all link release build-examples package archive-$(PLATFORM) clean
 
-all: compile package
+all: link package notify
 
 $(DIR_OBJ_BUILD)/%.o: src/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
+
 -include $(OBJ:.o=.d)
 
-$(OUT2): $(OBJ)
-	$(CC) $(LDFLAGS) $^ -o $(DIR_OUT)/$@ $(LDLIBS)
+link: $(OBJ)
+	$(CC) $(LDFLAGS) $^ -o $(DIR_OUT)/$(OUT2) $(LDLIBS)
 
-release: compile package
-compile: $(OBJ)
+release: link package archive-$(PLATFORM) notify
 
-build-examples:
-	$(MAKE) -C examples/ all
+build-examples: notify
+	$(MAKE) -C examples/
 
-package:
+package: link
 	@ln -sf $(OUT2) $(DIR_OUT)/$(OUT1)
 	@ln -sf $(OUT1) $(DIR_OUT)/$(OUT0)
 	@mkdir -p \
@@ -153,12 +151,13 @@ package:
 		fossil/fossil/fossil/logs/ \
 		fossil/deps/fossil/plugins/fsl_native/big_num_separator/ \
 		fossil/deps/fossil/plugins/fsl_native/torus_noise/ \
-		fossil/lib/$(PLATFORM)/
+		fossil/$(DIR_OUT)/
 	@cp -p README.md						fossil/
 	@cp -p LICENSE version.txt				fossil/deps/fossil/
-	@cp -rp LICENSE version.txt assets/		fossil/fossil/fossil/
-	@cp -rp lib/$(PLATFORM)/*				fossil/lib/$(PLATFORM)/
-	@cp -rp lib/$(PLATFORM)/*				fossil/fossil/
+	@cp -p LICENSE version.txt				fossil/fossil/fossil/
+	@cp -rp assets/							fossil/fossil/fossil/
+	@cp -rp $(DIR_OUT)/*					fossil/$(DIR_OUT)/
+	@cp -rp $(DIR_OUT)/*					fossil/fossil/
 	@cp -rp src/common/						fossil/deps/fossil/
 	@cp -rp src/external/buildtool/			fossil/deps/fossil/external/
 	@cp -p src/external/glfw3.h				fossil/deps/fossil/external/
@@ -203,8 +202,14 @@ package:
 		fossil/deps/fossil/plugins/fsl_native/torus_noise/
 	@cp -p src/plugins/fsl_native/torus_noise/torus_sample.h \
 		fossil/deps/fossil/plugins/fsl_native/torus_noise/
+
+archive-windows: package
+
+archive-linux: package
 	@tar -cf - $(ARCHIVE).tar | gzip -c > $(ARCHIVE).tar.gz
 	@zip -ry $(ARCHIVE).zip $(NAME)
+
+notify: package
 	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION)
 
 clean:
