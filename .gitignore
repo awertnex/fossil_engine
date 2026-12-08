@@ -2,5 +2,3 @@
 /obj/
 /examples/*/obj/
 /examples/*/out/
-/deps
-/objects/
