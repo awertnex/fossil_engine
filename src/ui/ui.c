@@ -697,8 +697,12 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
 
 b8 ui_element_should_bake_internal(fsl_ui_element *element)
 {
-    if (element->render_size_gen != render_internal.size_gen ||
-            (element->parent && element->hook.parent_gen != element->parent->hook.child_gen))
+    if (element->parent)
+    {
+        if (element->hook.parent_gen != element->parent->hook.child_gen)
+            return TRUE;
+    }
+    else if (element->hook.parent_gen != render_internal.size_gen)
         return TRUE;
     return FALSE;
 }
@@ -819,8 +823,9 @@ void fsl_ui_element_bake_func(fsl_ui_element *element)
 
     if (element->parent)
         element->hook.parent_gen = element->parent->hook.child_gen;
+    else
+        element->hook.parent_gen = render_internal.size_gen;
     ++element->hook.child_gen;
-    element->render_size_gen = render_internal.size_gen;
     ui_element_bake_func_internal[element->hook.type](element);
 }
 

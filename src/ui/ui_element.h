@@ -191,7 +191,6 @@ struct fsl_ui_element
     u32 capabilities;
 
     fsl_ui_transform transform;
-    u32 render_size_gen; /* generational index for render size */
 
     fsl_ui_element *parent;
     fsl_array children;
