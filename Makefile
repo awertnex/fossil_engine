@@ -67,7 +67,7 @@ OBJ = $(patsubst %.c,$(DIR_OBJ_BUILD)/%.o,$(SRC))
 
 all: link package notify examples
 
-$(DIR_OBJ_BUILD)/%.o: src/%.c
+$(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(FSL_CFLAGS) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
 
@@ -158,15 +158,12 @@ package: link
 archive-windows: package
 
 archive-linux: package
-	@tar -cf - $(ARCHIVE).tar | gzip -c > $(ARCHIVE).tar.gz
+	@tar -cf - $(ARCHIVE).tar $(FSL_NAME) | gzip -c > $(ARCHIVE).tar.gz
 	@zip -ry $(ARCHIVE).zip $(FSL_NAME)
 
 notify: package
 	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION)
 
 clean:
-	rm -rf $(DIR_OBJ)
-	rm -rf $(FSL_DIR_OUT)/$(OUT0)*
-	rm -rf $(FSL_NAME)
-	rm -rf $(ARCHIVE)*
+	rm -rf $(DIR_OBJ) $(FSL_DIR_OUT)/$(OUT0)* $(FSL_NAME) $(ARCHIVE)*
 	$(MAKE) -C examples clean

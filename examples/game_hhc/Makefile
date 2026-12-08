@@ -25,7 +25,7 @@ OBJ = $(patsubst %.c,$(DIR_OBJ)/%.o,$(SRC))
 
 all: link package
 
-$(DIR_OBJ)/%.o: src/%.c
+$(DIR_OBJ)/%.o: $(DIR_SRC)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(DEP_CFLAGS) -MF $(@:.o=.d) -c $< -o $@
 

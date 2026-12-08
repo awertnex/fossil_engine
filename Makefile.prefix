@@ -21,7 +21,7 @@ ifeq ($(OS),Windows_NT) # platform: Windows
 else ifeq ($(UNAME_S),Linux) # platform: Linux
 	UNAME_M = $(shell uname -m)
 	PLATFORM = linux
-	PLATFORM_FULL = $(PLATFORM)_$(UNAME_M)
+	PLATFORM_FULL = $(PLATFORM)-$(UNAME_M)
 	RPATH = $$ORIGIN
 else # unsupported platform
     $(error Unsupported platform)
