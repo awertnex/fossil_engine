@@ -1,6 +1,7 @@
 # Fossil Engine - v0.22.0-dev
 
 **a headless game engine written in C89, with minimal dependencies.**
+engine repository: [Fossil Engine](https://github.com/awertnex/fossil_engine)
 
 ## Goals of This Project
 - to make 2D and/or 3D games, and general software (such as image editors, 3D
