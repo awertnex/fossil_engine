@@ -70,6 +70,8 @@ enum ui_element_capability_internal
 extern fsl_texture ui_texture_blank_internal;
 
 /**
+ *  @brief string representation of element types.
+ *
  *  @internal
  */
 extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP];
@@ -78,6 +80,13 @@ extern str str_element_type_name_internal[FSL_UI_ELEMENT_TYPE_COUNT][FSL_ID_CAP]
  *  @internal
  */
 extern u64 ui_element_memory_size_internal[FSL_UI_ELEMENT_TYPE_COUNT];
+
+/**
+ *  @brief define capabilities of every element type.
+ *
+ *  @internal
+ */
+extern u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT];
 
 /* ---- section: signatures: ui element ------------------------------------- */
 

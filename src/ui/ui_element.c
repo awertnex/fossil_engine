@@ -57,12 +57,7 @@ u64 ui_element_memory_size_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
     sizeof(fsl_ui_element_custom)
 };
 
-/**
- *  @brief define capabilities of every element type.
- *
- *  @internal
- */
-static u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
+u64 ui_element_capability_def_internal[FSL_UI_ELEMENT_TYPE_COUNT] =
 {
     /* none */
     0,
@@ -277,7 +272,6 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
     element->hook.id = element_id_curr_internal;
     element->hook.gid = element_gid_curr_internal[type];
     element->hook.type = type;
-    element->capabilities = ui_element_capability_def_internal[type];
 
     if (ui_element_push_internal(element, type) != FSL_ERR_SUCCESS)
     {
@@ -359,7 +353,7 @@ void fsl_ui_element_texture_set_func(fsl_ui_element *element, fsl_texture *textu
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXTURE))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TEXTURE))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -527,7 +521,7 @@ void fsl_ui_element_corner_size_set_func(fsl_ui_element *element, i32 slice_size
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_9_SLICE))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_9_SLICE))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -570,7 +564,7 @@ void fsl_ui_element_tint_set_func(fsl_ui_element *element,
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TINT))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TINT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -624,7 +618,7 @@ void fsl_ui_element_text_font_set_func(fsl_ui_element* element, fsl_font *font)
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TEXT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -658,7 +652,7 @@ void fsl_ui_element_text_font_size_set_func(fsl_ui_element* element, i32 size,
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TEXT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -693,7 +687,7 @@ void fsl_ui_element_text_shadow_set_func(fsl_ui_element* element, b8 use_shadow,
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TEXT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -733,7 +727,7 @@ void fsl_ui_element_text_shadow_tint_set_func(fsl_ui_element* element,
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TEXT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -773,7 +767,7 @@ i32 fsl_ui_element_text_string_set_func(fsl_ui_element* element, const str *stri
         return 0;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_TEXT))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_TEXT))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,
@@ -827,7 +821,7 @@ void fsl_ui_element_draw_callback_set_func(fsl_ui_element *element,
         return;
     }
 
-    if (!(element->capabilities & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
+    if (!(ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_CUSTOM_DRAW))
     {
         LOGERROR(FSL_ERR_TYPE_MISMATCH,
                 FSL_FLAG_LOG_NO_VERBOSE,

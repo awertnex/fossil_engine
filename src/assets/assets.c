@@ -34,6 +34,7 @@
 #include "../memory/memory.h"
 
 #include "assets.h"
+#include "assets_internal.h"
 
 #include "../external/stb_truetype.h"
 #include "../external/stb_image.h"
@@ -443,14 +444,8 @@ u32 fsl_texture_init(fsl_texture *texture,
 {
     str path_temp[FSL_PATH_CAP] = {0};
     u8 *buf = NULL;
-    fsl_asset_metadata metadata = {0};
 
-    if (fsl_asset_metadata_set(&texture->asset, FSL_ASSET_TEXTURE, name, name_id, file, path) != FSL_ERR_SUCCESS)
-        goto cleanup;
-
-    metadata = fsl_asset_metadata_get(texture->asset);
-
-    snprintf(path_temp, FSL_PATH_CAP, "%s%s", metadata.path, metadata.file);
+    snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
     if (fsl_file_is_exists(path_temp, TRUE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -459,14 +454,42 @@ u32 fsl_texture_init(fsl_texture *texture,
     {
         LOGERROR(FSL_ERR_IMAGE_LOAD_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_TEXTURE_LOAD_REASON_FAIL(metadata.name_id, "`stbi_load()` Failed"));
+                MSG_TEXTURE_LOAD_REASON_FAIL(name_id, "`stbi_load()` Failed"));
         goto cleanup;
     }
 
+    if (texture_init_internal(texture, buf, texture->size.x, texture->size.y,
+                name, name_id, file, path, format, filter,
+                grayscale, bindless) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    if (buf)
+        stbi_image_free(buf);
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+
+cleanup:
+
+    if (buf)
+        stbi_image_free(buf);
+    return fsl_err;
+}
+
+u32 texture_init_internal(fsl_texture *texture, u8 *buf, i32 size_x, i32 size_y,
+        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path,
+        const GLint format, GLint filter, b8 grayscale, b8 bindless)
+{
+    fsl_asset_metadata metadata = {0};
+
+    if (fsl_asset_metadata_set(&texture->asset, FSL_ASSET_TEXTURE, name, name_id, file, path) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    metadata = fsl_asset_metadata_get(texture->asset);
+
     glGenTextures(1, &texture->asset.id);
     glBindTexture(GL_TEXTURE_2D, texture->asset.id);
-    glTexImage2D(GL_TEXTURE_2D, 0, format,
-            texture->size.x, texture->size.y, 0, format, GL_UNSIGNED_BYTE, buf);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, size_x, size_y, 0, format, GL_UNSIGNED_BYTE, buf);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -484,10 +507,9 @@ u32 fsl_texture_init(fsl_texture *texture,
                 MSG_TEXTURE_HANDLE_CREATE(texture->bindless_handle, metadata.name_id, texture->asset.id));
     }
 
-    if (buf)
-        stbi_image_free(buf);
-
     texture->asset.initialized = TRUE;
+    texture->size.x = size_x;
+    texture->size.y = size_y;
     texture->format = format;
     texture->filter = filter;
     texture->grayscale = grayscale;
@@ -500,8 +522,6 @@ u32 fsl_texture_init(fsl_texture *texture,
 
 cleanup:
 
-    if (buf)
-        stbi_image_free(buf);
     fsl_texture_free(texture);
     return fsl_err;
 }

@@ -182,7 +182,14 @@ struct fsl_ui_element_hook
 struct fsl_ui_element
 {
     fsl_ui_element_hook hook;   /* element identifier */
-    u32 capabilities;           /* enum @ref fsl_ui_element_capability */
+
+    /**
+     *  @brief element capabilities. (e.g., expand-X, expand-Y)
+     *
+     *  @remark assigned internally.
+     */
+    u32 capabilities;
+
     fsl_ui_transform transform;
     u32 render_size_gen; /* generational index for render size */
 

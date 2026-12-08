@@ -28,6 +28,7 @@
 #include "../common/types.h"
 
 #include "../assets/assets.h"
+#include "../assets/assets_internal.h"
 #include "../assets/asset_types.h"
 #include "../engine/engine.h"
 #include "../engine/engine_assets.h"
@@ -537,6 +538,10 @@ static void ui_text_align_y_bottom_func(const str *text, fsl_glyph_render_data *
 u32 fsl_ui_init(void)
 {
     u32 i = 0;
+    u8 ui_texture_blank_buf[FSL_TEXTURE_WIDTH_MIN * FSL_TEXTURE_HEIGHT_MIN * FSL_COLOR_CHANNELS_RGBA] = {0};
+
+    memset(ui_texture_blank_buf, 0xff,
+            FSL_TEXTURE_WIDTH_MIN * FSL_TEXTURE_HEIGHT_MIN * FSL_COLOR_CHANNELS_RGBA);
 
     if (ui_text_init_internal() != FSL_ERR_SUCCESS)
         return fsl_err;
@@ -589,9 +594,10 @@ u32 fsl_ui_init(void)
     ui_core.uniform.ui.tint =
         glGetUniformLocation(fsl_shader_buf[FSL_SHADER_INDEX_UI].asset.id, "tint");
 
-    if (fsl_texture_init(&ui_texture_blank_internal,
-        "UI Blank", "ui_blank", "ui_blank.png", FSL_DIR_NAME_TEXTURES,
-        GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
+    if (texture_init_internal(&ui_texture_blank_internal, ui_texture_blank_buf,
+                FSL_TEXTURE_WIDTH_MIN, FSL_TEXTURE_HEIGHT_MIN,
+        "UI Blank", "ui_blank", NULL, NULL,
+        GL_RGBA, GL_NEAREST, FALSE, FALSE) != FSL_ERR_SUCCESS)
         return fsl_err;
 
     fsl_err = FSL_ERR_SUCCESS;
@@ -727,7 +733,7 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
         t->baked.pos.y += element->parent->transform.baked.pos.y;
     }
 
-    if ((element->capabilities & FSL_FLAG_UI_CAN_EXPAND_X) &&
+    if ((ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
             (element->hook.flag & FSL_FLAG_UI_EXPAND_X))
     {
         if (element->parent)
@@ -742,7 +748,7 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
         }
     }
 
-    if ((element->capabilities & FSL_FLAG_UI_CAN_EXPAND_Y) &&
+    if ((ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
             (element->hook.flag & FSL_FLAG_UI_EXPAND_Y))
     {
         if (element->parent)

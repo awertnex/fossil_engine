@@ -26,7 +26,6 @@
 #include "../common/api.h"
 #include "../common/types.h"
 
-#include "../math/vector.h"
 #include "../physics/physics_types.h"
 
 #include "asset_types.h"
@@ -111,7 +110,7 @@ FSLAPI u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y, b8 multisample,
 FSLAPI void fsl_fbo_free(fsl_fbo *fbo);
 
 /**
- *  @brief load image data from disk into @ref texture->buf and set texture info.
+ *  @brief load image data from disk into a texture and set texture info.
  *
  *  @param name asset display name (optional) (@ref fsl_asset_metadata_set() parameter).
  *

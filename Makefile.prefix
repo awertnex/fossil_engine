@@ -40,6 +40,6 @@ FSL_CFLAGS = -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGL
 FSL_LDFLAGS = -L$(FSL_DIR_OUT) -shared
 FSL_LDLIBS = -lmvec
 
-DEP_CFLAGS = -I../../fossil/
+DEP_CFLAGS = -I../../fossil/ -Ofast
 DEP_LDFLAGS = -L../../$(FSL_DIR_OUT)
 DEP_LDLIBS = -lfossil

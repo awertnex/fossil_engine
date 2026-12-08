@@ -282,8 +282,7 @@ u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32
         fsl_request_mouse_delta_skip();
 
         glViewport(0, 0, size.x, size.y);
-        render_internal.size.x = size.x;
-        render_internal.size.y = size.y;
+        render_internal.size = size;
         render_internal.ndc_scale.x = 2.0f / size.x;
         render_internal.ndc_scale.y = 2.0f / size.y;
         ++render_internal.size_gen;

@@ -27,6 +27,8 @@
 
 #include "../memory/memory_types.h"
 
+#include "asset_types.h"
+
 /**
  *  @brief assets memory arena.
  *
@@ -35,5 +37,29 @@
  *  initialized in @ref fsl_engine_init().
  */
 extern fsl_mem_arena mem_arena_assets_internal;
+
+/**
+ *  @brief load image data from a raw buffer into a texture and set texture info.
+ *
+ *  @internal
+ *
+ *  @param name asset display name (optional) (@ref fsl_asset_metadata_set() parameter).
+ *
+ *  @param name_id asset stable, unique name for asset-search, and logging (optional) (@ref fsl_asset_metadata_set() parameter).
+ *  naming convention: "[a-z_][a-z0-9_]*", or:
+ *      - no leading digits.
+ *      - only lowercase characters, digits 0 -> 9 and underscores.
+ *
+ *  @param file base file name (optional) (@ref fsl_asset_metadata_set() parameter).
+ *  @param path path to asset file without file name (optional) (@ref fsl_asset_metadata_set() parameter).
+ *
+ *  @param bindless use 'OpenGL' extension 'GL_ARB_bindless_texture'
+ *  (handle is in @ref texture->handle).
+ *
+ *  @return non-zero on failure and @ref fsl_err is set accordingly.
+ */
+u32 texture_init_internal(fsl_texture *texture, u8 *buf, i32 size_x, i32 size_y,
+        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path,
+        const GLint format, GLint filter, b8 grayscale, b8 bindless);
 
 #endif /* FSL_ASSETS_INTERNAL_H */
