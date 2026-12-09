@@ -24,6 +24,7 @@
 
 #include "input.h"
 
+#define GLFW_INCLUDE_NONE
 #include "../external/glfw3.h"
 
 /**
