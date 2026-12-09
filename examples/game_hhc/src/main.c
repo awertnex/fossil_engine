@@ -80,14 +80,13 @@ static void draw_everything(void);
 
 static void callback_framebuffer_size(i32 size_x, i32 size_y)
 {
+    u32 i = 0;
+
     player.camera.ratio = (f32)size_x / (f32)size_y;
     player.camera_hud.ratio = (f32)size_x / (f32)size_y;
 
-    fsl_fbo_realloc(&hhc_fbo_buf[FBO_WORLD], render->size.x, render->size.y, FALSE, 0);
-    fsl_fbo_realloc(&hhc_fbo_buf[FBO_WORLD_MSAA], render->size.x, render->size.y, TRUE, 4);
-    fsl_fbo_realloc(&hhc_fbo_buf[FBO_HUD], render->size.x, render->size.y, FALSE, 0);
-    fsl_fbo_realloc(&hhc_fbo_buf[FBO_HUD_MSAA], render->size.x, render->size.y, TRUE, 4);
-    fsl_fbo_realloc(&hhc_fbo_buf[FBO_POST_PROCESSING], render->size.x, render->size.y, FALSE, 0);
+    for (; i < FBO_COUNT; ++i)
+        fsl_fbo_realloc(&hhc_fbo_buf[i], render->size.x, render->size.y);
     g_buffer_init(&g_buf, render->size.x, render->size.y);
 
     gui_bake();

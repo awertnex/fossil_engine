@@ -18,6 +18,10 @@ static void callback_scroll(GLFWwindow *window, double xoffset, double yoffset)
 
 int main(int argc, char **argv)
 {
+    i32 i = 0;
+    u32 index = 0;
+    fsl_log_entry *log_entry = NULL;
+
     if (fsl_engine_init(argc, argv, NULL, 1920, 1080, 0) != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -74,9 +78,7 @@ page_2:
 
         /* ---- draw logger strings ----------------------------------------- */
 
-        i32 i = 0;
-        u32 index = 0;
-        fsl_log_entry *log_entry = fsl_mem_handle_get(fsl_log_core.buf);
+        log_entry = fsl_mem_handle_get(fsl_log_core.buf);
         for (i = 46; i > 0; --i)
         {
             index = fsl_mod_i32(fsl_log_core.cursor - i - scrool, FSL_LOGGER_HISTORY_MAX);

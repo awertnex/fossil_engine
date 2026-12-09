@@ -34,6 +34,7 @@ and this project adheres to
     - `fsl_ui_element_text_shadow_tint_rgba_set()`: set label tint in
       RGBA format.
     - `fsl_ui_element_text_string_set()`: set label string.
+- add parameters `multisample` and `samples` to struct `fsl_fbo`.
 
 #### changed
 - update buildtool version to `v1.9.0`.
@@ -44,6 +45,8 @@ and this project adheres to
 
 #### removed
 - remove parameter `roll` from function `fsl_projection_perspective_update()`.
+- remove parameters `multisample` and `samples` from function
+  `fsl_fbo_realloc()` because they're now cached in the struct itself.
 
 #### fixed
 - fix roll rotation in function `fsl_projection_perspective_update()`.

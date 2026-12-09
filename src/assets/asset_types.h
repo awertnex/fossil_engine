@@ -163,6 +163,8 @@ struct fsl_fbo
     GLuint fbo;
     GLuint color_buf;
     GLuint rbo;
+    b8 multisample;
+    u32 samples;
 }; /* fsl_fbo */
 
 struct fsl_texture

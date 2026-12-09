@@ -305,6 +305,8 @@ u32 fsl_fbo_init(fsl_fbo *fbo, i32 size_x, i32 size_y, fsl_mesh *mesh_fbo,
     }
 
     fbo->asset.initialized = TRUE;
+    fbo->multisample = multisample;
+    fbo->samples = samples;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 mesh_fbo_init:
@@ -353,18 +355,18 @@ cleanup:
     return fsl_err;
 }
 
-u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y, b8 multisample, u32 samples)
+u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y)
 {
     GLuint status = 0;
 
     glBindFramebuffer(GL_FRAMEBUFFER, fbo->fbo);
 
-    if (multisample)
+    if (fbo->multisample)
     {
         /* ---- color buffer ------------------------------------------------ */
 
         glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, fbo->color_buf);
-        glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, GL_RGBA,
+        glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, fbo->samples, GL_RGBA,
                 size_x, size_y, GL_TRUE);
 
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
@@ -373,7 +375,7 @@ u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y, b8 multisample, u32 sa
         /* ---- render buffer ----------------------------------------------- */
 
         glBindRenderbuffer(GL_RENDERBUFFER, fbo->rbo);
-        glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples,
+        glRenderbufferStorageMultisample(GL_RENDERBUFFER, fbo->samples,
                 GL_DEPTH_COMPONENT24, size_x, size_y);
     }
     else

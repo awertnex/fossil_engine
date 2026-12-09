@@ -291,8 +291,8 @@ u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32
                     "fsl_render_settings_update().render_internal.screen_buf") != FSL_ERR_SUCCESS)
             return fsl_err;
 
-        fsl_fbo_realloc(&fsl_core.fbo, render_internal.size.x, render_internal.size.y, FALSE, 4);
-        fsl_fbo_realloc(&fsl_core.fbo_msaa,render_internal.size.x, render_internal.size.y, TRUE, 4);
+        fsl_fbo_realloc(&fsl_core.fbo, render_internal.size.x, render_internal.size.y);
+        fsl_fbo_realloc(&fsl_core.fbo_msaa, render_internal.size.x, render_internal.size.y);
 
         if (callback_framebuffer_size)
             callback_framebuffer_size(size.x, size.y);
