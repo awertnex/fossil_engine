@@ -1,0 +1,2 @@
+-Ifossil
+-std=c89

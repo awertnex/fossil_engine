@@ -1,3 +1,6 @@
+#ifndef BUILDTOOL_PLATFORM_H
+#define BUILDTOOL_PLATFORM_H
+
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -21,13 +24,11 @@
  *  SOFTWARE.
  */
 
-#ifndef BUILDTOOL_PLATFORM_H
-#define BUILDTOOL_PLATFORM_H
-
 #include "common.h"
 #include "diagnostics.h"
 #include "logger.h"
 #include "memory.h"
+#include "platform_shared.h"
 
 #if defined(PLATFORM_LINUX)
 #   include "platform_linux.h"
@@ -37,23 +38,27 @@
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! @param log enable/disable logging.
+/**
+ *  @param log enable/disable logging.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 is_file_exists(const str *name, b8 log);
 
-/*! @return non-zero on failure and @ref build_err is set accordingly.
+/**
+ *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 is_dir(const str *name);
 
-/*! @param log enable/disable logging.
+/**
+ *  @param log enable/disable logging.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 is_dir_exists(const str *name, b8 log);
 
-/*! @brief make directory `path` if it doesn't exist.
+/**
+ *  @brief make directory `path` if it doesn't exist.
  *
  *  @remark failure includes "directory already exists".
  *
@@ -61,11 +66,24 @@ extern u32 is_dir_exists(const str *name, b8 log);
  */
 extern u32 make_dir(const str *path);
 
-/*! @brief change current working directory.
+/**
+ *  @brief change current working directory.
  */
 extern int change_dir(const str *path);
 
-/*! @brief get file type of `name` and store in `type`.
+/**
+ *  @brief make symbolic link to `from` named `to`.
+ *
+ *  @param overwrite enable/disable overwriting symlink if exists.
+ *
+ *  @remark failure includes "link already exists".
+ *
+ *  @return non-zero on failure and @ref build_err is set accordingly.
+ */
+extern u32 make_symlink(const str *from, const str *to, b8 overwrite);
+
+/**
+ *  @brief get file type of `name` and store in `type`.
  *
  *  @param type pointer to u32 to store file type,
  *  can be one of the enum values at @ref file_type_index.
@@ -76,7 +94,8 @@ extern int change_dir(const str *path);
  */
 extern u32 get_file_type(const str *name, u32 *type);
 
-/*! @param dst pointer to `NULL` buffer to store file contents.
+/**
+ *  @param dst pointer to `NULL` buffer to store file contents.
  *  @remark `dst` is allocated file size, + 1 if `terminate` is `TRUE`.
  *
  *  @param format read file `name` using `format` (@ref fopen() parameter).
@@ -87,13 +106,24 @@ extern u32 get_file_type(const str *name, u32 *type);
  */
 extern u64 get_file_contents(const str *name, void **dst, u64 size, b8 terminate);
 
-/*! @brief get directory entries at `name`.
+/**
+ *  @brief get directory entries at `name`.
  *
  *  @return `(bt_buf){0}` on failure and @ref build_err is set accordingly.
  */
 extern bt_buf get_dir_contents(const str *name);
 
-/*! @brief copy `src` into `dst`, preserve permissions and modification time.
+/**
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
+ *
+ *  @brief apply stats at `stats` to file at `path`.
+ */
+extern void apply_file_stats_internal(const str *path, struct stat *stats);
+
+/**
+ *  @brief copy `src` into `dst`, preserve permissions and modification time.
  *
  *  @remark can overwrite files and symlinks.
  *
@@ -101,7 +131,8 @@ extern bt_buf get_dir_contents(const str *name);
  */
 extern u32 copy_file(const str *src, const str *dst);
 
-/*! @brief copy `src` into `dst`, preserve all permissions and modification times.
+/**
+ *  @brief copy `src` into `dst`, preserve all permissions and modification times.
  *
  *  @param contents_only
  *      TRUE: copy directory contents of `src` and place inside `dst`.
@@ -113,17 +144,19 @@ extern u32 copy_file(const str *src, const str *dst);
  */
 extern u32 copy_dir(const str *src, const str *dst, b8 contents_only);
 
-/*! @brief get calloc'd string of resolved `name`.
+/**
+ *  @brief get calloc'd string of resolved `name`.
  *
  *  @return `NULL` on failure and @ref build_err is set accordingly.
  */
 extern str *get_path_absolute(const str *name);
 
-/*! -- INTERNAL USE ONLY --;
- *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
- *
+/**
  *  @brief get real path.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @param path relative path.
  *  @param path_real result/canonical `path`, ending with slash (`/`).
@@ -132,25 +165,28 @@ extern str *get_path_absolute(const str *name);
  */
 extern u32 get_path_absolute_internal(const str *path, str *path_real);
 
-/*! @brief get calloc'd string of executable's path, slash (`/`) and null (`\0`) terminated.
+/**
+ *  @brief get calloc'd string of executable's path, slash (`/`) and null (`\0`) terminated.
  *
  *  @return `NULL` on failure and @ref build_err is set accordingly.
  */
 extern str *get_path_bin_root(void);
 
-/*! -- INTERNAL USE ONLY --;
- *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
- *
+/**
  *  @brief get current path of binary/executable, assign allocated path string to `path`.
+ *
+ *  @internal
+ *
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 get_path_bin_root_internal(str *path);
 
-/*! @brief execute command in a separate child process (based on @ref execvp()).
+/**
+ *  @brief execute command in a separate child process (based on @ref execvp()).
  *
- *  -- IMPLEMENTATION: platform_<PLATFORM>.h --;
+ *  implemented in `platform_<PLATFORM>.h`.
  *
  *  @param cmd command and args to execute.
  *  @param cmd_name command name (for logging).
@@ -158,26 +194,6 @@ extern u32 get_path_bin_root_internal(str *path);
  *  @return non-zero on failure and @ref build_err is set accordingly.
  */
 extern u32 exec(bt_buf *cmd, str *cmd_name);
-
-/*! @brief append @ref SLASH_NATIVE onto `path` if `path` not ending in @ref SLASH_NATIVE, null (`\n`) terminated.
- *
- *  @remark @ref build_err is set accordingly on failure.
- */
-extern void check_slash(str *path);
-
-/*! @brief change all backslashes (`\`) to slashes ('\').
- *
- *  @remark @ref build_err is set accordingly on failure.
- */
-extern void posix_slash(str *path);
-
-/*! @brief get base name of `path`.
- *
- *  @param size max size of `dst` to use.
- *
- *  @return non-zero on failure and @ref build_err is set accordingly.
- */
-extern u32 get_base_name(const str *path, str *dst, u64 size);
 
 /* ---- section: implementation --------------------------------------------- */
 
@@ -286,6 +302,34 @@ int change_dir(const str *path)
     LOGTRACE(TRUE,
             logger_stringf("Working Directory Changed to '%s'\n", path));
     return success;
+}
+
+u32 make_symlink(const str *from, const str *to, b8 overwrite)
+{
+    if (overwrite && is_file_exists(to, FALSE) == ERR_SUCCESS)
+        remove(to);
+
+    if (symlink(from, to) == 0)
+    {
+        LOGTRACE(FALSE,
+                logger_stringf("Symlink Created '%s' -> '%s'\n", from, to));
+        build_err = ERR_SUCCESS;
+        return build_err;
+    }
+
+    switch (errno)
+    {
+        case EEXIST:
+            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
+                    logger_stringf("Failed to Create Symlink '%s' -> '%s', Symlink Already Exists\n", from, to));
+            break;
+
+        default:
+            LOGERROR(ERR_SYMLINK_CREATE_FAIL, TRUE,
+                    logger_stringf("Failed to Create Symlink '%s' -> '%s'\n", from, to));
+    }
+
+    return build_err;
 }
 
 u32 get_file_type(const str *name, u32 *type)
@@ -450,7 +494,6 @@ u32 copy_file(const str *src, const str *dst)
     u64 len = 0;
     u32 file_type = 0;
     struct stat stats = {0};
-    struct timespec ts[2] = {0};
 
     if (is_file_exists(src, TRUE) != ERR_SUCCESS)
             return build_err;
@@ -531,19 +574,7 @@ u32 copy_file(const str *src, const str *dst)
             break;
     }
 
-    if (stats.st_atim.tv_nsec == 0)
-        stats.st_atim.tv_nsec = 1;
-    else if (stats.st_atim.tv_nsec >= 1000000000L)
-        stats.st_atim.tv_nsec = 1000000000L - 1;
-
-    if (stats.st_mtim.tv_nsec == 0)
-        stats.st_mtim.tv_nsec = 1;
-    else if (stats.st_mtim.tv_nsec >= 1000000000L)
-        stats.st_mtim.tv_nsec = 1000000000L - 1;
-
-    ts[0] = stats.st_atim;
-    ts[1] = stats.st_mtim;
-    utimensat(AT_FDCWD, str_dst, ts, AT_SYMLINK_NOFOLLOW);
+    apply_file_stats_internal(str_dst, &stats);
 
     build_err = ERR_SUCCESS;
     return build_err;
@@ -558,7 +589,6 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
     str out_dir[PATH_CAP] = {0};
     u64 i = 0;
     struct stat stats = {0};
-    struct timespec ts[2] = {0};
 
     if (is_dir_exists(src, TRUE) != ERR_SUCCESS)
         return build_err;
@@ -611,19 +641,7 @@ u32 copy_dir(const str *src, const str *dst, b8 contents_only)
         LOGWARNING(ERR_FILE_STAT_FAIL, FALSE,
                 logger_stringf("Failed to Copy Directory Permissions '%s' -> '%s', 'bt_stat()' Failed\n", str_src, str_dst));
 
-    if (stats.st_atim.tv_nsec == 0)
-        stats.st_atim.tv_nsec = 1;
-    else if (stats.st_atim.tv_nsec >= 1000000000L)
-        stats.st_atim.tv_nsec = 1000000000L - 1;
-
-    if (stats.st_mtim.tv_nsec == 0)
-        stats.st_mtim.tv_nsec = 1;
-    else if (stats.st_mtim.tv_nsec >= 1000000000L)
-        stats.st_mtim.tv_nsec = 1000000000L - 1;
-
-    ts[0] = stats.st_atim;
-    ts[1] = stats.st_mtim;
-    utimensat(AT_FDCWD, str_dst, ts, 0);
+    apply_file_stats_internal(str_dst, &stats);
 
     build_err = ERR_SUCCESS;
     return build_err;
@@ -694,107 +712,6 @@ str *get_path_bin_root(void)
 
     build_err = ERR_SUCCESS;
     return result;
-}
-
-void check_slash(str *path)
-{
-    u64 len = 0;
-
-    if (!path)
-    {
-        build_err = ERR_POINTER_NULL;
-        return;
-    }
-
-    len = strlen(path);
-    if (len >= PATH_CAP - 1)
-    {
-        build_err = ERR_PATH_TOO_LONG;
-        return;
-    }
-
-    if (path[len - 1] == '/' || path[len - 1] == '\\')
-    {
-        build_err = ERR_SUCCESS;
-        return;
-    }
-
-    path[len] = SLASH_NATIVE;
-    path[len + 1] = 0;
-    build_err = ERR_SUCCESS;
-}
-
-void posix_slash(str *path)
-{
-    u64 len = 0, i = 0;
-
-    if (!path)
-    {
-        build_err = ERR_POINTER_NULL;
-        return;
-    }
-
-    len = strlen(path);
-
-    for (i = 0; i < len; ++i)
-    {
-        if (path[i] == '\\')
-            path[i] = '/';
-    }
-
-    build_err = ERR_SUCCESS;
-}
-
-u32 get_base_name(const str *path, str *dst, u64 size)
-{
-    i64 i = 0;
-    u64 len = 0;
-    str path_resolved[PATH_CAP] = {0};
-
-    if (size == 0)
-    {
-        LOGERROR(ERR_SIZE_TOO_SMALL, TRUE,
-                logger_stringf("Failed to Get Base Name of '%s', 'size' Too Small\n", path));
-        return build_err;
-    }
-
-    if (!path || !path[0] || !dst)
-    {
-        LOGERROR(ERR_POINTER_NULL, TRUE,
-                "Failed to Get Base Name, Pointer NULL\n");
-        return build_err;
-    }
-
-    len = strlen(path);
-    if (len >= PATH_CAP - 1)
-    {
-        LOGERROR(ERR_PATH_TOO_LONG, TRUE,
-                logger_stringf("Failed to Get Base Name of '%s', Path Too Long\n", path));
-        return build_err;
-    }
-
-    snprintf(path_resolved, PATH_CAP, "%s", path);
-    posix_slash(path_resolved);
-
-    i = (i64)len - 1;
-    if (path_resolved[i] == '/')
-    {
-        if (i == 0)
-        {
-            dst[0] = '/';
-            build_err = ERR_SUCCESS;
-            return build_err;
-        }
-        else --i;
-    }
-
-    while (i > 0 && path_resolved[i - 1] != '/')
-        --i;
-
-    snprintf(dst, size, "%s", path_resolved + i);
-
-    build_err = ERR_SUCCESS;
-    return build_err;
 }
 
 #endif /* BUILDTOOL_PLATFORM_H */

@@ -28,8 +28,15 @@
 
 #include "input_key_codes.h"
 
-#define FSL_MOUSE_BUTTONS_MAX 8
 #define FSL_KEYBOARD_KEYS_MAX 120
+
+/**
+ *  the last 3 are definitions for 'left', 'middle' and 'right'.
+ */
+#define FSL_MOUSE_BUTTONS_MAX 11
+
+#define FSL_KEY_CODES_MAX (FSL_KEYBOARD_KEYS_MAX + FSL_MOUSE_BUTTONS_MAX)
+
 #define FSL_DOUBLE_PRESS_TIME_INTERVAL 0.25
 
 typedef struct fsl_key_bind fsl_key_bind;
@@ -48,23 +55,22 @@ typedef enum fsl_mod_key
 
 struct fsl_key_bind
 {
-    u32 key;
+    u32 code;
     u32 mod; /* enum @ref fsl_mod_key_flag (internal enum) */
 }; /* fsl_key_bind */
 
 /**
  *  @brief setup a key binding (key combination).
  *
- *  @param key a keyboard key or mouse button.
+ *  @param code a keyboard key or mouse button.
  *  @param shift left or right shift.
  *  @param ctrl left or right ctrl.
  *  @param alt left or right alt.
  *  @param super left or right super.
  *
- *
  *  @return `(fsl_key_bind){0}` on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI fsl_key_bind fsl_key_bind_init(fsl_keyboard_key key,
+FSLAPI fsl_key_bind fsl_key_bind_init(fsl_key_code code,
         fsl_mod_key shift, fsl_mod_key ctrl, fsl_mod_key alt, fsl_mod_key super);
 
 FSLAPI b8 fsl_is_mouse_press(fsl_key_bind button);

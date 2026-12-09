@@ -10,7 +10,7 @@
 #include "deps/fossil/time/time.h"
 
 #include "chunking/chunking.h"
-#include "gui/gui.h"
+#include "gui/gui_menus.h"
 #include "terrain/terrain.h"
 
 #include "h/config_internal.h"
@@ -28,12 +28,14 @@ world_info world = {0};
 
 u32 world_init(str *name, u64 seed, hhc_player *p)
 {
+    if (core.flag.world_loaded)
+        return *GAME_ERR;
+
     world_dir_init(name);
     if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != HHC_ERR_WORLD_EXISTS)
         return *GAME_ERR;
 
-    world_load(&world, name, seed);
-    if (*GAME_ERR != FSL_ERR_SUCCESS && *GAME_ERR != HHC_ERR_WORLD_EXISTS)
+    if (world_load(&world, name, seed) != FSL_ERR_SUCCESS)
         return *GAME_ERR;
 
     if (chunking_init(&p->ch_delta) != FSL_ERR_SUCCESS)
@@ -44,9 +46,7 @@ u32 world_init(str *name, u64 seed, hhc_player *p)
 
     core.flag.hud = TRUE;
     core.flag.world_loaded = TRUE;
-    core.debug.chunk_gizmo = TRUE;
-    disable_cursor;
-    center_cursor;
+    gui_request_menu_open(MENU_ID_NONE);
 
     *GAME_ERR = FSL_ERR_SUCCESS;
     return *GAME_ERR;
@@ -89,11 +89,12 @@ u32 world_dir_init(const str *world_name)
 
     snprintf(string, FSL_PATH_CAP, GAME_DIR_NAME_WORLDS"%s", world_name);
     fsl_slash_check(string);
-    fsl_slash_normalize(string);
+    fsl_slash_posix(string);
 
     if (fsl_dir_is_exists(string, FALSE) == FSL_ERR_SUCCESS)
     {
         snprintf(world.path, FSL_PATH_CAP, "%s", string);
+        *GAME_ERR = HHC_ERR_WORLD_EXISTS;
         return *GAME_ERR;
     }
 
@@ -128,7 +129,7 @@ u32 world_load(world_info *world, const str *world_name, u64 seed)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
-                "Failed to Load World, World Name Empty");
+                "Failed to Load World, World Name Empty\n");
         return *GAME_ERR;
     }
 
@@ -215,7 +216,7 @@ void world_update(hhc_player *p)
     /* player camera shouldn't move when a menu is open,
      * so we pass this to the camera function.
      */
-    b8 should_the_mouse_move_the_3d_camera = !state_menu_depth && !core.flag.super_debug && !(p->flag & FLAG_PLAYER_DEAD);
+    b8 should_the_mouse_move_the_3d_camera = !gui_menu_id_get() && !core.flag.super_debug && !(p->flag & FLAG_PLAYER_DEAD);
 
     world.tick = world.tick_start + (u64)((f64)render->time * FSL_NSEC2SEC * WORLD_TICK_SPEED);
     world.days = world.tick / SET_DAY_TICKS_MAX;
@@ -226,9 +227,11 @@ void world_update(hhc_player *p)
     if (MODE_INTERNAL_LOAD_CHUNKS &&
             fsl_dir_is_exists(fsl_stringf("%s"GAME_DIR_WORLD_NAME_CHUNKS,
                     world.path), TRUE) == FSL_ERR_SUCCESS)
+    {
         chunking_update(p->ch, &p->ch_delta, p->hit);
+    }
     player_target_update(p);
 
-    fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection, FALSE);
-    fsl_projection_perspective_update(p->camera_ui, &p->camera_ui.projection, FALSE);
+    fsl_projection_perspective_update(p->camera_hud, &p->camera_hud.projection);
+    fsl_projection_perspective_update(p->camera_ui, &p->camera_ui.projection);
 }

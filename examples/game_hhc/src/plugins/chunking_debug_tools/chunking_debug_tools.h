@@ -3,6 +3,8 @@
 
 #include "deps/fossil/assets/asset_types.h"
 
+#include "../../chunking/chunking.h"
+
 #define CHUNK_GIZMO_REFRESH_RATE 30 /* fps */
 
 /**
@@ -28,8 +30,6 @@
 #define CHUNK_DEBUG_COLOR_DONE_AIR          color_v4_to_hex(1.000f, 1.000f, 1.000f, 0.392f)
 
 #define CHUNK_DEBUG_COLOR_BIAS_INFLUENCE 0.10f
-#define CHUNK_GIZMO_PIXEL_HEIGHT 80
-#define CHUNK_GIZMO_Z_LAYER_HEIGHT 0.03f
 
 enum chunk_debug_color_index
 {
@@ -47,11 +47,39 @@ enum chunk_debug_color_index
 }; /* chunk_debug_color_index */
 
 extern v4u8 chunk_debug_color[CHUNK_DEBUG_COLOR_COUNT];
-extern f32 chunk_gizmo_layer_position[CHUNK_DEBUG_COLOR_COUNT];
 
-void chunk_debug_chunk_gizmo_bake(void);
+/**
+ *  @brief initialize resources required by chunk debug tools.
+ *
+ *  @return non-zero on failure and @ref *GAME_ERR is set accordingly.
+ */
+u32 chunk_debug_tools_init(fsl_len chunk_count);
+
+void chunk_debug_tools_free(void);
+
+/**
+ *  @brief bake chunk gizmo UI elements.
+ */
+void chunk_debug_chunk_gizmo_ui_bake(void);
+
+/**
+ *  @brief draw chunk gizmo.
+ */
 void chunk_debug_chunk_gizmo_draw(const fsl_camera *camera);
-void chunk_debug_scheduler_visualizer_draw(const fsl_camera *camera);
+
+/**
+ *  @brief write single entry to chunk gizmo buffer.
+ */
+void chunk_debug_chunk_gizmo_write(const hhc_chunk *chunk);
+
+/**
+ *  @brief upload entire chunk gizmo buffer to VRAM.
+ */
+void chunk_debug_chunk_gizmo_bake(void);
+
+/**
+ *  @brief draw chunk scheduler visualizer.
+ */
+void chunk_debug_chunk_scheduler_visualizer_draw(const fsl_camera *camera);
 
 #endif /* HHC_CHUNKING_DEBUG_TOOLS_H */
-

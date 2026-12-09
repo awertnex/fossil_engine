@@ -1,6 +1,7 @@
-# Fossil Engine - v0.22.0-beta
+# Fossil Engine - v0.23.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
+engine repository: [Fossil Engine](https://github.com/awertnex/fossil_engine)
 
 ## Goals of This Project
 - to make 2D and/or 3D games, and general software (such as image editors, 3D
@@ -19,33 +20,33 @@
 - quick examples using the engine are in the directory `examples/`
 
 ## Engine Modules
-- `src/external/`: engine's external dependencies.
-- `src/common/`: most important module, has common definitions, base data types,
+- `common/`: most important module, has common definitions, base data types,
   error codes and API control.
-- `src/file_io/`: file i/o, creating, copying, moving files/directories and
-  path-handling.
-- `src/string/`: string handling, token-searching and basic hashing algorithms.
-- `src/math/`: math functions, perlin noise functions and some RNG stuff.
-- `src/logger/`: engine's logging system, prints to the command line and an
+- `external/`: engine's external dependencies.
+- `file_io/`: file i/o, creating, copying, moving files/directories and
+- `process/`: executing external commands and general process management.
+- `time/`: time functions, get time, delta time, limit framerate.
+- `string/`: string handling, token-searching and basic hashing algorithms.
+- `math/`: math functions, perlin noise functions and some RNG stuff.
+- `logger/`: engine's logging system, prints to the command line and an
   internal history buffer.
-- `src/assets/`: asset handling and pipeline, handles fonts, textures, meshes,
+- `assets/`: asset handling and pipeline, handles fonts, textures, meshes,
   camera and projection and graphics API buffers.
-- `src/engine/`: engine's entry point, main functions and engine's own assets.
-- `src/h/`: old global directory for headers, all headers used to be here.
-  (still used, but should be removed in the future.)
-- `src/input/`: keyboard and mouse input handling.
-- `src/memory/`: memory handling, memory arenas, with some security checks.
-- `src/physics/`: physics-handling, collisions and forces.
-- `src/plugins/`: any external plug-ins that use the engine. (right now plug-ins
+- `engine/`: engine's entry point, main functions and engine's own assets.
+- `input/`: keyboard and mouse input handling.
+- `memory/`: memory handling, memory arenas, with some security checks.
+- `physics/`: physics-handling, collisions and forces.
+- `plugins/`: any external plug-ins that use the engine. (right now plug-ins
   are compiled directly into the engine binary.)
-- `src/shaders/`: pre-processing, hot-reloading and fall-back for the graphics
+- `shaders/`: pre-processing, hot-reloading and fall-back for the graphics
   API's shaders.
-- `src/ui/`: UI library, panels, buttons and interactivity.
-- `src/buildtool_config.h`: definitions and functions that the linking software
+- `ui/`: UI library, panels, buttons, custom drawables and interactivity.
+- `buildtool_config.h`: definitions and functions that the linking software
   can use to build with the engine.
-- `src/fossil_engine.h`: header that includes the entire engine.
+- `fossil_engine.h`: include the entire engine.
 
 ## Quick Examples
+
 - a simple window:
 ```c
 #include "fossil/fossil_engine.h" /* or wherever it's located */
@@ -59,7 +60,7 @@ int main(int argc, char **argv)
 
     bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
 
-    while (fsl_engine_running(NULL)) /* main loop function */
+    while (fsl_engine_is_running(NULL)) /* main loop function */
     {
         glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 
@@ -74,6 +75,41 @@ cleanup:
 }
 ```
 
+- a simple UI panel:
+```c
+#include "fossil/fossil_engine.h"
+
+fsl_key_bind bind_quit = {0};
+
+int main(int argc, char **argv)
+{
+    if (fsl_engine_init(argc, argv, NULL, 800, 800, 0) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    bind_quit = fsl_key_bind_init(FSL_KEY_Q, 0, 0, 0, 0);
+
+    fsl_ui_element_init(&element_parent, /* initialize, with engine defaults */
+            FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_bake(&element_parent); /* ready panel for rendering */
+
+    while (fsl_engine_is_running(NULL))
+    {
+        if (fsl_is_key_press(bind_quit))
+            fsl_request_engine_close();
+
+        fsl_ui_start(TRUE); /* TRUE for "clear framebuffer" */
+        fsl_ui_element_draw(&element_parent);
+        fsl_ui_stop();
+        fsl_fbo_blit(0);
+    }
+
+cleanup:
+
+    fsl_engine_close();
+    return 0;
+}
+```
+
 ## Supported Platforms
 - Linux x86_64
 - Windows (broken right now)
@@ -81,7 +117,7 @@ cleanup:
 ## Dependencies (already bundled)
 
 - [buildtool](https://github.com/awertnex/buildtool) (v1.8.7): build tool used
-  to build the engine
+  to build the engine (optional, you can use make instead)
 - [glfw](https://github.com/glfw/glfw) (v3.4): platform-independent windowing
   (headers modified)
     - modifications: remove `__cplusplus` guard, since the engine is C-only
@@ -110,6 +146,9 @@ cleanup:
         - (subset: U+0000-U+00ff): dejavu_sans_mono_latin_1.ttf
 
 ## Build From Source
+
+a Makefile has been added alongside `buildtool`, both produce the same result,
+but make is more efficient.
 
 >**NOTES:**
 >- for release build, run `./build release`.
@@ -174,6 +213,6 @@ additional build arguments:
 
 ## Contributing:
 contributions will open by project version `1.0.0`, if you'd like to contribute,
-be mindful of the contributing rules and guidelines at
+read the contributing rules and guidelines at
 [CONTRIBUTING.md](https://github.com/awertnex/fossil_engine/blob/main/CONTRIBUTING.md),
 have fun programming.

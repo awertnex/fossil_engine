@@ -64,9 +64,13 @@ u32 fsl_mem_array_push_func(fsl_array *array, void *data, u64 size)
 {
     void *buf_temp = NULL;
 
-    if (!array->buf && fsl_mem_map((void*)&array->buf, MEM_ALLOC_SIZE_MIN,
-                "fsl_mem_array_push_func().array->buf") != FSL_ERR_SUCCESS)
-        return fsl_err;
+    if (!array->buf)
+    {
+        if (fsl_mem_map((void*)&array->buf, MEM_ALLOC_SIZE_MIN,
+                    "fsl_mem_array_push_func().array->buf") != FSL_ERR_SUCCESS)
+            return fsl_err;
+        array->cap = MEM_ALLOC_SIZE_MIN;
+    }
 
     if (size >= array->cap - array->cursor)
     {

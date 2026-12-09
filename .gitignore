@@ -1,3 +1,6 @@
-/fossil/
+/fossil*
+/obj/
+/examples/*/obj/
 /examples/*/out/
-/deps
+/lib/linux/libfossil*
+/lib/windows/fossil*

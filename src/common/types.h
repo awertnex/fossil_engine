@@ -6,7 +6,6 @@
  *  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
- *
  *  Unless required by applicable law or agreed to in writing, software
  *  distributed under the License is distributed on an "AS IS" BASIS,
  *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -101,5 +100,25 @@ typedef struct fsl_key_value
     u64 size_key;   /* size of each key, in bytes */
     u64 size_val;   /* size of each val, in bytes */
 } fsl_key_value;
+
+/* ---- section: assertions ------------------------------------------------- */
+
+/* properly define static assertions */
+#if defined(__clang__) || defined(__GNUC__)
+#   define STATIC_ASSERT _Static_assert
+#else
+#   define STATIC_ASSERT static_assert
+#endif
+
+STATIC_ASSERT(sizeof(u8) == 1, "Expected u8 to Be 1 Byte.");
+STATIC_ASSERT(sizeof(u16) == 2, "Expected u16 to Be 2 Bytes.");
+STATIC_ASSERT(sizeof(u32) == 4, "Expected u32 to Be 4 Bytes.");
+STATIC_ASSERT(sizeof(u64) == 8, "Expected u64 to Be 8 Bytes.");
+STATIC_ASSERT(sizeof(i8) == 1, "Expected i8 to Be 1 Byte.");
+STATIC_ASSERT(sizeof(i16) == 2, "Expected i16 to Be 2 Bytes.");
+STATIC_ASSERT(sizeof(i32) == 4, "Expected i32 to Be 4 Bytes.");
+STATIC_ASSERT(sizeof(i64) == 8, "Expected i64 to Be 8 Bytes.");
+STATIC_ASSERT(sizeof(f32) == 4, "Expected f32 to Be 4 Bytes.");
+STATIC_ASSERT(sizeof(f64) == 8, "Expected f64 to Be 8 Bytes.");
 
 #endif /* FSL_TYPES_H */

@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_PLATFORM_WIN_H
 #define BUILDTOOL_PLATFORM_WIN_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -27,14 +25,41 @@
  */
 
 #include "common.h"
-
-#include <windows.h>
-#include <direct.h>
-
 #include "logger.h"
 #include "memory.h"
+#include "platform_shared.h"
+
+#include <minwindef.h>
+#include <wtypes.h>
+
+#include <fileapi.h>
+#include <handleapi.h>
+#include <io.h>
+#include <processthreadsapi.h>
+#include <synchapi.h>
+#include <winbase.h>
+#include <winnt.h>
 
 /* ---- section: implementation --------------------------------------------- */
+
+void apply_file_stats_internal(const str *path, struct stat *stats)
+{
+    struct timespec ts[2] = {0};
+
+    if (stats->st_atime == 0)
+        stats->st_atime = 1;
+    else if (stats->st_atime >= 1000000000L)
+        stats->st_atime = 1000000000L - 1;
+
+    if (stats->st_mtime == 0)
+        stats->st_mtime = 1;
+    else if (stats->st_mtime >= 1000000000L)
+        stats->st_mtime = 1000000000L - 1;
+
+    ts[0] = stats->st_atime;
+    ts[1] = stats->st_mtime;
+    utimensat(AT_FDCWD, path, ts, AT_SYMLINK_NOFOLLOW);
+}
 
 u32 get_path_absolute_internal(const str *path, str *path_real)
 {

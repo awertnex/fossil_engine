@@ -1,6 +1,5 @@
 #include "../../../fossil/deps/fossil/fossil_engine.h"
 
-fsl_texture *texture_p = NULL;
 fsl_render *render = {0};
 fsl_key_bind bind_quit = {0};
 fsl_key_bind bind_bigger_x = {0};
@@ -15,9 +14,9 @@ fsl_key_bind bind_element_attach = {0};
 fsl_key_bind bind_switch_workspace = {0};
 fsl_texture texture = {0};
 fsl_texture texture_9s = {0};
-fsl_ui_element_sprite element_parent = {0};
-fsl_ui_element_sprite element_child = {0};
-fsl_ui_element_panel element_panel = {0};
+fsl_ui_element element_parent = {0};
+fsl_ui_element element_child = {0};
+fsl_ui_element element_panel = {0};
 v2f32 scale = {0};
 v2i32 align = {0};
 
@@ -81,12 +80,12 @@ void fuck(fsl_ui_event event, void *data)
 
 void enter(fsl_ui_event event, void *data)
 {
-    fsl_ui_element_texture_set(event.caller, &texture_p[FSL_TEXTURE_INDEX_PANEL_ACTIVE]);
+    fsl_ui_element_texture_set(event.caller, &fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_ACTIVE]);
 }
 
 void leave(fsl_ui_event event, void *data)
 {
-    fsl_ui_element_texture_set(event.caller, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
+    fsl_ui_element_texture_set(event.caller, &fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
 }
 
 int main(int argc, char **argv)
@@ -101,8 +100,6 @@ int main(int argc, char **argv)
     if (fsl_texture_init(&texture_9s, "Button", "button", "button.png", "assets/",
                 GL_RGBA, GL_NEAREST, FSL_COLOR_CHANNELS_RGBA, FALSE, FALSE) != FSL_ERR_SUCCESS)
         goto cleanup;
-
-    texture_p = fsl_mem_handle_get(fsl_texture_buf);
 
     render = fsl_render_get();
 
@@ -124,7 +121,7 @@ int main(int argc, char **argv)
     align.y = -1;
 
     /* element: parent */
-    fsl_ui_element_type_set(&element_parent, FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_init(&element_parent, FSL_UI_ELEMENT_TYPE_SPRITE);
     fsl_ui_element_texture_set(&element_parent, &texture);
     fsl_ui_element_uv_set(&element_parent, 0, 0, 177, 177);
     fsl_ui_element_position_set(&element_parent, 0, 0, 0, 0, 0, 0);
@@ -133,29 +130,29 @@ int main(int argc, char **argv)
     fsl_ui_element_alignment_set(&element_parent, align.x, align.y);
 
     /* element: child */
-    fsl_ui_element_type_set(&element_child, FSL_UI_ELEMENT_TYPE_SPRITE);
+    fsl_ui_element_init(&element_child, FSL_UI_ELEMENT_TYPE_SPRITE);
     fsl_ui_element_texture_set(&element_child, &texture);
     fsl_ui_element_uv_set(&element_child, 0, 0, 177, 177);
     fsl_ui_element_position_set(&element_child, 0, 0, 0, 0, 0, 0);
     fsl_ui_element_size_set(&element_child, 0, 0, texture.size.x, texture.size.y);
     fsl_ui_element_scale_set(&element_child, 1.0f, 1.0f);
     fsl_ui_element_alignment_set(&element_child, -1, -1);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_ENTER, &resize, NULL);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_HOVER, &move, NULL);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_LEAVE, &reset, NULL);
-    fsl_ui_element_callback_set(&element_child, FSL_UI_EVENT_TYPE_CLICK, &fuck, &render->mouse_pos);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_ENTER, &resize, NULL);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_HOVER, &move, NULL);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_LEAVE, &reset, NULL);
+    fsl_ui_element_event_callback_set(&element_child, FSL_UI_EVENT_TYPE_CLICK, &fuck, &render->mouse_pos);
 
     /* element: panel */
-    fsl_ui_element_type_set(&element_panel, FSL_UI_ELEMENT_TYPE_PANEL);
-    fsl_ui_element_texture_set(&element_panel, &texture_p[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
+    fsl_ui_element_init(&element_panel, FSL_UI_ELEMENT_TYPE_PANEL);
+    fsl_ui_element_texture_set(&element_panel, &fsl_texture_buf[FSL_TEXTURE_INDEX_PANEL_INACTIVE]);
     fsl_ui_element_uv_set(&element_panel, 0, 0, 16, 16);
     fsl_ui_element_position_set(&element_panel, 10, 10, 0, 0, 0, 0);
     fsl_ui_element_size_set(&element_panel, 0, render->size.y - 20, 400, 0);
     fsl_ui_element_scale_set(&element_panel, 1.0f, 1.0f);
     fsl_ui_element_alignment_set(&element_panel, -1, -1);
     fsl_ui_element_corner_size_set(&element_panel, 8);
-    fsl_ui_element_callback_set(&element_panel, FSL_UI_EVENT_TYPE_ENTER, &enter, NULL);
-    fsl_ui_element_callback_set(&element_panel, FSL_UI_EVENT_TYPE_LEAVE, &leave, NULL);
+    fsl_ui_element_event_callback_set(&element_panel, FSL_UI_EVENT_TYPE_ENTER, &enter, NULL);
+    fsl_ui_element_event_callback_set(&element_panel, FSL_UI_EVENT_TYPE_LEAVE, &leave, NULL);
 
 workspace_1:
 
@@ -215,7 +212,7 @@ workspace_1:
 
         if (fsl_is_key_press(bind_element_attach))
         {
-            if (element_child.header.parent)
+            if (element_child.parent)
                 fsl_ui_element_detach(&element_child);
             else
                 fsl_ui_element_attach(&element_parent, &element_child);
@@ -244,7 +241,7 @@ workspace_2:
 
         if (fsl_is_key_press(bind_element_attach))
         {
-            if (element_panel.header.parent)
+            if (element_panel.parent)
                 fsl_ui_element_detach(&element_panel);
             else
                 fsl_ui_element_attach(&element_parent, &element_panel);

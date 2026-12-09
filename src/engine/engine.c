@@ -47,11 +47,7 @@
 #include "engine.h"
 #include "engine_assets.h"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
-#   define STB_IMAGE_WRITE_IMPLEMENTATION
-#   include "../external/stb_image_write.h"
-#pragma GCC diagnostic pop /* ignored "-Wpedantic" */
+#include "../external/stb_image_write.h"
 
 #include <stdio.h>
 #include <sys/stat.h>
@@ -269,7 +265,7 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
         render_internal.mouse_delta.y = 0.0;
     }
 
-    input_key_states_update_internal();
+    input_events_update_internal();
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     return TRUE;
@@ -277,7 +273,7 @@ b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_
 
 u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32 size_y))
 {
-    static v2i32 size = {0};
+    v2i32 size = {0};
 
     glfwGetFramebufferSize(render_internal.window, &size.x, &size.y);
 
@@ -285,19 +281,18 @@ u32 fsl_render_settings_update(void (*callback_framebuffer_size)(i32 size_x, i32
     {
         fsl_request_mouse_delta_skip();
 
-        render_internal.size.x = size.x;
-        render_internal.size.y = size.y;
         glViewport(0, 0, size.x, size.y);
-
+        render_internal.size = size;
         render_internal.ndc_scale.x = 2.0f / size.x;
         render_internal.ndc_scale.y = 2.0f / size.y;
+        ++render_internal.size_gen;
 
         if (fsl_mem_realloc((void*)&render_internal.screen_buf, size.x * size.y * FSL_COLOR_CHANNELS_RGB,
                     "fsl_render_settings_update().render_internal.screen_buf") != FSL_ERR_SUCCESS)
             return fsl_err;
 
-        fsl_fbo_realloc(&fsl_core.fbo, render_internal.size.x, render_internal.size.y, FALSE, 4);
-        fsl_fbo_realloc(&fsl_core.fbo_msaa,render_internal.size.x, render_internal.size.y, TRUE, 4);
+        fsl_fbo_realloc(&fsl_core.fbo, render_internal.size.x, render_internal.size.y);
+        fsl_fbo_realloc(&fsl_core.fbo_msaa, render_internal.size.x, render_internal.size.y);
 
         if (callback_framebuffer_size)
             callback_framebuffer_size(size.x, size.y);

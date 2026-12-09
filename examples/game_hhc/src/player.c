@@ -3,13 +3,11 @@
 #include "deps/fossil/logger/logger.h"
 #include "deps/fossil/math/math.h"
 #include "deps/fossil/math/vector.h"
-#include "deps/fossil/memory/memory.h"
 #include "deps/fossil/physics/collision.h"
 #include "deps/fossil/physics/transform.h"
 #include "deps/fossil/time/time.h"
 
 #include "chunking/chunking.h"
-#include "gui/gui.h"
 #include "settings/settings.h"
 
 #include "h/main.h"
@@ -55,7 +53,6 @@ u32 player_init(hhc_player *p, const str *name)
     p->camera_distance = SET_CAMERA_DISTANCE_MAX;
     p->camera_mode = PLAYER_CAMERA_MODE_1ST_PERSON;
 
-    p->menu_state = 0;
     p->hotbar_slots[0].id = BLOCK_GRASS;
     p->hotbar_slots[1].id = BLOCK_DIRT;
     p->hotbar_slots[2].id = BLOCK_STONE;
@@ -173,30 +170,9 @@ void player_update(hhc_player *p, f64 dt)
     player_world_overflow_update(p);
 }
 
-void player_hotbar_selected_set(hhc_player *p, u32 index)
-{
-    p->hotbar_slot_selected = index;
-
-    fsl_ui_element_position_set(&ui_element_sprite[UI_ELEMENT_HOTBAR_SELECTED],
-            0, 0, 0, 0, p->hotbar_slot_selected * 17 - 1, -1);
-}
-
-void player_hotbar_selected_advance(hhc_player *p, i32 delta)
-{
-    i32 index = p->hotbar_slot_selected + delta;
-
-    if (index >= CONTAINER_HOTBAR_SLOTS_MAX)
-        index = 0;
-    else if (index < 0)
-        index = CONTAINER_HOTBAR_SLOTS_MAX - 1;
-
-    player_hotbar_selected_set(p, index);
-}
-
 void player_collision_update(hhc_player *p, f64 dt)
 {
     hhc_chunk *ch = NULL;
-    hhc_block *block_p = fsl_mem_handle_get(hhc_blocks_buf);
     u16 *block = NULL;
     f64 speed;
     v3f64 velocity = {0};
@@ -323,7 +299,7 @@ void player_collision_update(hhc_player *p, f64 dt)
                                 p->flag &= ~FLAG_PLAYER_FLYING;
                             p->flag |= FLAG_PLAYER_CAN_JUMP;
 
-                            block_physics_material = &block_p[GET_BLOCK_ID(*block)].physics_material;
+                            block_physics_material = &hhc_block_buf[GET_BLOCK_ID(*block)].physics_material;
                         }
 
                         player_bounding_box_update(p);
@@ -623,10 +599,11 @@ void player_camera_movement_update(hhc_player *p, v2f64 mouse_delta, b8 use_mous
             break;
     }
 
-    p->camera_hud.pitch.sin = p->camera.pitch.sin;
-    p->camera_hud.pitch.cos = p->camera.pitch.cos;
-    p->camera_hud.yaw.sin = p->camera.yaw.sin;
-    p->camera_hud.yaw.cos = p->camera.yaw.cos;
+    fsl_camera_movement_update(&p->camera_hud,
+            0.0, 0.0, 0.0,
+            p->camera.roll.angle,
+            p->camera.pitch.angle,
+            p->camera.yaw.angle);
 }
 
 void player_target_update(hhc_player *p)

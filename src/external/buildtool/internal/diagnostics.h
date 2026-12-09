@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_DIAGNOSTICS_H
 #define BUILDTOOL_DIAGNOSTICS_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -89,8 +87,10 @@
 #define ERR_FILE_STAT_FAIL              4153
 #define ERR_READ_LINK_FAIL              4154
 #define ERR_DIR_EMPTY                   4155
+#define ERR_SYMLINK_CREATE_FAIL         4156
 
-/*! @brief global variable for build-specific error codes.
+/**
+ *  @brief global variable for build-specific error codes.
  *
  *  @remark must be declared by the user if not including @ref build.h.
  */

@@ -1,8 +1,6 @@
 #ifndef BUILDTOOL_MEMORY_H
 #define BUILDTOOL_MEMORY_H
 
-/* ---- section: license ---------------------------------------------------- */
-
 /*  MIT License
  *
  *  Copyright (c) 2026 Lily Awertnex
@@ -54,7 +52,8 @@
 
 /* ---- section: signatures ------------------------------------------------- */
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param size size in bytes.
  *  @param name pointer name (for logging).
@@ -63,7 +62,8 @@
  */
 extern u32 mem_alloc_internal(void **x, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param memb number of members.
  *  @param size member size in bytes.
@@ -73,14 +73,16 @@ extern u32 mem_alloc_internal(void **x, u64 size, const str *name, const str *fi
  */
 extern u32 mem_alloc_memb_internal(void **x, u64 memb, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param size size in bytes.
  *  @param name pointer name (for logging).
  */
 extern void mem_free_internal(void **x, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param memb number of members.
  *  @param size member size in bytes.
@@ -90,13 +92,15 @@ extern void mem_free_internal(void **x, u64 size, const str *name, const str *fi
  */
 extern u32 mem_alloc_buf_internal(bt_buf *x, u64 memb, u64 size, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param name pointer name (for logging).
  */
 extern void mem_free_buf_internal(bt_buf *x, const str *name, const str *file, u64 line);
 
-/*! -- INTERNAL USE ONLY --;
+/**
+ *  @internal
  *
  *  @param size size in bytes.
  *  @param name pointer name (for logging).
@@ -247,7 +251,7 @@ u32 mem_clear_internal(void **x, u64 size, const str *name, const str *file, u64
         return build_err;
     }
 
-    bzero(*x, size);
+    memset(*x, 0, size);
     LOGTRACEEX(TRUE, file, line,
             logger_stringf("%s[%p] Memory Cleared [%"PRIu64"B]\n", name, *x, size));
 

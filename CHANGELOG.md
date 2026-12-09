@@ -17,6 +17,48 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.23.0-beta] - 2026-12-09
+
+#### added
+- add better handling of input key codes between keyboard and mouse codes.
+- add symlinks for engine binary versioning.
+- add Makefile, currently builds debug version only.
+- add generational index for render size and UI elements.
+- add UI label rendering: `fsl_ui_element_label`.
+- add functions:
+    - `fsl_ui_element_text_font_set()`: set font to use for a label.
+    - `fsl_ui_element_text_shadow_set()`: enable/disable drop-shadow for
+      a label and specify shadow distance.
+    - `fsl_ui_element_text_shadow_tint_hex_set()`: set label tint in HEX
+      format.
+    - `fsl_ui_element_text_shadow_tint_rgba_set()`: set label tint in
+      RGBA format.
+    - `fsl_ui_element_text_string_set()`: set label string.
+- add parameters `multisample` and `samples` to struct `fsl_fbo`.
+
+#### changed
+- update buildtool version to `v1.9.0`.
+- change function name `input_key_states_update_internal()` ->
+  `input_state_update_internal()`.
+- change function name `fsl_ui_element_callback_set()` ->
+  `fsl_ui_element_event_callback_set()`.
+
+#### removed
+- remove parameter `roll` from function `fsl_projection_perspective_update()`.
+- remove parameters `multisample` and `samples` from function
+  `fsl_fbo_realloc()` because they're now cached in the struct itself.
+
+#### fixed
+- fix roll rotation in function `fsl_projection_perspective_update()`.
+- fix UI element parent-child relationships:
+    - children now do push onto the parents' array.
+    - dirty parent now bakes children.
+
+#### security
+- the function `fsl_projection_perspective_update()` has gimbal lock.
+- UI elements bake every time you call a modification function on it. (e.g.,
+  calling `fsl_ui_element_position_set()`.)
+
 ## [0.22.0-beta] - 2026-12-03
 
 #### changed

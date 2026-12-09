@@ -34,17 +34,14 @@
 #include "../memory/memory.h"
 
 #include "assets.h"
+#include "assets_internal.h"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
-#   define STB_TRUETYPE_IMPLEMENTATION
-#   include "../external/stb_truetype.h"
-#   define STB_IMAGE_IMPLEMENTATION
-#   include "../external/stb_image.h"
-#pragma GCC diagnostic pop /* ignored "-Wpedantic" */
+#include "../external/stb_truetype.h"
+#include "../external/stb_image.h"
 
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 
 fsl_mem_arena mem_arena_assets_internal = {0};
 
@@ -308,6 +305,8 @@ u32 fsl_fbo_init(fsl_fbo *fbo, i32 size_x, i32 size_y, fsl_mesh *mesh_fbo,
     }
 
     fbo->asset.initialized = TRUE;
+    fbo->multisample = multisample;
+    fbo->samples = samples;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 mesh_fbo_init:
@@ -356,18 +355,18 @@ cleanup:
     return fsl_err;
 }
 
-u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y, b8 multisample, u32 samples)
+u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y)
 {
     GLuint status = 0;
 
     glBindFramebuffer(GL_FRAMEBUFFER, fbo->fbo);
 
-    if (multisample)
+    if (fbo->multisample)
     {
         /* ---- color buffer ------------------------------------------------ */
 
         glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, fbo->color_buf);
-        glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, GL_RGBA,
+        glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, fbo->samples, GL_RGBA,
                 size_x, size_y, GL_TRUE);
 
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
@@ -376,7 +375,7 @@ u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y, b8 multisample, u32 sa
         /* ---- render buffer ----------------------------------------------- */
 
         glBindRenderbuffer(GL_RENDERBUFFER, fbo->rbo);
-        glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples,
+        glRenderbufferStorageMultisample(GL_RENDERBUFFER, fbo->samples,
                 GL_DEPTH_COMPONENT24, size_x, size_y);
     }
     else
@@ -447,14 +446,8 @@ u32 fsl_texture_init(fsl_texture *texture,
 {
     str path_temp[FSL_PATH_CAP] = {0};
     u8 *buf = NULL;
-    fsl_asset_metadata metadata = {0};
 
-    if (fsl_asset_metadata_set(&texture->asset, FSL_ASSET_TEXTURE, name, name_id, file, path) != FSL_ERR_SUCCESS)
-        goto cleanup;
-
-    metadata = fsl_asset_metadata_get(texture->asset);
-
-    snprintf(path_temp, FSL_PATH_CAP, "%s%s", metadata.path, metadata.file);
+    snprintf(path_temp, FSL_PATH_CAP, "%s%s", path, file);
     if (fsl_file_is_exists(path_temp, TRUE) != FSL_ERR_SUCCESS)
         goto cleanup;
 
@@ -463,14 +456,42 @@ u32 fsl_texture_init(fsl_texture *texture,
     {
         LOGERROR(FSL_ERR_IMAGE_LOAD_FAIL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_TEXTURE_LOAD_REASON_FAIL(metadata.name_id, "`stbi_load()` Failed"));
+                MSG_TEXTURE_LOAD_REASON_FAIL(name_id, "`stbi_load()` Failed"));
         goto cleanup;
     }
 
+    if (texture_init_internal(texture, buf, texture->size.x, texture->size.y,
+                name, name_id, file, path, format, filter,
+                grayscale, bindless) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    if (buf)
+        stbi_image_free(buf);
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+
+cleanup:
+
+    if (buf)
+        stbi_image_free(buf);
+    return fsl_err;
+}
+
+u32 texture_init_internal(fsl_texture *texture, u8 *buf, i32 size_x, i32 size_y,
+        const fsl_name *name, const fsl_name_id *name_id, const fsl_file *file, const fsl_path *path,
+        const GLint format, GLint filter, b8 grayscale, b8 bindless)
+{
+    fsl_asset_metadata metadata = {0};
+
+    if (fsl_asset_metadata_set(&texture->asset, FSL_ASSET_TEXTURE, name, name_id, file, path) != FSL_ERR_SUCCESS)
+        goto cleanup;
+
+    metadata = fsl_asset_metadata_get(texture->asset);
+
     glGenTextures(1, &texture->asset.id);
     glBindTexture(GL_TEXTURE_2D, texture->asset.id);
-    glTexImage2D(GL_TEXTURE_2D, 0, format,
-            texture->size.x, texture->size.y, 0, format, GL_UNSIGNED_BYTE, buf);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, size_x, size_y, 0, format, GL_UNSIGNED_BYTE, buf);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -488,10 +509,9 @@ u32 fsl_texture_init(fsl_texture *texture,
                 MSG_TEXTURE_HANDLE_CREATE(texture->bindless_handle, metadata.name_id, texture->asset.id));
     }
 
-    if (buf)
-        stbi_image_free(buf);
-
     texture->asset.initialized = TRUE;
+    texture->size.x = size_x;
+    texture->size.y = size_y;
     texture->format = format;
     texture->filter = filter;
     texture->grayscale = grayscale;
@@ -504,8 +524,6 @@ u32 fsl_texture_init(fsl_texture *texture,
 
 cleanup:
 
-    if (buf)
-        stbi_image_free(buf);
     fsl_texture_free(texture);
     return fsl_err;
 }
@@ -594,10 +612,8 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
                 "fsl_font_init().bitmap") != FSL_ERR_SUCCESS)
         goto cleanup;
 
-    /* this line, stolen from 'stb_truetype.h' v1.26, function `stbtt_ScaleForPixelHeight()` */
-    font->fheight = ttSHORT(info->data + info->hhea + 4) - ttSHORT(info->data + info->hhea + 6);
-
     stbtt_GetFontVMetrics(info, &font->ascent, &font->descent, &font->line_gap);
+    font->fheight = font->ascent - font->descent;
     font->resolution = resolution;
     font->line_height = font->ascent - font->descent + font->line_gap;
     font->size = resolution;
@@ -612,10 +628,9 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
         g = &font->glyph[i];
 
         stbtt_GetGlyphHMetrics(info, glyph_index, &g->advance, &g->bearing.x);
-        stbtt_GetGlyphBitmapBoxSubpixel(info, glyph_index,
-                1.0f, 1.0f, 0.0f, 0.0f, &x0, &y0, &x1, &y1);
+        stbtt_GetGlyphBitmapBox(info, glyph_index, 1.0f, 1.0f, &x0, &y0, &x1, &y1);
 
-        g->bearing.y = y0;
+        g->bearing.y = -y0;
         g->scale.x = x1 - x0;
         g->scale.y = y1 - y0;
         g->scale.x > font->scale.x ? font->scale.x = g->scale.x : 0;
@@ -623,8 +638,10 @@ u32 fsl_font_init(fsl_font *font, u32 resolution,
         g->loaded = TRUE;
 
         if (!stbtt_IsGlyphEmpty(info, glyph_index))
+        {
             stbtt_MakeGlyphBitmapSubpixel(info, bitmap + i * resolution * resolution,
                     resolution, resolution, resolution, scale, scale, 0.0f, 0.0f, glyph_index);
+        }
     }
 
     /* ---- generate texture array ------------------------------------------ */
@@ -707,7 +724,7 @@ void fsl_camera_movement_update(fsl_camera *camera,
     camera->yaw.sin = sin(camera->yaw.angle * FSL_DEG2RAD);
     camera->yaw.cos = cos(camera->yaw.angle * FSL_DEG2RAD);
 
-    fsl_projection_perspective_update(*camera, &camera->projection, FALSE);
+    fsl_projection_perspective_update(*camera, &camera->projection);
 }
 
 void fsl_camera_lookat_update(fsl_camera *camera,
@@ -745,10 +762,10 @@ void fsl_camera_lookat_update(fsl_camera *camera,
     camera->yaw.sin = sin(camera->yaw.angle * FSL_DEG2RAD);
     camera->yaw.cos = cos(camera->yaw.angle * FSL_DEG2RAD);
 
-    fsl_projection_perspective_update(*camera, &camera->projection, FALSE);
+    fsl_projection_perspective_update(*camera, &camera->projection);
 }
 
-void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection, b8 roll)
+void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection)
 {
     fsl_projection noprojection = {0};
 
@@ -819,18 +836,14 @@ void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projec
 
     /* ---- rotation: roll -------------------------------------------------- */
 
-    /* TODO: try to fix 'roll' rotation in camera projection matrix */
-    if (roll)
-    {
-        rotation_roll.a11 = 1.0f;
-        rotation_roll.a22 = CROL;
-        rotation_roll.a23 = SROL;
-        rotation_roll.a32 = -SROL;
-        rotation_roll.a33 = CROL;
-        rotation_roll.a44 = 1.0f;
+    rotation_roll.a11 = 1.0f;
+    rotation_roll.a22 = CROL;
+    rotation_roll.a23 = SROL;
+    rotation_roll.a32 = -SROL;
+    rotation_roll.a33 = CROL;
+    rotation_roll.a44 = 1.0f;
 
-        projection->rotation = fsl_multiply_m4f32(projection->rotation, rotation_roll);
-    }
+    projection->rotation = fsl_multiply_m4f32(rotation_roll, projection->rotation);
 
     /* ---- orientation: z-up ----------------------------------------------- */
 

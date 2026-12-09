@@ -26,7 +26,6 @@
 #include "../common/api.h"
 #include "../common/types.h"
 
-#include "../math/vector.h"
 #include "../physics/physics_types.h"
 
 #include "asset_types.h"
@@ -106,12 +105,12 @@ FSLAPI u32 fsl_fbo_init(fsl_fbo *fbo, i32 size_x, i32 size_y, fsl_mesh *mesh_fbo
 /**
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-FSLAPI u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y, b8 multisample, u32 samples);
+FSLAPI u32 fsl_fbo_realloc(fsl_fbo *fbo, i32 size_x, i32 size_y);
 
 FSLAPI void fsl_fbo_free(fsl_fbo *fbo);
 
 /**
- *  @brief load image data from disk into @ref texture->buf and set texture info.
+ *  @brief load image data from disk into a texture and set texture info.
  *
  *  @param name asset display name (optional) (@ref fsl_asset_metadata_set() parameter).
  *
@@ -189,7 +188,7 @@ FSLAPI void fsl_camera_lookat_update(fsl_camera *camera,
  *
  *  @param roll enable/disable roll rotation.
  */
-FSLAPI void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection, b8 roll);
+FSLAPI void fsl_projection_perspective_update(fsl_camera camera, fsl_projection *projection);
 
 /**
  *  @brief draw model using baked transform and texture ID.

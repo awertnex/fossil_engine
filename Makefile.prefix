@@ -1,0 +1,97 @@
+CC = cc
+
+# ---- section: engine info -------------------------------------------------- #
+
+FSL_NAME = fossil
+
+FSL_ENGINE_VERSION_STABLE =
+FSL_ENGINE_VERSION_BETA = 	-beta
+FSL_ENGINE_VERSION_ALPHA = 	-alpha
+FSL_ENGINE_VERSION_DEV = 	-dev
+
+FSL_ENGINE_VERSION_MAJOR = 0
+FSL_ENGINE_VERSION_MINOR = 23
+FSL_ENGINE_VERSION_PATCH = 0
+FSL_ENGINE_VERSION_BUILD = $(FSL_ENGINE_VERSION_BETA)
+
+FSL_ENGINE_VERSION = v$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)$(FSL_ENGINE_VERSION_BUILD)
+
+# ---- section.start: platform ----------------------------------------------- #
+
+UNAME_S =
+UNAME_M =
+ifneq ($(OS),Windows_NT)
+	UNAME_S = $(shell uname -s)
+endif
+
+ifeq ($(OS),Windows_NT) # platform: Windows
+	PLATFORM = windows
+	PLATFORM_FULL = win64
+	RPATH = %CD%
+
+else ifeq ($(UNAME_S),Linux) # platform: Linux
+	UNAME_M = $(shell uname -m)
+	PLATFORM = linux
+	PLATFORM_FULL = $(PLATFORM)-$(UNAME_M)
+	RPATH = $$ORIGIN
+else # unsupported platform
+    $(error Unsupported platform)
+endif # platform
+
+# ---- section.end: platform ------------------------------------------------- #
+
+DIR_SRC = src
+DIR_OBJ = obj
+DIR_OUT = out
+FSL_DIR_OUT = lib/$(PLATFORM)
+
+CFLAGS =
+LDFLAGS =
+LDLIBS =
+FSL_CFLAGS =
+FSL_LDFLAGS =
+FSL_LDLIBS =
+DEP_CFLAGS =
+DEP_LDFLAGS =
+DEP_LDLIBS =
+
+# ---- section.start: build type --------------------------------------------- #
+
+ifeq ($(filter release,$(MAKECMDGOALS)),release)
+	BUILD_TYPE = Release
+	DIR_OBJ_BUILD = $(DIR_OBJ)/release
+	CFLAGS += -Ofast
+	FSL_CFLAGS += -DFOSSIL_RELEASE_BUILD
+else
+	BUILD_TYPE = Debug
+	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
+	CFLAGS += -Wall \
+			  -Wextra \
+			  -Wpedantic \
+			  -Wformat-truncation=0 \
+			  -Ofast \
+			  -ggdb
+endif
+
+# ---- section.end: build type ----------------------------------------------- #
+
+CFLAGS += -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
+LDFLAGS += -Wl,-rpath,'$(RPATH)'
+LDLIBS += -lm -lglfw
+
+FSL_CFLAGS += -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
+FSL_LDFLAGS += -L$(FSL_DIR_OUT) -shared
+FSL_LDLIBS += -lmvec
+
+DEP_CFLAGS += -I../../fossil/ -Ofast
+DEP_LDFLAGS += -L../../$(FSL_DIR_OUT)
+DEP_LDLIBS += -lfossil
+
+# ---- section: platform extra ----------------------------------------------- #
+
+ifeq ($(PLATFORM),windows) # platform: Windows
+	FSL_LDFLAGS += -fdeclspec
+	LDLIBS += -lgdi32 \
+			  -lwinmm \
+			  -mwindows
+endif # platform

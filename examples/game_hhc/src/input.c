@@ -2,12 +2,12 @@
 #include "deps/fossil/input/input.h"
 #include "deps/fossil/logger/logger.h"
 #include "deps/fossil/math/math.h"
-#include "deps/fossil/memory/memory.h"
 #include "deps/fossil/shaders/shaders.h"
 #include "deps/fossil/shaders/shader_types.h"
 
 #include "chunking/chunking.h"
-#include "gui/gui.h"
+#include "gui/gui_menus.h"
+#include "settings/settings.h"
 
 #include "h/main.h"
 #include "h/assets.h"
@@ -75,9 +75,9 @@ void input_init(void)
 
     /* ---- gameplay -------------------------------------------------------- */
 
-    bind_attack_or_destroy = fsl_key_bind_init(GLFW_MOUSE_BUTTON_LEFT, 0, 0, 0, 0);
-    bind_sample_block = fsl_key_bind_init(GLFW_MOUSE_BUTTON_MIDDLE, 0, 0, 0, 0);
-    bind_build_or_use = fsl_key_bind_init(GLFW_MOUSE_BUTTON_RIGHT, 0, 0, 0, 0);
+    bind_attack_or_destroy = fsl_key_bind_init(FSL_MOUSE_BUTTON_LEFT, 0, 0, 0, 0);
+    bind_sample_block = fsl_key_bind_init(FSL_MOUSE_BUTTON_MIDDLE, 0, 0, 0, 0);
+    bind_build_or_use = fsl_key_bind_init(FSL_MOUSE_BUTTON_RIGHT, 0, 0, 0, 0);
 
     /* ---- inventory ------------------------------------------------------- */
 
@@ -130,7 +130,6 @@ void input_init(void)
 
 void input_update(hhc_player *p)
 {
-    fsl_shader_program *shader_p = fsl_mem_handle_get(hhc_shader_buf);
     u32 shader_err = FSL_ERR_SUCCESS;
     u32 i = 0;
     f64 px = 0.0;
@@ -227,7 +226,7 @@ void input_update(hhc_player *p)
 
         /* ---- gameplay ---------------------------------------------------- */
 
-        if (p->hit.hit && !p->menu_state && !core.flag.super_debug)
+        if (p->hit.hit && !gui_menu_id_get() && !core.flag.super_debug)
         {
             if (fsl_is_mouse_press(bind_attack_or_destroy))
             {
@@ -236,65 +235,28 @@ void input_update(hhc_player *p)
 
             if (fsl_is_mouse_press(bind_build_or_use))
             {
-                block_place(p->hit, p->hotbar_slots[p->hotbar_slot_selected].id);
+                block_place(p->hit, p->hotbar_slots[settings.hotbar_slot_selected].id);
             }
 
             if (fsl_is_key_press(bind_sample_block))
             {
-                p->hotbar_slots[p->hotbar_slot_selected].id = GET_BLOCK_ID(*p->hit.block);
+                p->hotbar_slots[settings.hotbar_slot_selected].id = GET_BLOCK_ID(*p->hit.block);
             }
         }
 
         for (i = 0; i < CONTAINER_HOTBAR_SLOTS_MAX; ++i)
         {
             if (fsl_is_key_press(bind_hotbar[0][i]) || fsl_is_key_press(bind_hotbar[1][i]))
-                player_hotbar_selected_set(p, fsl_mod_i32(i - 1, CONTAINER_HOTBAR_SLOTS_MAX));
+                settings_hotbar_slot_selected_set(fsl_mod_i32(i - 1, CONTAINER_HOTBAR_SLOTS_MAX));
         }
 
         if (fsl_is_key_press(bind_inventory))
-        {
-            if (p->menu_state == STATE_PLAYER_MENU_INVENTORY_SURVIVAL && state_menu_depth == 1)
-            {
-                state_menu_depth = 0;
-                p->menu_state = 0;
-                center_cursor;
-                disable_cursor;
-            }
-            else if (p->menu_state != STATE_PLAYER_MENU_INVENTORY_SURVIVAL && !state_menu_depth)
-            {
-                state_menu_depth = 1;
-                p->menu_state = STATE_PLAYER_MENU_INVENTORY_SURVIVAL;
-                enable_cursor;
-                center_cursor;
-            }
-
-            if (p->menu_state != STATE_PLAYER_MENU_INVENTORY_SURVIVAL && state_menu_depth)
-                --state_menu_depth;
-        }
+            gui_request_menu_open(MENU_ID_INVENTORY);
 
         /* ---- miscellaneous ----------------------------------------------- */
 
         if (fsl_is_key_press(bind_pause))
-        {
-            core.request.menu_back = TRUE;
-
-            if (!state_menu_depth)
-            {
-                ++state_menu_depth;
-                menu_index_curr = MENU_GAME_PAUSE;
-                p->menu_state = 0;
-                enable_cursor;
-                center_cursor;
-            }
-            else
-                --state_menu_depth;
-
-            if (!state_menu_depth)
-            {
-                center_cursor;
-                disable_cursor;
-            }
-        }
+            gui_request_menu_open(MENU_ID_PAUSE);
 
         if (fsl_is_key_press(bind_toggle_hud))
             core.flag.hud ^= 1;
@@ -366,7 +328,7 @@ void input_update(hhc_player *p)
     {
         for (i = 0; i < SHADER_COUNT; ++i)
         {
-            if (fsl_shader_program_init(&shader_p[i]) != FSL_ERR_SUCCESS)
+            if (fsl_shader_program_init(&hhc_shader_buf[i]) != FSL_ERR_SUCCESS)
                 shader_err = FSL_ERR_SHADER_COMPILE_FAIL;
         }
 
@@ -384,13 +346,11 @@ void input_update(hhc_player *p)
 
         if (core.flag.super_debug)
         {
-            enable_cursor;
-            center_cursor;
+            gui_cursor_enable();
         }
         else
         {
-            center_cursor;
-            disable_cursor;
+            gui_cursor_disable();
         }
     }
 }

@@ -7,10 +7,9 @@
 #define SDB_BUTTON_SPACING 3
 
 #define super_debugger_button_init(button, parent, click_func) \
-    super_debugger_button_init_func(button, parent, click_func)
-
+    super_debugger_button_init_func((fsl_ui_element*)(button), (fsl_ui_element*)(parent), (click_func))
 #define super_debugger_button_update(button, row) \
-    super_debugger_button_update_func(button, (row))
+    super_debugger_button_update_func((fsl_ui_element*)(button), (row))
 
 enum ui_element_panel_sdb_index
 {
@@ -29,6 +28,7 @@ enum ui_element_button_sdb_index
     UI_ELEMENT_SDB_TOGGLE_CHUNK_SCHEDULER_VISUALIZER,
     UI_ELEMENT_SDB_TOGGLE_ANTI_ALIASING,
     UI_ELEMENT_SDB_TOGGLE_SCREEN_SPACE_AMBIENT_OCCLUSION,
+    UI_ELEMENT_SDB_CYCLE_CHUNK_RENDERER,
     UI_ELEMENT_SDB_BUTTON_COUNT
 }; /* ui_element_button_sdb_index */
 
@@ -56,9 +56,17 @@ void super_debugger_button_init_func(fsl_ui_element *button, fsl_ui_element *par
 void super_debugger_button_update_func(fsl_ui_element *button, i32 row);
 
 void super_debugger_update(v2i32 render_size);
-void super_debugger_draw(v2i32 render_size, GLuint fbo);
+void super_debugger_bake(void);
+
+/**
+ *  @brief draw super-debugger.
+ *
+ *  super debugger should draw after everything, it clears internal framebuffer
+ *  and blits directly onto framebuffer 0.
+ */
+void super_debugger_draw(v2i32 render_size);
+
 void super_debugger_panel_config_height_set(b8 logger_panel_is_visible);
 void super_debugger_logger_scroll(i32 delta);
-void super_debugger_gui_scale_set(f32 scale);
 
 #endif /* HHC_SUPER_DEBUGGER_H */

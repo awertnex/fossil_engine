@@ -2,15 +2,15 @@
 
 #extension GL_ARB_bindless_texture: require
 
-layout(std430, binding = 2) readonly buffer ssbo_textures
+layout(std430, binding = 1) readonly buffer ssbo_textures
 {
     sampler2D textures[];
 };
 
 uniform sampler2D texture_block;
 in vec4 pos;
-in vec3 normal;
 in vec2 uv;
+in vec3 normal;
 in flat uint face_index;
 out vec4 color;
 
