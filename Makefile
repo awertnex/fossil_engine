@@ -1,20 +1,5 @@
 -include Makefile.prefix
 
-ifeq ($(filter release,$(MAKECMDGOALS)),release)
-	BUILD_TYPE = Release
-	DIR_OBJ_BUILD = $(DIR_OBJ)/release
-	FSL_CFLAGS += -Ofast \
-				  -DFOSSIL_RELEASE_BUILD
-else
-	BUILD_TYPE = Debug
-	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
-	CFLAGS += -Wall \
-			  -Wextra \
-			  -Wpedantic \
-			  -Wformat-truncation=0 \
-			  -ggdb
-endif
-
 ifeq ($(PLATFORM),windows) # platform: Windows
 	FSL_LDFLAGS += -fdeclspec
 	LDLIBS += -lgdi32 \
@@ -69,17 +54,14 @@ all: link package notify examples
 
 $(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(FSL_CFLAGS) $(CFLAGS) -MF $(@:.o=.d) -c $< -o $@
+	$(CC) $(CFLAGS) $(FSL_CFLAGS) -MF $(@:.o=.d) -c $< -o $@
 
 -include $(OBJ:.o=.d)
 
 link: $(OBJ)
-	$(CC) $(FSL_LDFLAGS) $(LDFLAGS) $^ -o $(FSL_DIR_OUT)/$(OUT2) $(LDLIBS)
+	$(CC) $(LDFLAGS) $(FSL_LDFLAGS) $^ -o $(FSL_DIR_OUT)/$(OUT2) $(LDLIBS)
 
 release: link package archive-$(PLATFORM) notify
-
-examples: notify
-	$(MAKE) -C examples/
 
 package: link
 	@ln -sf $(OUT2) $(FSL_DIR_OUT)/$(OUT1)
@@ -162,7 +144,11 @@ archive-linux: package
 	@zip -ry $(ARCHIVE).zip $(FSL_NAME)
 
 notify: package
-	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION)
+	@echo $(shell printf \033[33m)
+	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION) - $(PLATFORM_FULL) - $(shell date +"%F %a %T")
+
+examples: notify
+	$(MAKE) -C examples/
 
 clean:
 	rm -rf $(DIR_OBJ) $(FSL_DIR_OUT)/$(OUT0)* $(FSL_NAME) $(ARCHIVE)*

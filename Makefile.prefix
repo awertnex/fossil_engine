@@ -32,14 +32,40 @@ DIR_OBJ = obj
 DIR_OUT = out
 FSL_DIR_OUT = lib/$(PLATFORM)
 
-CFLAGS = -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
-LDFLAGS = -Wl,-rpath,'$(RPATH)'
-LDLIBS = -lm -lglfw
+CFLAGS =
+LDFLAGS =
+LDLIBS =
+FSL_CFLAGS =
+FSL_LDFLAGS =
+FSL_LDLIBS =
+DEP_CFLAGS =
+DEP_LDFLAGS =
+DEP_LDLIBS =
 
-FSL_CFLAGS = -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
-FSL_LDFLAGS = -L$(FSL_DIR_OUT) -shared
-FSL_LDLIBS = -lmvec
+ifeq ($(filter release,$(MAKECMDGOALS)),release)
+	BUILD_TYPE = Release
+	DIR_OBJ_BUILD = $(DIR_OBJ)/release
+	CFLAGS += -Ofast
+	FSL_CFLAGS += -DFOSSIL_RELEASE_BUILD
+else
+	BUILD_TYPE = Debug
+	DIR_OBJ_BUILD = $(DIR_OBJ)/debug
+	CFLAGS += -Wall \
+			  -Wextra \
+			  -Wpedantic \
+			  -Wformat-truncation=0 \
+			  -Ofast \
+			  -ggdb
+endif
 
-DEP_CFLAGS = -I../../fossil/ -Ofast
-DEP_LDFLAGS = -L../../$(FSL_DIR_OUT)
-DEP_LDLIBS = -lfossil
+CFLAGS += -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
+LDFLAGS += -Wl,-rpath,'$(RPATH)'
+LDLIBS += -lm -lglfw
+
+FSL_CFLAGS += -fPIC -fvisibility=hidden -D_GNU_SOURCE -DGLAD_API_CALL_EXPORT -DGLAD_API_CALL_EXPORT_BUILD
+FSL_LDFLAGS += -L$(FSL_DIR_OUT) -shared
+FSL_LDLIBS += -lmvec
+
+DEP_CFLAGS += -I../../fossil/ -Ofast
+DEP_LDFLAGS += -L../../$(FSL_DIR_OUT)
+DEP_LDLIBS += -lfossil

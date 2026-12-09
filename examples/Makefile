@@ -1,6 +1,6 @@
-EXAMPLES = composable_ui \
-		   game_hhc \
-		   text_rendering
+EXAMPLES = game_hhc \
+		   text_rendering \
+		   composable_ui
 
 .PHONY: all build-composable-ui build-game-hhc build-text-rendering clean
 

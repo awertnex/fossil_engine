@@ -395,13 +395,6 @@ void fsl_ui_element_uv_set_func(fsl_ui_element *element,
         return;
     }
 
-    if (
-            element->transform.uv_pos.x == uv_pos_x &&
-            element->transform.uv_pos.y == uv_pos_y &&
-            element->transform.uv_size.x == uv_size_x &&
-            element->transform.uv_size.y == uv_size_y)
-        return;
-
     ++element->hook.child_gen;
 
     element->transform.uv_pos.x = uv_pos_x;
@@ -421,15 +414,6 @@ void fsl_ui_element_position_set_func(fsl_ui_element *element,
                 MSG_ACTION_ERROR("Set UI Element Position"));
         return;
     }
-
-    if (
-            element->transform.pos.x == pos_x &&
-            element->transform.pos.y == pos_y &&
-            element->transform.offset.x == offset_x &&
-            element->transform.offset.y == offset_y &&
-            element->transform.offset_scaled.x == offset_scaled_x &&
-            element->transform.offset_scaled.y == offset_scaled_y)
-        return;
 
     ++element->hook.child_gen;
 
@@ -452,13 +436,6 @@ void fsl_ui_element_size_set_func(fsl_ui_element *element,
         return;
     }
 
-    if (
-            element->transform.size.x == size_x &&
-            element->transform.size.y == size_y &&
-            element->transform.size_scaled.x == size_scaled_x &&
-            element->transform.size_scaled.y == size_scaled_y)
-        return;
-
     ++element->hook.child_gen;
 
     element->transform.size.x = size_x;
@@ -478,11 +455,6 @@ void fsl_ui_element_scale_set_func(fsl_ui_element *element,
         return;
     }
 
-    if (
-            element->transform.scale.x == scale_x &&
-            element->transform.scale.y == scale_y)
-        return;
-
     ++element->hook.child_gen;
 
     element->transform.scale.x = scale_x;
@@ -499,11 +471,6 @@ void fsl_ui_element_alignment_set_func(fsl_ui_element *element,
                 MSG_ACTION_ERROR("Set UI Element Alignment"));
         return;
     }
-
-    if (
-            element->transform.align.x == align_x &&
-            element->transform.align.y == align_y)
-        return;
 
     ++element->hook.child_gen;
 

@@ -494,10 +494,10 @@ void ui_button_label_update(fsl_ui_element *element)
 {
     if (element->parent)
     {
-        fsl_ui_element_position_set(element,
+        fsl_ui_element_position_set(element, 0, 0,
                 element->parent->transform.baked.size.x / 2,
                 element->parent->transform.baked.size.y / 2,
-                0, 0, 0, 0);
+                0, 0);
     }
 }
 

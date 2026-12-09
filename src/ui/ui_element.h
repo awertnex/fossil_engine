@@ -129,8 +129,10 @@ typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
 enum fsl_ui_element_flag
 {
     FSL_FLAG_UI_INACTIVE = 1 << 0,
-    FSL_FLAG_UI_EXPAND_X = 1 << 1,
-    FSL_FLAG_UI_EXPAND_Y = 1 << 2
+    FSL_FLAG_UI_CENTER_X = 1 << 1,
+    FSL_FLAG_UI_CENTER_Y = 1 << 2,
+    FSL_FLAG_UI_EXPAND_X = 1 << 3,
+    FSL_FLAG_UI_EXPAND_Y = 1 << 4
 }; /* fsl_ui_element_flag */
 
 /**
