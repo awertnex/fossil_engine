@@ -1,11 +1,22 @@
 CC = cc
 
+# ---- engine info ----------------------------------------------------------- #
+
 FSL_NAME = fossil
+
+FSL_ENGINE_VERSION_STABLE =
+FSL_ENGINE_VERSION_BETA = 	-beta
+FSL_ENGINE_VERSION_ALPHA = 	-alpha
+FSL_ENGINE_VERSION_DEV = 	-dev
+
 FSL_ENGINE_VERSION_MAJOR = 0
 FSL_ENGINE_VERSION_MINOR = 22
 FSL_ENGINE_VERSION_PATCH = 0
-FSL_ENGINE_VERSION_BUILD = -dev
+FSL_ENGINE_VERSION_BUILD = $(FSL_ENGINE_VERSION_DEV)
+
 FSL_ENGINE_VERSION = v$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)$(FSL_ENGINE_VERSION_BUILD)
+
+# ---- section.start platform ------------------------------------------------ #
 
 UNAME_S =
 UNAME_M =
@@ -27,6 +38,8 @@ else # unsupported platform
     $(error Unsupported platform)
 endif # platform
 
+# ---- section.end platform -------------------------------------------------- #
+
 DIR_SRC = src
 DIR_OBJ = obj
 DIR_OUT = out
@@ -41,6 +54,8 @@ FSL_LDLIBS =
 DEP_CFLAGS =
 DEP_LDFLAGS =
 DEP_LDLIBS =
+
+# ---- section.start build type ---------------------------------------------- #
 
 ifeq ($(filter release,$(MAKECMDGOALS)),release)
 	BUILD_TYPE = Release
@@ -57,6 +72,8 @@ else
 			  -Ofast \
 			  -ggdb
 endif
+
+# ---- section.end build type ------------------------------------------------ #
 
 CFLAGS += -ffile-prefix-map=$(CURDIR)= -std=c89 -MMD -MP
 LDFLAGS += -Wl,-rpath,'$(RPATH)'
