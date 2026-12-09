@@ -1,12 +1,5 @@
 -include Makefile.prefix
 
-ifeq ($(PLATFORM),windows) # platform: Windows
-	FSL_LDFLAGS += -fdeclspec
-	LDLIBS += -lgdi32 \
-			  -lwinmm \
-			  -mwindows
-endif # platform
-
 OUT0 = lib$(FSL_NAME).so
 OUT1 = lib$(FSL_NAME).so.$(FSL_ENGINE_VERSION_MAJOR)
 OUT2 = lib$(FSL_NAME).so.$(FSL_ENGINE_VERSION_MAJOR).$(FSL_ENGINE_VERSION_MINOR).$(FSL_ENGINE_VERSION_PATCH)
@@ -61,7 +54,7 @@ $(DIR_OBJ_BUILD)/%.o: $(DIR_SRC)/%.c
 link: $(OBJ)
 	$(CC) $(LDFLAGS) $(FSL_LDFLAGS) $^ -o $(FSL_DIR_OUT)/$(OUT2) $(LDLIBS)
 
-release: link package archive-$(PLATFORM) notify
+release: link package archive-$(PLATFORM) notify examples
 
 package: link
 	@ln -sf $(OUT2) $(FSL_DIR_OUT)/$(OUT1)

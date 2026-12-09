@@ -6,7 +6,6 @@
  *  You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
- *
  *  Unless required by applicable law or agreed to in writing, software
  *  distributed under the License is distributed on an "AS IS" BASIS,
  *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -106,41 +105,20 @@ typedef struct fsl_key_value
 
 /* properly define static assertions */
 #if defined(__clang__) || defined(__GNUC__)
-/** @brief static assertion */
 #   define STATIC_ASSERT _Static_assert
 #else
-/** @brief static assertion */
 #   define STATIC_ASSERT static_assert
 #endif
 
-/** @brief assert u8 to be 1 byte */
-STATIC_ASSERT(sizeof(u8) == 1, "expected u8 to be 1 byte.");
-
-/** @brief assert u16 to be 2 bytes */
-STATIC_ASSERT(sizeof(u16) == 2, "expected u16 to be 2 bytes.");
-
-/** @brief assert u32 to be 4 bytes */
-STATIC_ASSERT(sizeof(u32) == 4, "expected u32 to be 4 bytes.");
-
-/** @brief assert u64 to be 8 bytes */
-STATIC_ASSERT(sizeof(u64) == 8, "expected u64 to be 8 bytes.");
-
-/** @brief assert i8 to be 1 byte */
-STATIC_ASSERT(sizeof(i8) == 1, "expected i8 to be 1 byte.");
-
-/** @brief assert i16 to be 2 bytes */
-STATIC_ASSERT(sizeof(i16) == 2, "expected i16 to be 2 bytes.");
-
-/** @brief assert i32 to be 4 bytes */
-STATIC_ASSERT(sizeof(i32) == 4, "expected i32 to be 4 bytes.");
-
-/** @brief assert i64 to be 8 bytes */
-STATIC_ASSERT(sizeof(i64) == 8, "expected i64 to be 8 bytes.");
-
-/** @brief assert f32 to be 4 bytes */
-STATIC_ASSERT(sizeof(f32) == 4, "expected f32 to be 4 bytes.");
-
-/** @brief assert f64 to be 8 bytes */
-STATIC_ASSERT(sizeof(f64) == 8, "expected f64 to be 8 bytes.");
+STATIC_ASSERT(sizeof(u8) == 1, "Expected u8 to Be 1 Byte.");
+STATIC_ASSERT(sizeof(u16) == 2, "Expected u16 to Be 2 Bytes.");
+STATIC_ASSERT(sizeof(u32) == 4, "Expected u32 to Be 4 Bytes.");
+STATIC_ASSERT(sizeof(u64) == 8, "Expected u64 to Be 8 Bytes.");
+STATIC_ASSERT(sizeof(i8) == 1, "Expected i8 to Be 1 Byte.");
+STATIC_ASSERT(sizeof(i16) == 2, "Expected i16 to Be 2 Bytes.");
+STATIC_ASSERT(sizeof(i32) == 4, "Expected i32 to Be 4 Bytes.");
+STATIC_ASSERT(sizeof(i64) == 8, "Expected i64 to Be 8 Bytes.");
+STATIC_ASSERT(sizeof(f32) == 4, "Expected f32 to Be 4 Bytes.");
+STATIC_ASSERT(sizeof(f64) == 8, "Expected f64 to Be 8 Bytes.");
 
 #endif /* FSL_TYPES_H */
