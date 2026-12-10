@@ -343,8 +343,11 @@ void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type)
             MSG_UI_ELEMENT_INIT(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid));
 }
 
-void fsl_ui_element_flags_set_func(fsl_ui_element *element, fsl_ui_element_flags flags)
+void fsl_ui_element_flags_set_func(fsl_ui_element *element,
+        fsl_ui_element_flags flags, b8 add)
 {
+    fsl_ui_element_flags flags_cache = 0;
+
     if (!ui_element_is_valid_internal(element))
     {
         LOGERROR(fsl_err,
@@ -353,9 +356,14 @@ void fsl_ui_element_flags_set_func(fsl_ui_element *element, fsl_ui_element_flags
         return;
     }
 
-    if (flags)
+    if (add)
+        flags_cache = element->head.flag | flags;
+    else
+        flags_cache = element->head.flag & ~flags;
+
+    if (flags_cache != element->head.flag)
     {
-        element->head.flag ^= flags;
+        element->head.flag = flags_cache;
         ++element->head.gen.transform;
     }
 }

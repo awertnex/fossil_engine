@@ -696,6 +696,9 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
 
 b8 ui_element_should_bake_internal(fsl_ui_element *element)
 {
+    if (!element)
+        return FALSE;
+
     if (element->head.gen.transform_delta != element->head.gen.transform)
         return TRUE;
     if (element->parent)
@@ -711,10 +714,23 @@ b8 ui_element_should_bake_internal(fsl_ui_element *element)
 void ui_element_transform_apply_internal(fsl_ui_element *element)
 {
     fsl_ui_transform *t = &element->transform;
+    v2f32 pos = {0};
+    v2f32 pos_delta = {0};
     v2f32 size = {0};
     v2f32 size_half = {0};
+    v2f32 size_delta = {0};
     v2f32 alignment = {0};
-    v2f32 pos = {0};
+
+    if (element->parent)
+    {
+        pos_delta = element->parent->transform.baked.pos;
+        size_delta = element->parent->transform.baked.size;
+    }
+    else
+    {
+        size_delta.x = render_internal.size.x;
+        size_delta.y = render_internal.size.y;
+    }
 
     size.x = t->size.x + t->size_scaled.x * t->scale.x;
     size.y = t->size.y + t->size_scaled.y * t->scale.y;
@@ -727,68 +743,30 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
 
     t->pos_local.x = pos.x - alignment.x;
     t->pos_local.y = pos.y - alignment.y;
-    t->baked.pos.x = t->pos_local.x;
-    t->baked.pos.y = t->pos_local.y;
     t->baked.size.x = size.x;
     t->baked.size.y = size.y;
 
-    if (element->parent)
-    {
-        t->baked.pos.x += element->parent->transform.baked.pos.x;
-        t->baked.pos.y += element->parent->transform.baked.pos.y;
-    }
-
     if (element->head.flag & FSL_FLAG_UI_CENTER_X)
-    {
-        if (element->parent)
-        {
-            if (ui_element_should_bake_internal(element->parent))
-                fsl_ui_element_bake(element->parent);
-            t->baked.pos.x += element->parent->transform.baked.size.x / 2;
-        }
-        else
-            t->baked.pos.x += (f32)render_internal.size.x / 2;
-    }
+        t->baked.pos.x = pos_delta.x + size_delta.x / 2 - alignment.x;
     else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
             (element->head.flag & FSL_FLAG_UI_EXPAND_X))
     {
-        if (element->parent)
-        {
-            t->baked.pos.x = element->parent->transform.baked.pos.x;
-            t->baked.size.x = element->parent->transform.baked.size.x;
-        }
-        else
-        {
-            t->baked.pos.x = 0.0f;
-            t->baked.size.x = render_internal.size.x;
-        }
+        t->baked.pos.x = pos_delta.x;
+        t->baked.size.x = size_delta.x;
     }
+    else
+        t->baked.pos.x = t->pos_local.x + pos_delta.x;
 
     if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
-    {
-        if (element->parent)
-        {
-            if (ui_element_should_bake_internal(element->parent))
-                fsl_ui_element_bake(element->parent);
-            t->baked.pos.y += element->parent->transform.baked.size.y / 2;
-        }
-        else
-            t->baked.pos.y += (f32)render_internal.size.y / 2;
-    }
+        t->baked.pos.y = pos_delta.y + size_delta.y / 2 - alignment.y;
     else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
             (element->head.flag & FSL_FLAG_UI_EXPAND_Y))
     {
-        if (element->parent)
-        {
-            t->baked.pos.y = element->parent->transform.baked.pos.y;
-            t->baked.size.y = element->parent->transform.baked.size.y;
-        }
-        else
-        {
-            t->baked.pos.y = 0.0f;
-            t->baked.size.y = render_internal.size.y;
-        }
+        t->baked.pos.y = pos_delta.y;
+        t->baked.size.y = size_delta.y;
     }
+    else
+        t->baked.pos.y = t->pos_local.y + pos_delta.y;
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
@@ -798,8 +776,21 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
         v2i32 text_dimensions)
 {
     fsl_ui_transform *t = &element->transform;
-    v2f32 size = {0};
     v2f32 pos = {0};
+    v2f32 pos_delta = {0};
+    v2f32 size = {0};
+    v2f32 size_delta = {0};
+
+    if (element->parent)
+    {
+        pos_delta = element->parent->transform.baked.pos;
+        size_delta = element->parent->transform.baked.size;
+    }
+    else
+    {
+        size_delta.x = render_internal.size.x;
+        size_delta.y = render_internal.size.y;
+    }
 
     size.x = text_dimensions.x;
     size.y = text_dimensions.y;
@@ -808,68 +799,30 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
 
     t->pos_local.x = pos.x;
     t->pos_local.y = pos.y;
-    t->baked.pos.x = t->pos_local.x;
-    t->baked.pos.y = t->pos_local.y;
     t->baked.size.x = size.x;
     t->baked.size.y = size.y;
 
-    if (element->parent)
-    {
-        t->baked.pos.x += element->parent->transform.baked.pos.x;
-        t->baked.pos.y += element->parent->transform.baked.pos.y;
-    }
-
     if (element->head.flag & FSL_FLAG_UI_CENTER_X)
-    {
-        if (element->parent)
-        {
-            if (ui_element_should_bake_internal(element->parent))
-                fsl_ui_element_bake(element->parent);
-            t->baked.pos.x += element->parent->transform.baked.size.x / 2;
-        }
-        else
-            t->baked.pos.x += (f32)render_internal.size.x / 2;
-    }
+        t->baked.pos.x = pos_delta.x + size_delta.x / 2;
     else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
             (element->head.flag & FSL_FLAG_UI_EXPAND_X))
     {
-        if (element->parent)
-        {
-            t->baked.pos.x = element->parent->transform.baked.pos.x;
-            t->baked.size.x = element->parent->transform.baked.size.x;
-        }
-        else
-        {
-            t->baked.pos.x = 0.0f;
-            t->baked.size.x = render_internal.size.x;
-        }
+        t->baked.pos.x = pos_delta.x;
+        t->baked.size.x = size_delta.x;
     }
+    else
+        t->baked.pos.x = t->pos_local.x + pos_delta.x;
 
     if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
-    {
-        if (element->parent)
-        {
-            if (ui_element_should_bake_internal(element->parent))
-                fsl_ui_element_bake(element->parent);
-            t->baked.pos.y += element->parent->transform.baked.size.y / 2;
-        }
-        else
-            t->baked.pos.y += (f32)render_internal.size.y / 2;
-    }
+        t->baked.pos.y = pos_delta.y + size_delta.y / 2;
     else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
             (element->head.flag & FSL_FLAG_UI_EXPAND_Y))
     {
-        if (element->parent)
-        {
-            t->baked.pos.y = element->parent->transform.baked.pos.y;
-            t->baked.size.y = element->parent->transform.baked.size.y;
-        }
-        else
-        {
-            t->baked.pos.y = 0.0f;
-            t->baked.size.y = render_internal.size.y;
-        }
+        t->baked.pos.y = pos_delta.y;
+        t->baked.size.y = size_delta.y;
     }
+    else
+        t->baked.pos.y = t->pos_local.y + pos_delta.y;
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
             MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
@@ -893,6 +846,9 @@ void fsl_ui_element_bake_func(fsl_ui_element *element)
 {
     if (!ui_element_is_valid_internal(element))
         return;
+
+    if (ui_element_should_bake_internal(element->parent))
+        fsl_ui_element_bake(element->parent);
 
     fsl_mem_handle_cache(&element->body);
 

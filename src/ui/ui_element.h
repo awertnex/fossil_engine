@@ -38,8 +38,11 @@
 #define fsl_ui_element_init(element, type) \
     fsl_ui_element_init_func((element), (type))
 
-#define fsl_ui_element_flags_set(element, flags) \
-    fsl_ui_element_flags_set_func((element), (flags))
+#define fsl_ui_element_flags_add(element, flags) \
+    fsl_ui_element_flags_set_func((element), (flags), TRUE)
+
+#define fsl_ui_element_flags_remove(element, flags) \
+    fsl_ui_element_flags_set_func((element), (flags), FALSE)
 
 #define fsl_ui_element_texture_set(element, texture) \
     fsl_ui_element_texture_set_func((element), (texture))
@@ -177,7 +180,7 @@ struct fsl_ui_element_head
     u64 id; /* unique ID (incremental ID by init order) */
     u64 gid; /* group ID (incremental ID by element type) */
     fsl_ui_element_type type;
-    u32 flag; /* enum @ref fsl_ui_element_flag */
+    fsl_ui_element_flags flag; /* enum @ref fsl_ui_element_flag */
 
     /**
      *  @brief generational indices.
@@ -327,8 +330,10 @@ FSLAPI void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_typ
  *  @note called indirectly via a macro-wrapper.
  *
  *  @param flags enum @ref fsl_ui_element_flag
+ *  @param add TRUE to add flags, FALSE to remove flags.
  */
-FSLAPI void fsl_ui_element_flags_set_func(fsl_ui_element *element, fsl_ui_element_flags flags);
+FSLAPI void fsl_ui_element_flags_set_func(fsl_ui_element *element,
+        fsl_ui_element_flags flags, b8 add);
 
 /**
  *  @brief set texture for `element`.

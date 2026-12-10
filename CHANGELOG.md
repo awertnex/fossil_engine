@@ -17,13 +17,17 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
-## unreleased
+## [0.24.0-beta] - 2026-12-10
 
 #### added
 - add log dir separation by session ID: each session spawns its own subdirectory
   within the main log directory 'fossil/fossil/fossil/logs/' at deployment root.
-- add function `fsl_ui_element_flags_set()`: set things like expand-X and
-  expand-Y, center-X and center-Y.
+- add function `fsl_ui_element_flags_add()`: add flags for things like expand-X
+  and expand-Y, center-X and center-Y.
+    - flags at enum `fsl_ui_element_flag`.
+- add function `fsl_ui_element_flags_remove()`: remove flags like expand-X and
+  expand-Y.
+    - flags at enum `fsl_ui_element_flag`.
 
 #### removed
 - remove function `fsl_render_set()`.
