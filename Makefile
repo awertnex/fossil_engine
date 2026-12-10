@@ -137,7 +137,6 @@ archive-linux: package
 	@zip -ry $(ARCHIVE).zip $(FSL_NAME)
 
 notify: package
-	@echo $(shell printf \033[33m)
 	@echo Fossil Engine $(BUILD_TYPE) Build: $(FSL_ENGINE_VERSION) - $(PLATFORM_FULL) - $(shell date +"%F %a %T")
 
 examples: notify

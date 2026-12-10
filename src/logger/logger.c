@@ -27,6 +27,7 @@
 #include "../common/session.h"
 #include "../common/types.h"
 
+#include "../file_io/file_io.h"
 #include "../memory/memory.h"
 
 #include "logger.h"
@@ -147,15 +148,34 @@ u32 fsl_logger_init(int argc, char **argv, u64 flags)
 {
     str str_out[FSL_LOGGER_STRING_MAX] = {0};
 
-    snprintf(fsl_log_core.log_dir, FSL_PATH_CAP, "%s", FSL_DIR_NAME_LOGS);
+    snprintf(fsl_log_core.log_dir, FSL_PATH_CAP, "%s%s/",
+            FSL_DIR_NAME_LOGS, FSL_SESSION.str_timestamp);
 
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_FATAL], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_ERROR);
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_ERROR], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_ERROR);
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_WARNING], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_ERROR);
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_SUCCESS], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_INFO);
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_INFO], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_INFO);
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_DEBUG], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_EXTRA);
-    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_TRACE], FSL_ID_CAP, "%s", FSL_FILE_NAME_LOG_EXTRA);
+    if (fsl_dir_is_exists(FSL_DIR_NAME_LOGS, FALSE) != FSL_ERR_SUCCESS)
+    {
+        if (fsl_dir_make(FSL_DIR_NAME_LOGS) != FSL_ERR_SUCCESS)
+            return fsl_err;
+    }
+    if (fsl_dir_is_exists(fsl_log_core.log_dir, FALSE) != FSL_ERR_SUCCESS)
+    {
+        if (fsl_dir_make(fsl_log_core.log_dir) != FSL_ERR_SUCCESS)
+            return fsl_err;
+    }
+
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_FATAL], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_ERROR);
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_ERROR], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_ERROR);
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_WARNING], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_ERROR);
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_SUCCESS], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_INFO);
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_INFO], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_INFO);
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_DEBUG], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_EXTRA);
+    snprintf(LOG_FILE_NAME[FSL_LOG_LEVEL_TRACE], FSL_ID_CAP, "%s_%s",
+            FSL_SESSION.str_timestamp, FSL_FILE_NAME_LOG_EXTRA);
 
     if (flags & FSL_FLAG_RELEASE_BUILD)
         fsl_log_level_max = FSL_LOG_LEVEL_INFO;
@@ -185,6 +205,7 @@ u32 fsl_logger_init(int argc, char **argv, u64 flags)
                 "fsl_logger_init().fsl_log_core.buf") != FSL_ERR_SUCCESS)
         goto cleanup;
 
+    fsl_log_core.flag.initialized = TRUE;
     fsl_log_core.flag.gui_open = TRUE;
 
     fsl_err = FSL_ERR_SUCCESS;
@@ -202,9 +223,13 @@ cleanup:
 
 void fsl_logger_close(void)
 {
+    if (!fsl_log_core.flag.initialized)
+        return;
+
     LOGTRACE(0, fsl_logger_stringf("%s\n", "Closing Logger.."));
     fsl_mem_arena_free(&fsl_log_core.arena, "fsl_logger_close().fsl_log_core.arena");
 
+    fsl_log_core.flag.initialized = FALSE;
     fsl_log_core.flag.gui_open = FALSE;
 }
 
@@ -240,11 +265,11 @@ void fsl_log_output_func(u32 error_code, u32 flags, const str *src_file, u64 lin
         fsl_log_core.cursor = (fsl_log_core.cursor + 1) % FSL_LOGGER_HISTORY_MAX;
     }
 
-    if (write_file && dir_is_exists_internal(FSL_DIR_NAME_LOGS) == FSL_ERR_SUCCESS)
+    if (write_file && dir_is_exists_internal(fsl_log_core.log_dir) == FSL_ERR_SUCCESS)
     {
         log_str_get_internal(str_in, str_out, FSL_FLAG_LOG_TAG | FSL_FLAG_LOG_FULL_TIME,
                 verbose, level, error_code, src_file, line);
-        snprintf(path_temp, FSL_PATH_CAP, "%s%s", FSL_DIR_NAME_LOGS, LOG_FILE_NAME[level]);
+        snprintf(path_temp, FSL_PATH_CAP, "%s%s", fsl_log_core.log_dir, LOG_FILE_NAME[level]);
         file_append_internal(path_temp, strnlen(str_out, FSL_LOGGER_STRING_MAX) * sizeof(str), str_out);
     }
 }

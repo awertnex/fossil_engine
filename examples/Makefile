@@ -17,5 +17,5 @@ build-text-rendering:
 
 clean:
 	for dir in */; do \
-		rm -rf ./out/ ./obj/; \
+		rm -rf "$$dir"/out/ "$$dir"/obj/; \
 	done

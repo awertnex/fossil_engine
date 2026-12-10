@@ -36,6 +36,13 @@ struct fsl_engine_session
     u64 init_time;
 
     /**
+     *  @brief `init_time` represented in text form.
+     *
+     *  format: "%Y%m%d_%H%M%S"
+     */
+    str *str_timestamp;
+
+    /**
      *  @brief running binary/executable's root directory.
      *
      *  @remark used to change current working dirctory to the running binary's.

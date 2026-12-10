@@ -225,14 +225,11 @@ FSLAPI u32 fsl_glad_init(void);
 FSLAPI fsl_render *fsl_render_get(void);
 
 /**
- *  @brief set engine's currently bound @ref fsl_render to `r`.
- */
-FSLAPI u32 fsl_render_set(fsl_render *r);
-
-/**
- *  @brief send skip-mouse-delta request so to not consume mouse delta for a single frame.
+ *  @brief send skip-mouse-delta request so to not consume mouse delta for a
+ *  single frame.
  *
- *  centering cursor on screen can produce mouse-delta spikes, this is useful for skipping them.
+ *  centering cursor on screen can produce mouse-delta spikes, this is useful
+ *  for skipping them.
  */
 FSLAPI void fsl_request_mouse_delta_skip(void);
 

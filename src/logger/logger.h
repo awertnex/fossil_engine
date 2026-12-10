@@ -147,6 +147,7 @@ struct fsl_logger_core
 {
     struct /* flag */
     {
+        b8 initialized;
         b8 gui_open;
     } flag;
 

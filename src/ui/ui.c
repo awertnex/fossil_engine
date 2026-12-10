@@ -20,7 +20,6 @@
  *  @brief initializing UI module and drawing things on screen.
  */
 
-#include "../common/api.h"
 #include "../common/common.h"
 #include "../common/config.h"
 #include "../common/diagnostics.h"
@@ -677,7 +676,7 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
     {
         LOGERROR(FSL_ERR_POINTER_NULL,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[type], element->hook.id, element->hook.gid));
+                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[type], element->head.id, element->head.gid));
         return fsl_err;
     }
 
@@ -687,7 +686,7 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
     {
         LOGERROR(fsl_err,
                 FSL_FLAG_LOG_NO_VERBOSE,
-                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[type], element->hook.id, element->hook.gid));
+                MSG_UI_ELEMENT_PUSH_ERROR(str_element_type_name_internal[type], element->head.id, element->head.gid));
         return fsl_err;
     }
 
@@ -697,12 +696,14 @@ u32 ui_element_push_internal(fsl_ui_element *element, fsl_ui_element_type type)
 
 b8 ui_element_should_bake_internal(fsl_ui_element *element)
 {
+    if (element->head.gen.transform_delta != element->head.gen.transform)
+        return TRUE;
     if (element->parent)
     {
-        if (element->hook.parent_gen != element->parent->hook.child_gen)
+        if (element->head.gen.self != element->parent->head.gen.attach)
             return TRUE;
     }
-    else if (element->hook.parent_gen != render_internal.size_gen)
+    else if (element->head.gen.self != render_internal.size_gen)
         return TRUE;
     return FALSE;
 }
@@ -737,8 +738,19 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
         t->baked.pos.y += element->parent->transform.baked.pos.y;
     }
 
-    if ((ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
-            (element->hook.flag & FSL_FLAG_UI_EXPAND_X))
+    if (element->head.flag & FSL_FLAG_UI_CENTER_X)
+    {
+        if (element->parent)
+        {
+            if (ui_element_should_bake_internal(element->parent))
+                fsl_ui_element_bake(element->parent);
+            t->baked.pos.x += element->parent->transform.baked.size.x / 2;
+        }
+        else
+            t->baked.pos.x += (f32)render_internal.size.x / 2;
+    }
+    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
+            (element->head.flag & FSL_FLAG_UI_EXPAND_X))
     {
         if (element->parent)
         {
@@ -752,8 +764,19 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
         }
     }
 
-    if ((ui_element_capability_def_internal[element->hook.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
-            (element->hook.flag & FSL_FLAG_UI_EXPAND_Y))
+    if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
+    {
+        if (element->parent)
+        {
+            if (ui_element_should_bake_internal(element->parent))
+                fsl_ui_element_bake(element->parent);
+            t->baked.pos.y += element->parent->transform.baked.size.y / 2;
+        }
+        else
+            t->baked.pos.y += (f32)render_internal.size.y / 2;
+    }
+    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
+            (element->head.flag & FSL_FLAG_UI_EXPAND_Y))
     {
         if (element->parent)
         {
@@ -768,7 +791,7 @@ void ui_element_transform_apply_internal(fsl_ui_element *element)
     }
 
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->hook.type], element->hook.id, element->hook.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
+            MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
 }
 
 void ui_element_transform_apply_text_internal(fsl_ui_element *element,
@@ -796,8 +819,60 @@ void ui_element_transform_apply_text_internal(fsl_ui_element *element,
         t->baked.pos.y += element->parent->transform.baked.pos.y;
     }
 
+    if (element->head.flag & FSL_FLAG_UI_CENTER_X)
+    {
+        if (element->parent)
+        {
+            if (ui_element_should_bake_internal(element->parent))
+                fsl_ui_element_bake(element->parent);
+            t->baked.pos.x += element->parent->transform.baked.size.x / 2;
+        }
+        else
+            t->baked.pos.x += (f32)render_internal.size.x / 2;
+    }
+    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_X) &&
+            (element->head.flag & FSL_FLAG_UI_EXPAND_X))
+    {
+        if (element->parent)
+        {
+            t->baked.pos.x = element->parent->transform.baked.pos.x;
+            t->baked.size.x = element->parent->transform.baked.size.x;
+        }
+        else
+        {
+            t->baked.pos.x = 0.0f;
+            t->baked.size.x = render_internal.size.x;
+        }
+    }
+
+    if (element->head.flag & FSL_FLAG_UI_CENTER_Y)
+    {
+        if (element->parent)
+        {
+            if (ui_element_should_bake_internal(element->parent))
+                fsl_ui_element_bake(element->parent);
+            t->baked.pos.y += element->parent->transform.baked.size.y / 2;
+        }
+        else
+            t->baked.pos.y += (f32)render_internal.size.y / 2;
+    }
+    else if ((ui_element_capability_def_internal[element->head.type] & FSL_FLAG_UI_CAN_EXPAND_Y) &&
+            (element->head.flag & FSL_FLAG_UI_EXPAND_Y))
+    {
+        if (element->parent)
+        {
+            t->baked.pos.y = element->parent->transform.baked.pos.y;
+            t->baked.size.y = element->parent->transform.baked.size.y;
+        }
+        else
+        {
+            t->baked.pos.y = 0.0f;
+            t->baked.size.y = render_internal.size.y;
+        }
+    }
+
     LOGTRACE(FSL_FLAG_LOG_NO_VERBOSE,
-            MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->hook.type], element->hook.id, element->hook.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
+            MSG_UI_ELEMENT_TRANSFORM_APPLY(str_element_type_name_internal[element->head.type], element->head.id, element->head.gid, t->baked.pos.x, t->baked.pos.y, t->baked.size.x, t->baked.size.y));
 }
 
 void ui_glyph_metrics_bake_internal(const fsl_glyph *src, fsl_glyph_baked *dst,
@@ -821,12 +896,14 @@ void fsl_ui_element_bake_func(fsl_ui_element *element)
 
     fsl_mem_handle_cache(&element->body);
 
+    element->head.gen.transform_delta = element->head.gen.transform;
     if (element->parent)
-        element->hook.parent_gen = element->parent->hook.child_gen;
+        element->head.gen.self = element->parent->head.gen.attach;
     else
-        element->hook.parent_gen = render_internal.size_gen;
-    ++element->hook.child_gen;
-    ui_element_bake_func_internal[element->hook.type](element);
+        element->head.gen.self = render_internal.size_gen;
+    ++element->head.gen.attach;
+
+    ui_element_bake_func_internal[element->head.type](element);
 }
 
 void ui_element_none_bake_func(fsl_ui_element *element)
@@ -1168,13 +1245,16 @@ void fsl_ui_element_draw_func(fsl_ui_element *element)
     if (!ui_element_is_valid_internal(element))
         return;
 
+    if (element->head.flag & FSL_FLAG_UI_INACTIVE)
+        return;
+
     if (ui_element_should_bake_internal(element))
         fsl_ui_element_bake(element);
 
     ui_element_listen_internal(element, render_internal.mouse_pos, render_internal.mouse_delta);
 
     glUniform4f(ui_core.uniform.ui.tint, 1.0f, 1.0f, 1.0f, 1.0f);
-    ui_element_draw_func_internal[element->hook.type](element);
+    ui_element_draw_func_internal[element->head.type](element);
 }
 
 void ui_element_none_draw_func(fsl_ui_element *element)
