@@ -38,6 +38,12 @@
 #define fsl_ui_element_init(element, type) \
     fsl_ui_element_init_func((element), (type))
 
+#define fsl_ui_element_flags_add(element, flags) \
+    fsl_ui_element_flags_set_func((element), (flags), TRUE)
+
+#define fsl_ui_element_flags_remove(element, flags) \
+    fsl_ui_element_flags_set_func((element), (flags), FALSE)
+
 #define fsl_ui_element_texture_set(element, texture) \
     fsl_ui_element_texture_set_func((element), (texture))
 
@@ -115,7 +121,7 @@
     fsl_ui_element_draw_func((element))
 
 typedef struct fsl_ui_draw_callback             fsl_ui_draw_callback;
-typedef struct fsl_ui_element_hook              fsl_ui_element_hook;
+typedef struct fsl_ui_element_head              fsl_ui_element_head;
 typedef struct fsl_ui_element_container         fsl_ui_element_container;
 typedef struct fsl_ui_element_rectangle         fsl_ui_element_rectangle;
 typedef struct fsl_ui_element_sprite            fsl_ui_element_sprite;
@@ -126,6 +132,7 @@ typedef struct fsl_ui_element_custom            fsl_ui_element_custom;
 
 typedef void (*fsl_ui_draw_func)(fsl_ui_element *element, void *data);
 
+typedef u32 fsl_ui_element_flags;
 enum fsl_ui_element_flag
 {
     FSL_FLAG_UI_INACTIVE = 1 << 0,
@@ -166,24 +173,53 @@ struct fsl_ui_draw_callback
 }; /* fsl_ui_draw_callback */
 
 /**
- *  @brief a hook to identify parent-child relationships.
+ *  @brief UI element header, identifying information.
  */
-struct fsl_ui_element_hook
+struct fsl_ui_element_head
 {
     u64 id; /* unique ID (incremental ID by init order) */
     u64 gid; /* group ID (incremental ID by element type) */
-    u32 parent_gen; /* generational index to match against parent */
-    u32 child_gen; /* generational index matched by children */
-    u32 flag; /* enum @ref fsl_ui_element_flag */
     fsl_ui_element_type type;
-}; /* fsl_ui_element_hook */
+    fsl_ui_element_flags flag; /* enum @ref fsl_ui_element_flag */
+
+    /**
+     *  @brief generational indices.
+     */
+    struct /* gen */
+    {
+        /**
+         *  @brief incremented when one of an element's transform parameters
+         *  change via a setter function.
+         */
+        u16 transform;
+
+        /**
+         *  @brief used to match an element's `gen.transform` when baking and
+         *  before drawing.
+         */
+        u16 transform_delta;
+
+        /**
+         *  @brief used to match an element's parent's `gen.attach`.
+         */
+        u16 self;
+
+        /**
+         *  @brief matched by an element's children's `gen.self` if any are
+         *  attached.
+         */
+        u16 attach;
+
+    } gen;
+
+}; /* fsl_ui_element_head */
 
 /**
  *  @brief base UI element.
  */
 struct fsl_ui_element
 {
-    fsl_ui_element_hook hook;   /* element identifier */
+    fsl_ui_element_head head;   /* element identifier */
 
     /**
      *  @brief element capabilities. (e.g., expand-X, expand-Y)
@@ -287,6 +323,17 @@ struct fsl_ui_element_custom
  *  @note called indirectly via a macro-wrapper.
  */
 FSLAPI void fsl_ui_element_init_func(fsl_ui_element *element, fsl_ui_element_type type);
+
+/**
+ *  @brief set element's flags specific to how it should appear in a UI layout.
+ *
+ *  @note called indirectly via a macro-wrapper.
+ *
+ *  @param flags enum @ref fsl_ui_element_flag
+ *  @param add TRUE to add flags, FALSE to remove flags.
+ */
+FSLAPI void fsl_ui_element_flags_set_func(fsl_ui_element *element,
+        fsl_ui_element_flags flags, b8 add);
 
 /**
  *  @brief set texture for `element`.

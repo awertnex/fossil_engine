@@ -501,7 +501,7 @@ void fsl_mesh_free(fsl_mesh *mesh)
 {
     fsl_mesh nomesh = {0};
 
-    if (mesh == NULL)
+    if (!mesh || !mesh->asset.initialized)
         return;
 
     if (mesh->vertex_buf.initialized)

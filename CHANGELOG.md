@@ -17,6 +17,27 @@ and this project adheres to
    here at engine version `v0.3.3-beta` (2026-01-24), which makes `v0.3.4-beta`
    the first version of the engine as standalone in this repo.
 
+## [0.24.0-beta] - 2026-12-10
+
+#### added
+- add log dir separation by session ID: each session spawns its own subdirectory
+  within the main log directory 'fossil/fossil/fossil/logs/' at deployment root.
+- add function `fsl_ui_element_flags_add()`: add flags for things like expand-X
+  and expand-Y, center-X and center-Y.
+    - flags at enum `fsl_ui_element_flag`.
+- add function `fsl_ui_element_flags_remove()`: remove flags like expand-X and
+  expand-Y.
+    - flags at enum `fsl_ui_element_flag`.
+
+#### removed
+- remove function `fsl_render_set()`.
+
+#### fixed
+- fix UI element parent-child relationship bug: child elements potentially
+  copying stale bake transforms from the parent before parent bakes, the fix was
+  dirty but I don't mind it right now, it's to check if the parent needs baking
+  before the child bakes its transform.
+
 ## [0.23.1-beta] - 2026-12-09
 
 #### fixed

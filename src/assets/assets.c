@@ -205,7 +205,7 @@ void fsl_vbo_free(fsl_vbo *vbo)
     fsl_vbo novbo = {0};
     GLuint id = 0;
 
-    if (!vbo)
+    if (!vbo || !vbo->initialized)
         return;
 
     id = vbo->id;
@@ -419,7 +419,7 @@ void fsl_fbo_free(fsl_fbo *fbo)
     fsl_fbo nofbo = {0};
     GLuint id = 0;
 
-    if (!fbo)
+    if (!fbo || !fbo->asset.initialized)
         return;
 
     id = fbo->fbo;
@@ -533,7 +533,7 @@ void fsl_texture_free(fsl_texture *texture)
     fsl_texture notexture = {0};
     fsl_asset_metadata metadata = {0};
 
-    if (texture == NULL)
+    if (!texture || !texture->asset.initialized)
         return;
 
     metadata = fsl_asset_metadata_get(texture->asset);
@@ -680,7 +680,7 @@ void fsl_font_free(fsl_font *font)
 {
     fsl_font nofont = {0};
 
-    if (!font)
+    if (!font || !font->asset.initialized)
         return;
 
     if (font->asset.initialized)

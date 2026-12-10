@@ -60,7 +60,7 @@ struct /* fsl_core */
     struct /* request */
     {
         b8 mouse_delta_skip;
-        b8 screenshot_take;
+        b8 screenshot_take_internal;
         b8 engine_close;
     } request;
 
@@ -116,7 +116,19 @@ static void glfw_callback_error(int error, const char* message)
 }
 
 /**
+ *  @internal
+ */
+static u32 engine_session_init_internal(fsl_engine_session *session);
+
+/**
+ *  @internal
+ */
+static void engine_session_close_internal(fsl_engine_session *session);
+
+/**
  *  @brief take screenshot and save it into dir at `dir_screenshots`.
+ *
+ *  @internal
  *
  *  saves pixel data as RGB into @ref fsl_render.screen_buf.
  *
@@ -131,7 +143,7 @@ static void glfw_callback_error(int error, const char* message)
  *
  *  @return non-zero on failure and @ref fsl_err is set accordingly.
  */
-static u32 screenshot_take(const str *dir_screenshots, const str *special_text);
+static u32 screenshot_take_internal(const str *dir_screenshots, const str *special_text);
 
 static void fbo_bind_func(void);
 static void fbo_bind_msaa_func(void);
@@ -147,12 +159,8 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
 
     fsl_core.flag.active = TRUE;
 
-    if (!FSL_SESSION.init_time)
-    {
-        FSL_SESSION.init_time = fsl_time_raw_usec_get();
-        fsl_time_nsec_get(); /* initialize start time */
-        fsl_time_nsecf_get(); /* initialize start time */
-    }
+    if (engine_session_init_internal(&FSL_SESSION) != FSL_ERR_SUCCESS)
+        goto cleanup;
 
     if (fsl_logger_init(argc, argv, is_release) != FSL_ERR_SUCCESS)
         goto cleanup;
@@ -171,13 +179,6 @@ u32 fsl_engine_init(int argc, char **argv, const str *title,
             fsl_mem_arena_init(&mem_arena_path_internal,
                 "fsl_engine_init().mem_arena_path_internal") != FSL_ERR_SUCCESS)
         goto cleanup;
-
-    if (FSL_SESSION.bin_root == NULL)
-    {
-        if (fsl_path_bin_root_get(&FSL_SESSION.bin_root) != FSL_ERR_SUCCESS)
-            goto cleanup;
-        fsl_dir_change(FSL_SESSION.bin_root);
-    }
 
     if (
             fsl_glfw_init(flags & FSL_FLAG_MULTISAMPLE) != FSL_ERR_SUCCESS ||
@@ -231,6 +232,68 @@ cleanup:
 
     fsl_engine_close();
     return fsl_err;
+}
+
+static u32 engine_session_init_internal(fsl_engine_session *session)
+{
+    u32 fsl_err_cache = 0;
+
+    if (!session)
+    {
+        LOGFATAL(FSL_ERR_POINTER_NULL,
+                FSL_FLAG_LOG_NO_VERBOSE,
+                MSG_ACTION_REASON_FATAL("Initialize Engine Session", "Pointer `NULL`"));
+        return fsl_err;
+    }
+
+    if (!session->init_time)
+    {
+        session->init_time = fsl_time_raw_usec_get();
+        fsl_time_nsec_get(); /* initialize start time */
+        fsl_time_nsecf_get(); /* initialize start time */
+    }
+
+    if (session->str_timestamp == NULL)
+    {
+        if (fsl_mem_alloc((void*)&session->str_timestamp, FSL_TIME_STRING_MAX,
+                    "engine_session_init_internal().session->str_timestamp") != FSL_ERR_SUCCESS)
+            return fsl_err;
+        fsl_time_str_get(session->str_timestamp, "%Y%m%d_%H%M%S");
+    }
+
+    if (session->bin_root == NULL)
+    {
+        if (fsl_path_bin_root_get(&session->bin_root) != FSL_ERR_SUCCESS)
+        {
+            fsl_err_cache = fsl_err;
+            goto cleanup;
+        }
+        fsl_dir_change(session->bin_root);
+    }
+
+    fsl_err = FSL_ERR_SUCCESS;
+    return fsl_err;
+
+cleanup:
+
+    fsl_mem_free((void*)&session->str_timestamp, FSL_TIME_STRING_MAX,
+            "engine_session_init_internal().session->str_timestamp");
+    fsl_err = fsl_err_cache;
+    return fsl_err;
+}
+
+static void engine_session_close_internal(fsl_engine_session *session)
+{
+    fsl_engine_session nosession = {0};
+
+    if (!session)
+        return;
+
+    fsl_mem_free((void*)&session->str_timestamp, FSL_TIME_STRING_MAX,
+            "engine_session_close_internal().session->str_timestamp");
+    fsl_mem_free((void*)&FSL_SESSION.bin_root, FSL_PATH_CAP,
+            "engine_session_close_internal().session->bin_root");
+    *session = nosession;
 }
 
 b8 fsl_engine_is_running(void (*callback_framebuffer_size)(i32 size_x, i32 size_y))
@@ -346,14 +409,13 @@ void fsl_engine_close(void)
     fsl_mem_free((void*)&render_internal.screen_buf,
             render_internal.size.x * render_internal.size.y * FSL_COLOR_CHANNELS_RGB,
             "fsl_engine_close().render_internal.screen_buf");
-    fsl_mem_free((void*)&FSL_SESSION.bin_root, FSL_PATH_CAP,
-            "fsl_engine_close().FSL_SESSION.bin_root");
     fsl_mem_arena_free(&mem_arena_sub_data_internal,
             "fsl_engine_close().mem_arena_sub_data_internal");
     fsl_mem_arena_free(&mem_arena_assets_internal,
             "fsl_engine_close().mem_arena_assets_internal");
 
     fsl_logger_close();
+    engine_session_close_internal(&FSL_SESSION);
     fsl_err = fsl_err_temp;
 }
 
@@ -517,29 +579,6 @@ fsl_render *fsl_render_get(void)
     return &render_internal;
 }
 
-u32 fsl_render_set(fsl_render *r)
-{
-    if (r == NULL)
-    {
-        LOGERROR(FSL_ERR_POINTER_NULL, 0,
-                MSG_POINTER_NULL_ACTION("Change Render"));
-        return fsl_err;
-    }
-
-    if (r->window)
-        glfwMakeContextCurrent(r->window);
-    else
-    {
-        LOGWARNING(FSL_ERR_WINDOW_NOT_FOUND, 0,
-                MSG_WINDOW_NOT_FOUND_WARNING);
-        return fsl_err;
-    }
-
-    render_internal = *r;
-    fsl_err = FSL_ERR_SUCCESS;
-    return fsl_err;
-}
-
 void fsl_request_mouse_delta_skip(void)
 {
     fsl_core.request.mouse_delta_skip = TRUE;
@@ -547,20 +586,20 @@ void fsl_request_mouse_delta_skip(void)
 
 void fsl_request_screenshot(void)
 {
-    fsl_core.request.screenshot_take = TRUE;
+    fsl_core.request.screenshot_take_internal = TRUE;
 }
 
 u32 fsl_screenshot_request_respond(const str *dir_screenshots, const str *special_text)
 {
-    if (fsl_core.request.screenshot_take)
+    if (fsl_core.request.screenshot_take_internal)
     {
-        fsl_core.request.screenshot_take = FALSE;
-        return screenshot_take(dir_screenshots, special_text);
+        fsl_core.request.screenshot_take_internal = FALSE;
+        return screenshot_take_internal(dir_screenshots, special_text);
     }
     return FSL_ERR_SUCCESS;
 }
 
-static u32 screenshot_take(const str *dir_screenshots, const str *special_text)
+static u32 screenshot_take_internal(const str *dir_screenshots, const str *special_text)
 {
     u64 i = 0;
     str str_time[FSL_TIME_STRING_MAX] = {0};

@@ -88,10 +88,6 @@ static void callback_framebuffer_size(i32 size_x, i32 size_y)
     for (; i < FBO_COUNT; ++i)
         fsl_fbo_realloc(&hhc_fbo_buf[i], render->size.x, render->size.y);
     g_buffer_init(&g_buf, render->size.x, render->size.y);
-
-    gui_bake();
-    super_debugger_bake();
-    chunk_debug_chunk_gizmo_ui_bake();
 }
 
 static void callback_key(GLFWwindow *window, int key, int scancode, int action, int mods)
@@ -405,7 +401,7 @@ static void draw_hud(void)
         settings.fps = 1 / render->time_delta_f;
 
     if (!core.flag.hud || !core.flag.world_loaded)
-        goto skip_hud_draw;
+        return;
 
     if (!core.flag.debug)
         fsl_ui_element_draw(&ui_element_sprite[UI_ELEMENT_CROSSHAIR]);
@@ -425,13 +421,6 @@ static void draw_hud(void)
                     item_bar_item_stride, 4.0f * scale, render->size);
         }
     }
-
-skip_hud_draw:
-
-    /* ---- draw GUI menus -------------------------------------------------- */
-
-    fsl_ui_start(FALSE);
-    gui_menus_draw();
 }
 
 static void draw_world(void)
@@ -687,6 +676,9 @@ static void draw_menus(void)
     fsl_ui_start(TRUE);
     draw_hud();
 
+    fsl_ui_start(FALSE);
+    gui_menus_draw();
+
     /* ---- draw debug info ------------------------------------------------- */
 
     if (core.debug.chunk_gizmo)
@@ -932,7 +924,6 @@ int main(int argc, char **argv)
 #ifndef HHC_RELEASE_BUILD
     LOGDEBUG(FSL_FLAG_LOG_NO_VERBOSE | FSL_FLAG_LOG_CMD,
             "DEBUG BUILD\n");
-
 #endif /* HHC_RELEASE_BUILD */
 
     if (settings_init() != FSL_ERR_SUCCESS)
@@ -940,7 +931,6 @@ int main(int argc, char **argv)
 
     /* ---- set mouse input ------------------------------------------------- */
 
-    glfwSetInputMode(render->window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     if (glfwRawMouseMotionSupported())
     {
         glfwSetInputMode(render->window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);

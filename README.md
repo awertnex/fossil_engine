@@ -1,7 +1,10 @@
-# Fossil Engine - v0.23.1-beta
+# Fossil Engine - v0.24.0-beta
 
 **a headless game engine written in C89, with minimal dependencies.**
+
 engine repository: [Fossil Engine](https://github.com/awertnex/fossil_engine)
+
+see engine development on my youtube: [Lily Awertnex](https://youtube.com/@LilyAwertnex)
 
 ## Goals of This Project
 - to make 2D and/or 3D games, and general software (such as image editors, 3D
